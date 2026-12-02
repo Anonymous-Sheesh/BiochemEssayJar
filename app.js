@@ -3,6 +3,13 @@
   "use strict";
 
   const C = window.COURSE;
+  // Second topic (lipids) joins the same course, so all progress stays in one place.
+  if (window.LIPIDS) {
+    C.essays = C.essays.concat(window.LIPIDS.essays);
+    C.lectures = Object.assign({}, C.lectures || {}, window.LIPIDS.lectures || {});
+    if (window.PATHWAYS) window.PATHWAYS.items = window.PATHWAYS.items.concat(window.LIPIDS.pathways);
+    else window.PATHWAYS = { items: window.LIPIDS.pathways.slice() };
+  }
   const app = document.getElementById("app");
   const modal = document.getElementById("modal");
   let timer = null;
@@ -473,9 +480,21 @@
     E[e.id] = e;
   });
   const isPW = (e) => !!(e && e.kind === "pathway");
-  const qn = (e) => isPW(e) ? "P" + e.num : "Q" + (e ? e.id : "");
-  const en = (e) => isPW(e) ? "Pathway " + e.num : "Essay " + e.id;
-  const PLAN_DAYS = Math.max(...C.essays.map((e) => e.day || 1));
+  /* ---------- topics: N-compounds | Lipids | both ----------
+     Every essay and pathway has a topic ("n" by default, "l" for the lipids pack).
+     S.topic picks what the lists, plan, jar, games and On call show; progress is shared. */
+  const TOPICS = [["all", "Both"], ["n", "N-compounds"], ["l", "Lipids"]];
+  const topicOf = (e) => (e && e.topic) || "n";
+  const isL = (e) => topicOf(e) === "l";
+  const TOPIC_NAME = { all: "N-compounds + Lipids", n: "N-compounds", l: "Lipids" };
+  const curTopic = () => (S && (S.topic === "n" || S.topic === "l") ? S.topic : "all");
+  const inTopic = (e) => curTopic() === "all" || topicOf(e) === curTopic();
+  const ES = () => C.essays.filter(inTopic);
+  const PWT = () => PWS.filter(inTopic);
+  const qn = (e) => !e ? "" : isPW(e) ? (isL(e) ? "LP" : "P") + e.num : isL(e) ? "L" + e.num : "Q" + e.id;
+  const en = (e) => isPW(e) ? (isL(e) ? "Lipid pathway " : "Pathway ") + e.num : isL(e) ? "Lipid essay " + e.num : "Essay " + e.id;
+  const numOf = (e) => isPW(e) ? qn(e) : isL(e) ? "L" + e.num : String(e.id);
+  const BOSS_TOTAL = () => C.essays.length + PWS.length;
   const lectureName = (l) => (C.lectures && C.lectures[l]) || l;
 
   /* ---------- EssayType: monkeytype-style typing rounds ----------
@@ -858,13 +877,23 @@
     S.due[id] = due;
   };
 
+  // The plan: everything not learned yet in this topic, spread evenly over the days left
+  // (the last day before the exam is kept for review). Order: each item's planned day, essays before pathways.
+  const planOrder = (a, b) => ((a.day || 99) - (b.day || 99)) || (isPW(a) - isPW(b)) || (a.id - b.id);
+  const planInfo = () => {
+    const t = today(), items = [...ES(), ...PWT()];
+    const todo = items.filter((e) => !isLearned(e.id)).sort(planOrder);
+    const doneToday = items.filter((e) => learnedOn(e.id) === t).length;
+    const left = daysLeft(), days = left > 1 ? left - 1 : left < 0 ? 7 : 1;
+    const quota = todo.length ? Math.max(1, Math.ceil((todo.length + doneToday) / days)) : 0;
+    return { todo, doneToday, days, quota, perDay: quota, newToday: todo.slice(0, Math.max(0, quota - doneToday)) };
+  };
   const todayList = () => {
-    const t = today(), di = dayIndex();
-    const reviews = C.essays
+    const t = today();
+    const reviews = [...ES(), ...PWT()]
       .filter((e) => isLearned(e.id) && S.due[e.id] && diff(S.due[e.id], t) >= 0)
       .sort((a, b) => (S.due[a.id] < S.due[b.id] ? -1 : 1));
-    const fresh = C.essays.filter((e) => !isLearned(e.id) && (e.day || 1) <= di);
-    return { reviews, fresh };
+    return { reviews, fresh: planInfo().newToday };
   };
 
   const weight = (id) => {
@@ -874,11 +903,11 @@
 
   const draw = (exam) => {
     let pool;
-    if (exam) pool = C.essays.map((e) => ({ e, w: 1 }));
+    const list = ES().length ? ES() : C.essays;
+    if (exam) pool = list.map((e) => ({ e, w: 1 }));
     else {
-      const started = C.essays.filter((e) => atts(e.id).length);
-      const base = started.length ? started : C.essays.filter((e) => (e.day || 1) <= dayIndex());
-      pool = (base.length ? base : C.essays).map((e) => ({ e, w: weight(e.id) }));
+      const started = list.filter((e) => atts(e.id).length || isLearned(e.id));
+      pool = (started.length ? started : list).map((e) => ({ e, w: weight(e.id) }));
     }
     const pick = () => {
       let r = Math.random() * pool.reduce((s, p) => s + p.w, 0);
@@ -928,7 +957,7 @@
     return `
       <li class="row st-${st}">
         <a class="row-main" href="#/study/${e.id}">
-          <span class="num">${e.id}</span>
+          <span class="num">${esc(numOf(e))}</span>
           <span class="qtext">${esc(e.q)}</span>
         </a>
         <span class="row-side">
@@ -938,13 +967,14 @@
   };
 
   const jarSVG = () => {
-    const slips = C.essays.map((e, i) => {
-      const r = Math.floor(i / 4), c = i % 4;
-      const x = 40 + c * 37 + ((i * 37) % 7) - 3;
-      const y = 228 - r * 20 + ((i * 53) % 5);
+    const list = ES(), cols = list.length > 24 ? 6 : 4, w = cols === 6 ? 21 : 31, gap = cols === 6 ? 25 : 37;
+    const slips = list.map((e, i) => {
+      const r = Math.floor(i / cols), c = i % cols;
+      const x = 40 + c * gap + ((i * 37) % 7) - 3;
+      const y = 228 - r * (cols === 6 ? 17 : 20) + ((i * 53) % 5);
       const rot = ((i * 47) % 34) - 17;
       const st = status(e.id);
-      return `<rect class="slip slip-${st}" x="${x}" y="${y}" width="31" height="12" rx="1.5" transform="rotate(${rot} ${x + 15} ${y + 6})"><title>${en(e)}: ${LABEL[st]}</title></rect>`;
+      return `<rect class="slip slip-${st}${isL(e) ? " slip-l" : ""}" x="${x}" y="${y}" width="${w}" height="12" rx="1.5" transform="rotate(${rot} ${x + w / 2} ${y + 6})"><title>${en(e)}: ${LABEL[st]}</title></rect>`;
     }).join("");
     return `
       <svg class="jar" viewBox="0 0 220 262" aria-hidden="true" focusable="false">
@@ -1022,26 +1052,42 @@
   /* ---------- sections: essays | pathways ---------- */
   const sectionTabs = (on) => `
     <nav class="sect-tabs" aria-label="Sections">
-      <a href="#/" class="${on === "essays" ? "on" : ""}">Essays <span>${C.essays.filter((e) => isDown(e.id)).length}/${C.essays.length}</span></a>
-      <a href="#/pathways" class="${on === "pw" ? "on" : ""}">Pathways <span>${PWS.filter((e) => isDown(e.id)).length}/${PWS.length}</span></a>
+      <a href="#/" class="${on === "essays" ? "on" : ""}">Essays <span>${ES().filter((e) => isDown(e.id)).length}/${ES().length}</span></a>
+      <a href="#/pathways" class="${on === "pw" ? "on" : ""}">Pathways <span>${PWT().filter((e) => isDown(e.id)).length}/${PWT().length}</span></a>
     </nav>`;
+  // Which topic you're studying. Shown on Today, Pathways and On call; one tap switches everything.
+  const topicTabs = () => {
+    const cnt = (t) => { const xs = [...C.essays, ...PWS].filter((e) => t === "all" || topicOf(e) === t); return `${xs.filter((e) => isLearned(e.id)).length}/${xs.length}`; };
+    return `
+    <nav class="topic-tabs" aria-label="Topic">
+      ${TOPICS.map(([t, l]) => `<button type="button" data-topic="${t}" class="tt-${t}" aria-pressed="${curTopic() === t}">${l}<span>${cnt(t)} learned</span></button>`).join("")}
+    </nav>`;
+  };
+  // Group a list by topic (only when both topics are showing) and then by lecture.
+  const byTopic = (list, render) => {
+    const tops = curTopic() === "all" ? ["n", "l"] : [curTopic()];
+    return tops.map((t) => { const xs = list.filter((e) => topicOf(e) === t); if (!xs.length) return "";
+      return `${tops.length > 1 ? `<h2 class="topic-h tt-${t}">${esc(TOPIC_NAME[t])}</h2>` : ""}${render(xs, t)}`; }).join("");
+  };
   const viewPathways = () => {
+    const PWS = PWT();
     const down = PWS.filter((e) => isDown(e.id)).length;
     app.innerHTML = `
       ${topbar()}
       <main class="wrap">
         ${guestNotice()}
+        ${topicTabs()}
         ${sectionTabs("pw")}
         <section class="pw-hero">
           <h1>The ${PWS.length} pathways</h1>
-          <p class="lede">In the exam you draw these from memory: every substrate, every enzyme with its number and cofactors, and the disease when it’s missing. Each pathway is a boss. Look at the map once, then play: say each next step before you see it.</p>
+          <p class="lede">In the exam you pick one pathway and write it from memory with <b>formulas, cofactors, names of metabolites and enzymes</b> (the professor’s words). Each pathway is a boss. Look at the map once, then play: say each next step before you see it.</p>
           <p class="hero-stats"><span><b>${down}</b> of ${PWS.length} pathway bosses defeated</span></p>
           <div class="actions">
             <button class="btn" data-act="pw-random">Random pathway boss</button>
           </div>
         </section>
         <section class="roster">
-          <ul class="bosses pw-bosses">${PWS.map(bossCard).join("")}</ul>
+          ${byTopic(PWS, (xs) => `<ul class="bosses pw-bosses">${xs.map(bossCard).join("")}</ul>`)}
         </section>
         <section class="pw-list">
           ${PWS.map((e) => `
@@ -1064,7 +1110,8 @@
     const { reviews, fresh } = todayList();
     const di = dayIndex(), left = daysLeft();
     const counts = { ready: 0, solid: 0, shaky: 0, learning: 0, new: 0 };
-    C.essays.forEach((e) => counts[status(e.id)]++);
+    ES().forEach((e) => counts[status(e.id)]++);
+    const plan = planInfo();
     const countText = [["ready", "exam-ready"], ["solid", "solid"], ["shaky", "shaky"], ["learning", "learning"], ["new", "not started"]]
       .filter(([k]) => counts[k]).map(([k, w]) => `${counts[k]} ${w}`).join(", ");
 
@@ -1072,33 +1119,45 @@
     if (left > 1) when = `${left} days until the exam on ${longDate(S.exam)}.`;
     else if (left === 1) when = `The exam is tomorrow, ${longDate(S.exam)}.`;
     else if (left === 0) when = "Exam day. Skim the skeletons and trust your recall.";
-    else when = "The exam date has passed. Set the next one in Settings.";
+    else when = "The exam date has passed.";
 
     let phase = "";
-    if (di <= PLAN_DAYS) phase = `Day ${di} of the ${PLAN_DAYS}-day learning plan.`;
-    else if (left > 0) phase = "Every essay has been introduced. From now on it’s jar draws and mock exams.";
+    if (plan.todo.length && left > 0) phase = `${plan.todo.length} still to learn in ${TOPIC_NAME[curTopic()]}: about ${plural(plan.perDay, "new one")} a day.`;
+    else if (left > 0) phase = "Everything here has been learned. From now on it’s reviews, jar draws and mock exams.";
 
     const items = [
       ...reviews.map((e) => row(e, `<span class="tag">Review</span><a class="btn small" href="#/recall/${e.id}">Boss fight</a>`)),
       ...fresh.map((e) => row(e, `<span class="tag">New</span><button class="btn small ghost" data-learned="${e.id}" title="Learned it outside the app? Adds it to your daily review.">Already learned</button><a class="btn small" href="#/play/${e.id}">Play</a>`))
     ];
 
-    const groups = {};
-    C.essays.forEach((e) => { (groups[e.lecture] = groups[e.lecture] || []).push(e); });
+    const lectureGroups = (xs) => {
+      const groups = {};
+      xs.forEach((e) => { (groups[e.lecture] = groups[e.lecture] || []).push(e); });
+      return Object.keys(groups).sort((a, b) => (parseInt(a.slice(1)) || 0) - (parseInt(b.slice(1)) || 0)).map((l) => `
+            <h3>${esc(lectureName(l))}</h3>
+            <ul class="bosses">${groups[l].map(bossCard).join("")}</ul>`).join("");
+    };
 
     app.innerHTML = `
       ${topbar()}
       <main class="wrap">
         ${guestNotice()}
         ${(() => { const m = loginMsg; loginMsg = ""; return m ? `<p class="callout">${esc(m)}</p>` : ""; })()}
+        ${left < 0 ? `
+        <form class="callout retake" id="retakeForm">
+          <p><b>Your exam date (${esc(longDate(S.exam))}) has passed.</b> Retaking both parts? Set the new date and the plan spreads everything over the days left.</p>
+          <label>Exam date <input type="date" name="exam" min="${today()}" required></label>
+          <button class="btn small" type="submit">Set the date</button>
+        </form>` : ""}
+        ${topicTabs()}
         <section class="hero">
           <div class="hero-text">
             <h1>${esc(C.title)}</h1>
-            <p class="sub">${esc(C.subtitle)}</p>
+            <p class="sub">Biochemistry: ${esc(TOPIC_NAME[curTopic()].replace("N-compounds", "nitrogen compounds").replace("Lipids", "lipid metabolism").toLowerCase())}</p>
             <p class="lede">${esc(when)} ${esc(phase)}</p>
             <p class="counts">In the jar: ${esc(countText)}.</p>
             ${(() => { const L = levelOf(S.xp); return `<p class="xp"><span class="xp-lvl">Level ${L.lvl}</span><span class="xp-bar" aria-hidden="true"><i style="width:${Math.round((100 * L.into) / L.need)}%"></i></span><span class="xp-n">${L.into} / ${L.need} XP</span></p>`; })()}
-            <p class="hero-stats"><span><b>${C.essays.filter((e) => isDown(e.id)).length}</b> of ${C.essays.length} bosses defeated</span><span><b>${mins((S.log && S.log[today()] && S.log[today()].secs) || 0)}</b> studied today</span></p>
+            <p class="hero-stats"><span><b>${ES().filter((e) => isDown(e.id)).length}</b> of ${ES().length} bosses defeated</span><span><b>${mins((S.log && S.log[today()] && S.log[today()].secs) || 0)}</b> studied today</span></p>
             <div class="actions">
               <button class="btn" data-act="draw">Draw from the jar</button>
               <a class="btn ghost" href="#/exam">Final boss: mock exam</a>
@@ -1113,32 +1172,40 @@
         <section class="panel today">
           <h2>Today</h2>
           ${items.length
-            ? `<p class="hint">New essays: press Play, three short games. Reviews: a boss fight straight from the question, no peeking first.</p><ul class="rows">${items.join("")}</ul>`
-            : `<p class="empty">Nothing is due today. Draw from the jar, or run a mock exam.</p>`}
+            ? `<p class="hint">New: press Play (Learn it first, then three short games). Reviews: a boss fight straight from the question, no peeking first.${plan.doneToday ? ` ${plan.doneToday} learned today already.` : ""}</p><ul class="rows">${items.join("")}</ul>`
+            : `<p class="empty">${plan.doneToday ? `Today’s new ones are done (${plan.doneToday}). ` : ""}Nothing else is due today. Draw from the jar, or run a mock exam.</p>`}
         </section>
 
         <section class="roster">
           ${sectionTabs("essays")}
           <div class="roster-head">
-            <h2>The ${C.essays.length} bosses</h2>
-            <p>${C.essays.filter((e) => isDown(e.id)).length} of ${C.essays.length} defeated</p>
+            <h2>The ${ES().length} essay bosses</h2>
+            <p>${ES().filter((e) => isDown(e.id)).length} of ${ES().length} defeated</p>
           </div>
-          ${Object.keys(groups).map((l) => `
-            <h3>${esc(lectureName(l))}</h3>
-            <ul class="bosses">${groups[l].map(bossCard).join("")}</ul>`).join("")}
+          ${byTopic(ES(), lectureGroups)}
         </section>
       </main>
       ${footer()}`;
+    const rf = document.getElementById("retakeForm");
+    if (rf) rf.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const d = new FormData(rf).get("exam");
+      if (!d) return;
+      S.exam = d;
+      if (diff(S.start, today()) > 0) S.start = today();
+      Object.keys(S.att).forEach((id) => schedule(Number(id)));
+      save(); route();
+    });
   };
 
   /* ---------- notes (study page) ---------- */
   const viewStudy = (e) => {
     const st = status(e.id);
-    const plan = e.day ? ` Planned for day ${e.day}.` : "";
+    const plan = "";
     app.innerHTML = `
       ${topbar()}
       <main class="wrap study">
-        <p class="meta">${isPW(e) ? `${en(e)} of ${PWS.length}, draw it from memory in the exam.` : `Essay ${e.id}, from ${esc(lectureName(e.lecture))}.${plan}`} Status: ${LABEL[st]}.</p>
+        <p class="meta">${isPW(e) ? `${en(e)} of ${PWS.filter((x) => topicOf(x) === topicOf(e)).length} (${TOPIC_NAME[topicOf(e)]}): write it from memory with formulas, cofactors, metabolites and enzymes.` : `${en(e)} (${TOPIC_NAME[topicOf(e)]}), from ${esc(lectureName(e.lecture))}.${plan}`} Status: ${LABEL[st]}.</p>
         <h1 class="question">${esc(e.q)}</h1>
         <div class="actions">
           <a class="btn" href="#/play/${e.id}">Play</a>
@@ -1215,7 +1282,7 @@
   const viewLearn = (e) => {
     const links = chainLinks(e), plan = learnPlan(e), parts = plan.parts;
     const nextEssay = () => {
-      const list = isPW(e) ? PWS : C.essays;
+      const list = (isPW(e) ? PWS : C.essays).filter((x) => topicOf(x) === topicOf(e)).sort(planOrder);
       return list.find((x) => x.id !== e.id && !isLearned(x.id)) || null;
     };
     // L.phase: start, prime, read, explain, result, fix, fixsay, fixresult, whole, done
@@ -1557,13 +1624,13 @@
   };
   // Lock-in reminders that pop up on both phones every few minutes.
   const NUDGES = {
-    spicy: ["Stop e-sexing and study 📚", "Pants on. Pepsin first.", "Horny later. Hyperammonemia now.", "No nudes until this story is done 🙅", "The only thing getting hard tonight is the questions.", "Sexting detected. Back to the urea cycle.", "Eyes on the story, not on her.", "Lock in now, lock the door after the exam 😏", "Every story you nail tonight = one less thing to cry about on the 30th.", "Flirt after the hearts are full ❤️", "Less moaning, more amino acids.", "Your exam doesn’t care how cute she is. Focus."],
-    clean: ["Phones down, brains on 📚", "Less chat, more chain.", "Focus check: say the key words out loud.", "You’re doing great. Next story.", "Lock in. Ten more minutes of focus.", "One more story and you’ve earned a break.", "Back to it: the exam won’t wait.", "Say it like you’re writing it on the day."]
+    spicy: ["Stop e-sexing and study 📚", "Pants on. Pepsin first.", "Horny later. Hyperammonemia now.", "No nudes until this story is done 🙅", "The only thing getting hard tonight is the questions.", "Sexting detected. Back to the urea cycle.", "Eyes on the story, not on her.", "Lock in now, lock the door after the exam 😏", "Every story you nail tonight = one less thing to cry about on exam day.", "Fat burns in the mitochondria, not in the DMs 🔥", "Horny later. Ketoacidosis now.", "The only thing getting oxidised tonight is fatty acids.", "Flirt after the hearts are full ❤️", "Less moaning, more amino acids.", "Your exam doesn’t care how cute she is. Focus."],
+    clean: ["Phones down, brains on 📚", "Less chat, more chain.", "Focus check: say the key words out loud.", "You’re doing great. Next story.", "Lock in. Ten more minutes of focus.", "One more story and you’ve earned a break.", "Back to it: the exam won’t wait.", "Say it like you’re writing it on the day.", "Lipids won’t learn themselves. Next story.", "Second chance, full focus. Go."]
   };
   const mask = (w) => w.split(/(\s+)/).map((p) => /\s/.test(p) ? p : p.length <= 2 ? p[0] + "_".repeat(p.length - 1) : p[0] + "_".repeat(p.length - 1)).join("");
   const hearts = (s) => "❤️".repeat(Math.round(s * 5)) + "🤍".repeat(5 - Math.round(s * 5));
   const tellSecs = (id) => Math.max(60, Math.min(180, callTerms(id).length * 7));
-  const callEssays = () => C.essays.filter((e) => window.CLEAN && window.CLEAN[e.id]);
+  const callEssays = () => ES().filter((e) => window.CLEAN && window.CLEAN[e.id]);
 
   const viewCallSetup = () => {
     if (!ONLINE) {
@@ -1593,7 +1660,8 @@
             <button type="button" data-c="spicy" aria-selected="${callStyle === "spicy"}">Spicy stories 18+</button>
           </div>
           <h1 class="page-title">Learn the stories together</h1>
-          ${(() => { const st = callStats(), dl = diff(today(), C.examDate); return `<div class="kpis call-kpis">
+          ${topicTabs()}
+          ${(() => { const st = callStats(), dl = diff(today(), S.exam); return `<div class="kpis call-kpis">
             <div><b>${st.solid}/${st.total}</b><span>solid (exam-ready)</span></div>
             <div><b>${st.started}/${st.total}</b><span>started</span></div>
             <div><b>${hm(st.secs)}</b><span>studied on calls</span></div>
@@ -1615,10 +1683,10 @@
             <button class="btn ghost small" data-c="more" ${nNew >= Math.min(8, fresh.length) ? "disabled" : ""}>+</button>
             <span class="hint">4–8 a day works if you actually focus.</span>
           </div>
-          <div class="call-grid">${all.map((e) => {
+          ${byTopic(all, (xs) => `<div class="call-grid">${xs.map((e) => {
             const r = callRec(e.id);
             return `<button class="call-pick${picked.has(e.id) ? " on" : ""}${callDue(e.id) ? " due" : ""}" data-pick="${e.id}" aria-pressed="${picked.has(e.id)}"><span class="cp-q">${qn(e)}</span><span class="cp-t">${esc(callTitle(e.id))}</span><span class="cp-s">${r ? `${hearts(r.score)}` : ""}</span><span class="cp-l lv-${callLevel(e.id)}">${LEVEL_TXT[callLevel(e.id)]}${callDue(e.id) ? " · due" : ""}${r && r.secs ? ` · ${hm(r.secs)}` : ""}</span></button>`;
-          }).join("")}</div>
+          }).join("")}</div>`)}
           <div class="actions">
             <button class="btn" data-c="open" ${picked.size ? "" : "disabled"}>Open the room (${picked.size} ${picked.size === 1 ? "story" : "stories"}, about ${mins} min)</button>
           </div>
@@ -1943,7 +2011,7 @@
         const rl = ROASTS[callStyle] || ROASTS.clean;
         return nudge("⏰ " + rl[Math.min(tens - 1, rl.length - 1)].replace("{m}", tens * 10));
       }
-      if (now - lastNudge > 180000) { lastNudge = now; nudge(list[nudgeI++ % list.length].replace("{days}", diff(today(), C.examDate))); }
+      if (now - lastNudge > 180000) { lastNudge = now; nudge(list[nudgeI++ % list.length].replace("{days}", diff(today(), S.exam))); }
     };
     // timers on screen tick every second; the room is fetched every 1.5 s
     let tick = 0;
@@ -1992,7 +2060,7 @@
   const unmarkLearned = (id) => { delete S.learned[id]; if (!atts(id).length) delete S.due[id]; save(); };
 
   // Essays learned before today; the freshest and weakest come first, up to 6 a day.
-  const reviewPool = () => [...C.essays, ...PWS].filter((e) => { const d = learnedOn(e.id); return d && diff(d, today()) > 0; });
+  const reviewPool = () => [...ES(), ...PWT()].filter((e) => { const d = learnedOn(e.id); return d && diff(d, today()) > 0; });
   const reviewPriority = (e) => {
     const t = today(), q = S.quiz.last[e.id];
     let p = diff(learnedOn(e.id), t) <= 3 ? 3 : 0;
@@ -2165,13 +2233,13 @@
   };
   const streak = () => streakOf(S, today());
   const minutes = (items) => Math.max(1, Math.round(items.reduce((s, it) => s + it.secs, 0) / 60));
-  const essayList = (ids) => ids.map((id) => "Q" + id).join(", ");
+  const essayList = (ids) => ids.map((id) => (E[id] ? qn(E[id]) : "Q" + id)).join(", ");
 
   const dailyPanel = () => {
     const pool = reviewPool(), t = today(), rec = S.quiz.days[t], st = streak();
     const streakHTML = st ? `<p class="streak"><span>${st}</span> ${st === 1 ? "day" : "days"} in a row</p>` : "";
     if (!pool.length) {
-      const todayOnly = [...C.essays, ...PWS].filter((e) => learnedOn(e.id) === t);
+      const todayOnly = [...ES(), ...PWT()].filter((e) => learnedOn(e.id) === t);
       return `
         <section class="panel daily">
           <div class="daily-head"><h2>Daily review</h2>${streakHTML}</div>
@@ -2581,12 +2649,12 @@
     104: [[0, "Nucleotides → nucleosides"], [5, "Bases → xanthine"], [10, "Uric acid"]],
     105: [[0, "Mitochondria: ALA"], [3, "Cytosol: PBG → coproporphyrinogen"], [11, "Back in mitochondria → heme"]]
   };
-  const startsOf = (e) => (CHECKPOINTS[e.id] || []).filter(([i]) => i < chainLinks(e).length);
+  const startsOf = (e) => (CHECKPOINTS[e.id] || e.parts || []).filter(([i]) => i < chainLinks(e).length);
 
   const viewBuild = (e) => {
     const links = chainLinks(e);
     const r = rng(`${e.id}:${Date.now()}`);
-    const others = C.essays.filter((x) => x.id !== e.id).flatMap((x) => chainLinks(x));
+    const others = C.essays.filter((x) => x.id !== e.id && topicOf(x) === topicOf(e)).flatMap((x) => chainLinks(x));
     const qt = qToks(e);
     const st = { i: 0, from: 0, combo: 0, best: 0, score: 0, miss: 0, lock: false, missed: [], opts: [], phase: "call", recalled: 0, callable: 0, got: [] };
     app.innerHTML = gameShell(e,
@@ -2906,8 +2974,20 @@
   const shortText = (s) => { const w = s.split(/\s+/); return w.slice(0, 7).join(" ") + (w.length > 7 ? "…" : ""); };
   const bossStars = (score) => (score >= 0.999 ? 3 : score >= 0.7 ? 2 : score >= 0.4 ? 1 : 0);
   const BOSS_SECS = 360;
+  // Mock exam like the real one: one pathway + one essay question, 90 minutes on one clock.
+  const MOCK_KEY = "essayjar:mock";
+  const mockGet = () => { try { const m = JSON.parse(session.get(MOCK_KEY) || "null"); return m && m.end > Date.now() - 6 * 3600e3 ? m : null; } catch (err) { return null; } };
+  const mockSet = (m) => (m ? session.set(MOCK_KEY, JSON.stringify(m)) : session.del(MOCK_KEY));
+  const drawExam = () => {
+    const pick = (xs) => xs[Math.floor(Math.random() * xs.length)];
+    const es = ES().length ? ES() : C.essays, ps = PWT().length ? PWT() : PWS;
+    return [pick(ps), pick(es)].filter(Boolean);
+  };
   const viewRecall = (e, mode) => {
     const exam = mode === "exam", timed = mode === "boss";
+    const mock = exam ? mockGet() : null, inMock = !!(mock && mock.ids.includes(e.id));
+    const mockLeft = inMock ? Math.max(1, Math.round((mock.end - Date.now()) / 1000)) : C.examMinutes * 60;
+    const mockPart = inMock ? mock.ids.indexOf(e.id) + 1 : 0;
     const st = { hint: false, conf: null, done: false, mode };
     const passTotal = passOf(e).length;
     const saved = draft.get(e.id);
@@ -2916,9 +2996,9 @@
       ${topbar()}
       <main class="wrap recall">
         ${guestNotice()}
-        <p class="meta">${exam ? "Mock exam. No notes, no hints." : `${en(e)}. Diagram first, then everything else you remember, in any order.`}</p>
+        <p class="meta">${exam ? (inMock ? `Mock exam, part ${mockPart} of ${mock.ids.length}: ${isPW(e) ? "the pathway. Write it with formulas, cofactors, names of metabolites and enzymes (on paper too)." : "the essay question."} One clock for both, no notes, no hints.` : "Mock exam. No notes, no hints.") : `${en(e)}. Diagram first, then everything else you remember, in any order.`}</p>
         <h1 class="question">${esc(e.q)}</h1>
-        ${exam ? timerHTML(C.examMinutes * 60, "Time left", { locked: true, big: true, note: "No pausing, like the real thing. It hands itself in at zero." }) : `
+        ${exam ? timerHTML(mockLeft, "Time left", { locked: true, big: true, note: "No pausing, like the real thing. It hands itself in at zero." }) : `
         <div class="bosshud">
           <div class="bh-arena"></div>
           <div class="bh-row">
@@ -3139,7 +3219,12 @@
           </div>`).join("")}
       </section>` : "";
 
+    const mock = st.mode === "exam" ? mockGet() : null;
+    const mockNext = mock && mock.ids.includes(e.id) ? mock.ids[mock.ids.indexOf(e.id) + 1] : null;
+    const mockTime = mock ? Math.max(0, Math.round((mock.end - Date.now()) / 1000)) : 0;
+    if (mock && (!mockNext || !mockTime)) mockSet(null);
     box.innerHTML = `
+      ${mockNext && mockTime && E[mockNext] ? `<section class="callout mock-next"><p><b>Part 2: ${esc(qn(E[mockNext]))}.</b> The clock is still running: ${mmss(mockTime)} left.</p><div class="actions"><a class="btn" href="#/exam/${mockNext}">Next: ${isPW(E[mockNext]) ? "the pathway" : "the essay question"}</a></div></section>` : ""}
       <section class="score-card">
         <p class="score"><strong>${gp} of ${p.length}</strong> pass points${b.length ? `, ${gb} of ${b.length} boost points` : ""}.${st.mode !== "exam" ? ` <span class="score-stars">${starsHTML(bossStars(S.att[e.id][R.idx].score))}</span>` : ""}</p>
         <p class="verdict">${esc(verdict(e, R, st))}</p>
@@ -3189,9 +3274,10 @@
         ${guestNotice()}
         <div class="final-art">${window.bossSVG("final")}</div>
         <h1 class="page-title">The final boss: ${esc(window.bossFor("final").name)}</h1>
-        <p class="lede">One essay from all ${C.essays.length}, every one equally likely, just like the box. ${C.examMinutes} minutes on the clock, no notes and no hints. When time runs out it hands itself in.</p>
-        <p class="hint">Do one every two or three days once all essays are introduced. Do at least one on paper to feel your handwriting speed.</p>
-        <div class="actions"><button class="btn" data-act="exam-draw">Draw my question</button></div>
+        ${topicTabs()}
+        <p class="lede">Like the real colloquium: you draw <b>one metabolic pathway and one essay question</b> from ${esc(TOPIC_NAME[curTopic()])} (${PWT().length} pathways, ${ES().length} questions), every one equally likely. ${C.examMinutes} minutes on one clock for both, no notes and no hints. When time runs out it hands itself in.</p>
+        <p class="hint">Write the pathway with formulas, cofactors, names of metabolites and enzymes, on paper if you can, then type the key steps so it can be checked. Do a mock every two or three days, and at least one fully on paper to feel your handwriting speed.</p>
+        <div class="actions"><button class="btn" data-act="exam-draw">Draw my two slips</button></div>
       </main>
       ${footer()}`;
   };
@@ -3357,7 +3443,7 @@
           <div class="login-art" aria-hidden="true">${[1, 7, 12, 18, 9].map((k) => window.bossSVG(k)).join("")}</div>
           <section class="login-card">
             <h1 class="login-title">Essay Jar</h1>
-            <p class="login-sub">Twenty biochem bosses stand between you and the colloquium. Learn their essays to defeat them.</p>
+            <p class="login-sub">Biochem bosses from N-compounds and lipid metabolism stand between you and the colloquium. Learn their essays to defeat them.</p>
             <div class="tabs" role="tablist">
               <button type="button" role="tab" data-mode="login" aria-selected="${mode === "login"}">Log in</button>
               <button type="button" role="tab" data-mode="signup" aria-selected="${mode === "signup"}">Create account</button>
@@ -3410,7 +3496,7 @@
       ${topbar()}
       <main class="wrap narrow account">
         <h1 class="page-title">${esc(user.name)}</h1>
-        <p class="lede">Level ${sm.lvl}, ${sm.xp} XP. ${sm.bosses} of ${C.essays.length} bosses defeated. ${mins(sm.today)} studied today.</p>
+        <p class="lede">Level ${sm.lvl}, ${sm.xp} XP. ${sm.bosses} of ${BOSS_TOTAL()} bosses defeated. ${mins(sm.today)} studied today.</p>
         <p class="hint" id="syncLine">${esc(state)}</p>
         <div class="actions">
           <a class="btn" href="#/board">Leaderboard</a>
@@ -3427,7 +3513,7 @@
       ${topbar()}
       <main class="wrap narrow board">
         <h1 class="page-title">Leaderboard</h1>
-        <p class="lede">Everyone fighting the same ${C.essays.length} bosses. XP comes from every right answer.</p>
+        <p class="lede">Everyone fighting the same ${BOSS_TOTAL()} bosses (N-compounds and lipids). XP comes from every right answer.</p>
         <div id="boardBox"><p class="hint">Loading…</p></div>
       </main>
       ${footer()}`;
@@ -3441,7 +3527,7 @@
           <span class="lb-rank">${i + 1}</span>
           <span class="lb-name">${esc(x.name)}${x.activeToday ? `<span class="lb-today">studied today</span>` : ""}</span>
           <span class="lb-stat"><b>Level ${levelOf(x.xp).lvl}</b>${x.xp} XP</span>
-          <span class="lb-stat"><b>${x.bosses} of ${C.essays.length}</b>bosses</span>
+          <span class="lb-stat"><b>${x.bosses} of ${BOSS_TOTAL()}</b>bosses</span>
           <span class="lb-stat"><b>${x.streak}</b>day streak</span>
         </li>`).join("")}</ol>`;
     }).catch(() => { const box = document.getElementById("boardBox"); if (box) box.innerHTML = `<p class="err">Can’t reach the server right now.</p>`; });
@@ -3504,7 +3590,7 @@
               <td><span class="dot${on ? " on" : ""}" title="${on ? "Online now" : ""}"></span>${esc(r.u.name)}${r.u.admin ? ` <span class="tag">owner</span>` : ""}${on && !r.u.admin && r.u.name.toLowerCase() !== user.name.toLowerCase() ? ` <button type="button" class="kick-btn" data-kick="${esc(r.u.name)}">Kick</button>` : ""}</td>
               <td>${on ? `online now${r.u.view ? `<small class="where">${esc(where(r.u.view))}</small>` : ""}` : esc(ago(r.u.lastSeen))}</td>
               <td>${mins(r.today)}</td><td>${mins(r.week)}</td>
-              <td>${r.bosses} of ${C.essays.length}</td><td>${r.learned}</td><td>${r.lvl}</td><td>${r.streak}</td>
+              <td>${r.bosses} of ${BOSS_TOTAL()}</td><td>${r.learned}</td><td>${r.lvl}</td><td>${r.streak}</td>
               <td>${r.daily ? "done" : "not yet"}</td>
             </tr>
             ${open === i ? `<tr class="detail"><td colspan="9">${detail(r)}</td></tr>` : ""}`;
@@ -3520,7 +3606,7 @@
         <div class="ud">
           <div>
             <h3>Bosses</h3>
-            <ul class="ud-bosses">${C.essays.map((e) => {
+            <ul class="ud-bosses">${[...C.essays, ...PWS].map((e) => {
               const p = play[e.id] || {}, st = ["build", "gaps", "boss"].reduce((x, g) => x + ((p[g] && p[g].stars) || 0), 0);
               const down = p.boss && p.boss.stars >= 3;
               return `<li class="${down ? "down" : st ? "some" : ""}" title="${esc(window.bossFor(e.id).name)}"><span>${qn(e)}</span><b>${down ? "defeated" : st ? st + " of 9" : "not started"}</b></li>`;
@@ -3581,7 +3667,7 @@
     const statLine = (s) => {
       const started = Object.keys(s.att).filter((id) => s.att[id] && s.att[id].length);
       const ready = started.filter((id) => cleanDaysIn(s, id) >= 3).length;
-      return started.length ? `${started.length} of ${C.essays.length} started, ${ready} exam-ready` : "No progress yet";
+      return started.length ? `${started.length} of ${BOSS_TOTAL()} started, ${ready} exam-ready` : "No progress yet";
     };
     app.innerHTML = `
       ${topbar()}
@@ -3645,7 +3731,7 @@
           <h2>Dates</h2>
           <label>Exam date <input type="date" name="exam" value="${esc(S.exam)}" required></label>
           <label>Plan start date <input type="date" name="start" value="${esc(S.start)}" required></label>
-          <p class="hint">New essays appear on their planned day counted from the start date (${PLAN_DAYS} days to introduce all of them).</p>
+          <p class="hint">Everything not learned yet is spread evenly over the days until the exam (the last day is kept for review). The topic switch on Today decides which essays are in the plan.</p>
           <button class="btn" type="submit">Save dates</button>
           <p class="saved" id="saved" hidden>Dates saved.</p>
         </form>
@@ -3706,16 +3792,20 @@
   };
 
   /* ---------- the jar slip ---------- */
+  let slipPair = null;
   const showSlip = (e, exam) => {
+    const pair = Array.isArray(e) ? e : [e];
+    slipPair = exam ? pair.map((x) => x.id) : null;
     modal.innerHTML = `
       <div class="veil" data-act="close"></div>
       <div class="slip-card" role="dialog" aria-modal="true" aria-labelledby="slipq">
-        <p class="slip-num">Essay ${e.id}</p>
-        <p class="slip-q" id="slipq">${esc(e.q)}</p>
+        ${pair.map((x, k) => `
+        <p class="slip-num">${esc(en(x))}</p>
+        <p class="slip-q"${k ? "" : ` id="slipq"`}>${esc(x.q)}</p>`).join("")}
         <div class="actions">
           ${exam
-            ? `<a class="btn" href="#/exam/${e.id}">Start the clock</a>`
-            : `<a class="btn" href="#/recall/${e.id}">Recall it</a><button class="btn ghost" data-act="draw">Draw again</button>`}
+            ? `<button class="btn" data-act="exam-go">Start the clock (${C.examMinutes} min)</button>`
+            : `<a class="btn" href="#/recall/${pair[0].id}">Recall it</a><button class="btn ghost" data-act="draw">Draw again</button>`}
         </div>
       </div>`;
     modal.hidden = false;
@@ -3772,12 +3862,19 @@
       if (u && confirm(`Delete ${u.name} and all of their progress on this device?`)) { deleteUser(u.id); route(); }
       return;
     }
+    const tp = ev.target.closest("[data-topic]");
+    if (tp) { S.topic = tp.dataset.topic === "all" ? "all" : tp.dataset.topic; save(); const y = window.scrollY; route(); window.scrollTo(0, y); return; }
     const el = ev.target.closest("[data-act]");
     if (!el) return;
     const act = el.dataset.act;
     if (act === "draw") { closeModal(); showSlip(draw(false), false); }
-    if (act === "pw-random") { const p = PWS[Math.floor(Math.random() * PWS.length)]; if (p) location.hash = `#/play/${p.id}`; }
-    else if (act === "exam-draw") showSlip(draw(true), true);
+    if (act === "pw-random") { const xs = PWT().length ? PWT() : PWS, p = xs[Math.floor(Math.random() * xs.length)]; if (p) location.hash = `#/play/${p.id}`; }
+    else if (act === "exam-draw") showSlip(drawExam(), true);
+    else if (act === "exam-go" && slipPair) {
+      wakeAudio();
+      mockSet({ ids: slipPair, end: Date.now() + C.examMinutes * 60000 });
+      location.hash = `#/exam/${slipPair[0]}`;
+    }
     else if (act === "close") closeModal();
     else if (act === "guest") { switchTo(null); location.hash = "#/"; }
     else if (act === "guest-play") { session.set(GUEST_KEY, "1"); location.hash = "#/"; route(); }
