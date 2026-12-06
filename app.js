@@ -1690,15 +1690,6 @@
       app.innerHTML = `
         ${topbar()}
         <main class="wrap call-setup">
-        <details class="love-guide"><summary>💕 How to study together (tap me, 30 seconds)</summary>
-          <ol>
-            <li><b>Read it to him like a bedtime story.</b> Slowly, with feeling. The <b>bold words</b> are the ones he must say back.</li>
-            <li><b>He tells it back without looking.</b> Tap each bold word when he says it. Saying it from memory is what makes it stick, so don't help too early.</li>
-            <li><b>Stuck? Give a hint, not the answer.</b> Use “Give a hint”: a nudge makes his brain work, the answer doesn't.</li>
-            <li><b>Ask “why?” once.</b> Why does that step happen? Explaining the reason glues it in.</li>
-            <li><b>Cheer every win.</b> A heart, a kiss emoji, a “good boy” — happy feelings help memory. Then press Next.</li>
-            <li><b>After the story:</b> open <b>Oral exam + rapport</b> and play the strict professor for 2 questions, then do one couple game. Missed ones come back automatically on another day.</li>
-          </ol></details>
           <p class="meta">Study on a call</p>
           <div class="tabs call-style" role="group" aria-label="Story style">
             <button type="button" data-c="clean" aria-selected="${callStyle === "clean"}">Clean stories</button>
@@ -1979,15 +1970,6 @@
       const showChat = H && P && !err;
       app.innerHTML = `
         <main class="wrap call-room">
-        <details class="love-guide"><summary>💕 How to study together (tap me, 30 seconds)</summary>
-          <ol>
-            <li><b>Read it to him like a bedtime story.</b> Slowly, with feeling. The <b>bold words</b> are the ones he must say back.</li>
-            <li><b>He tells it back without looking.</b> Tap each bold word when he says it. Saying it from memory is what makes it stick, so don't help too early.</li>
-            <li><b>Stuck? Give a hint, not the answer.</b> Use “Give a hint”: a nudge makes his brain work, the answer doesn't.</li>
-            <li><b>Ask “why?” once.</b> Why does that step happen? Explaining the reason glues it in.</li>
-            <li><b>Cheer every win.</b> A heart, a kiss emoji, a “good boy” — happy feelings help memory. Then press Next.</li>
-            <li><b>After the story:</b> open <b>Oral exam + rapport</b> and play the strict professor for 2 questions, then do one couple game. Missed ones come back automatically on another day.</li>
-          </ol></details>
           ${inner}
           ${showChat ? `<div class="call-chat">
             <div class="call-react">${reactions.map((r) => `<button type="button" data-say="${esc(r)}">${esc(r)}</button>`).join("")}</div>
