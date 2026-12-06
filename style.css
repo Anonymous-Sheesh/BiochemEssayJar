@@ -1253,3 +1253,11 @@ table.rapid.quiz td:not(.hid) { cursor: pointer; }
 .oral-q summary{cursor:pointer;line-height:1.5}
 .oral-a{margin:.5rem 0 .2rem;line-height:1.55}
 .fun li{margin:.4rem 0;line-height:1.5}
+.pics{display:grid;gap:.8rem;margin:.8rem 0}
+.pic{margin:0;border:1px solid var(--line,#333);border-radius:10px;overflow:hidden;background:#111}
+.pic img{display:block;width:100%;height:auto}
+.pic figcaption{padding:.5rem .8rem;font-size:.92rem;line-height:1.45;color:#ddd}
+.pwhelp{border:1px solid #3d7a4a;background:rgba(80,200,120,.07);border-radius:12px;padding:.6rem 1rem;margin:1rem 0}
+.pwhelp p{margin:.2rem 0}.pwhelp ul{margin:.3rem 0 .2rem 1.1rem;padding:0}.pwhelp li{margin:.3rem 0}.pwhelp li span{display:block;font-size:.9rem;opacity:.85}
+.rapport{list-style:none;padding:0;margin:.4rem 0}.rapport li{border-left:3px solid #b48cff;padding:.3rem .8rem;margin:.6rem 0;background:rgba(180,140,255,.06);border-radius:0 8px 8px 0}
+.rp-who{font-weight:700;margin:0}.rp-topic{margin:.2rem 0;font-size:.92rem;opacity:.85}.rp-say{margin:.2rem 0;line-height:1.5}
