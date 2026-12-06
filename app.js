@@ -964,7 +964,7 @@
     const st = status(e.id);
     return `
       <li class="row st-${st}">
-        <a class="row-main" href="#/study/${e.id}">
+        <a class="row-main" href="#/${!isPW(e) && (e.baby || e.cast) ? "chapter" : "study"}/${e.id}">
           <span class="num">${esc(numOf(e))}</span>
           <span class="qtext">${esc(e.q)}</span>
         </a>
@@ -1019,9 +1019,9 @@
     ${e.foot ? `<ul class="pw-foot">${e.foot.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}`;
 
   // Draw box: lecture pictures first (copy them), then the text split into numbered drawing steps.
-  const drawSteps = (e) => {
+  const drawSteps = (e, noPics) => {
     const steps = String(e.draw || "").split(/(?<=\.)\s+(?=[A-Z])|\s·\s/).map((x) => x.trim()).filter(Boolean);
-    const pics = picsHTML(e);
+    const pics = noPics ? "" : picsHTML(e);
     return `${pics ? `<p class="hint"><b>Look at the picture(s) first, then copy them on paper.</b> The steps below tell you what to draw, in order.</p>${pics}` : ""}<ol class="draw-steps">${steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
   };
   const drawBlock = (e) => isPW(e) ? `
@@ -3343,7 +3343,7 @@
     const secFor = (label) => e.sections.find((sct) => !used.has(sct) && sct.h === label);
     app.innerHTML = `
       ${topbar()}
-      <main class="wrap narrow chapter">
+      <main class="wrap chapter">
         <p class="meta">${esc(en(e))} · ${esc(TOPIC_NAME[topicOf(e)])} · ${esc(lectureName(e.lecture))}</p>
         <h1 class="question">${esc(e.q)}</h1>
         <div class="actions">
@@ -3357,7 +3357,7 @@
         <section class="ch-sec ch-hook"><h2>The big picture</h2>
           ${titles[e.id] ? `<p class="ch-title">${esc(titles[e.id])}</p>` : ""}
           <p>${spicyHTML(e.hook || "")}</p>
-          ${e.draw ? `<div class="ch-draw"><b>Draw this:</b>${drawSteps(e)}</div>` : ""}
+          ${e.draw ? `<div class="ch-draw"><b>Draw this</b> (the pictures are in each part below):${drawSteps(e, true)}</div>` : ""}
         </section>
         ${e.setting ? `<section class="ch-sec"><h2>The setting: where it happens</h2><p>${spicyHTML(e.setting)}</p></section>` : ""}
         ${e.cast ? `<section class="ch-sec"><h2>The cast</h2><dl class="cast">${e.cast.map(([n, r]) => `<dt>${spicyHTML(n)}</dt><dd>${spicyHTML(r)}</dd>`).join("")}</dl></section>` : ""}

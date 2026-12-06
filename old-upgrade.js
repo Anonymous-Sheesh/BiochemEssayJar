@@ -165,3 +165,30 @@
     if (u[4].length) e.pics = u[4].map(function (p) { return ["img/f/" + p[0], p[1], p[2]]; });
   });
 })();
+(function () {
+  "use strict";
+  var P = {
+    2: [["n40_33.jpg", "Ubiquitin–proteasome: E1 activates ubiquitin, E2 carries it, E3 tags the protein; the 26S proteasome shreds it.", 1]],
+    3: [["n41_4.jpg", "Transamination in two half-reactions: PLP takes the amino group (pyridoxamine phosphate) and hands it to the next keto acid.", 0]],
+    4: [["n41_16.jpg", "Glutamate at the centre: transamination in, GDH releases NH₃, glutamine stores it.", 0]],
+    8: [["n41_16.jpg", "Glutamate and glutamine in nitrogen handling.", 0]],
+    9: [["n43_26.jpg", "The aspartate–argininosuccinate shunt: fumarate from the urea cycle → malate → oxaloacetate → aspartate back into the urea cycle.", 0]],
+    7: [["n43_23.jpg", "The urea cycle, where ammonia ends up.", 0]],
+    10: [["n44_7.jpg", "Phenylalanine hydroxylase with BH4; dihydropteridine reductase recycles BH4 (missing in non-classic PKU).", 0]],
+    5: [["n45s_13.jpg", "Tryptophan → 5-HTP → serotonin → N-acetylserotonin → melatonin.", 0]],
+    6: [["n45s_17.jpg", "Tyrosine → DOPA → dopamine → noradrenaline → adrenaline, with each enzyme and cofactor.", 0]],
+    11: [["n48_14.jpg", "Heme synthesis: starts and ends in mitochondria, middle steps in cytosol.", 0]],
+    12: [["n48_14.jpg", "Each porphyria is a block at one of these steps.", 0]],
+    13: [["n48_32.jpg", "Iron absorption: Dcytb reduces Fe³⁺, DMT1 takes Fe²⁺ in, ferritin stores, ferroportin (IREG1) exports, hephaestin oxidises.", 1]],
+    14: [["n49_24.jpg", "From haemoglobin to bilirubin on albumin to the liver.", 0]],
+    15: [["n49_25.jpg", "Bilirubin in the gut: urobilinogen, stercobilin in stool, a little urobilin in urine.", 0]],
+    16: [["n49_25.jpg", "Normal bilirubin flow; each jaundice blocks a different part of it.", 0]],
+    17: [["n50_16.jpg", "De novo purine synthesis on PRPP up to IMP, then AMP and GMP, with feedback.", 0]],
+    19: [["n51_20.jpg", "Thymidylate synthase cycle: 5-FU blocks thymidylate synthase, methotrexate blocks DHFR.", 1]],
+    101: [["n44_7.jpg", "First step of the pathway: phenylalanine hydroxylase and BH4 recycling.", 0]],
+    102: [["n43_23.jpg", "The urea cycle with formulas.", 0]],
+    105: [["n48_14.jpg", "Heme synthesis overview.", 0]]
+  };
+  var all = [].concat((window.COURSE && window.COURSE.essays) || [], (window.PATHWAYS && window.PATHWAYS.items) || []);
+  all.forEach(function (e) { if (P[e.id]) e.pics = P[e.id].map(function (p) { return ["img/f/" + p[0], p[1], p[2]]; }); });
+})();
