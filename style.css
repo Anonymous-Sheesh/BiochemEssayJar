@@ -1353,3 +1353,9 @@ input,select,textarea{background:#fffdf7!important;color:var(--ink)!important;bo
 .love-guide{background:#fffdf7!important;border:1.5px dashed #d9a5a0!important}
 /* desk props in the corner (decor only, not clickable) */
 body::after{content:"🕯️ 📚 🧸";position:fixed;right:14px;bottom:10px;font-size:1.5rem;opacity:.55;pointer-events:none;letter-spacing:.3rem}
+/* notebook spacing: keep text right of the pink margin line */
+.block,.ch-sec,details.fold,.hero,.pwhelp,.baby{padding:1.6rem 1.6rem 1.4rem 3.2rem!important}
+.hero{padding-top:1.8rem!important}
+.hero h1{margin-top:0}
+.block>h2,.ch-sec>h2,details.fold>summary{margin-left:-1.4rem!important}
+@media (max-width:600px){.block,.ch-sec,details.fold,.hero,.pwhelp,.baby{padding:1.4rem 1rem 1.2rem 2.2rem!important}.block::before,.ch-sec::before,details.fold::before,.hero::before{left:1.3rem}}
