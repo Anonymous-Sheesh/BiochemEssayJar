@@ -1204,4 +1204,43 @@ body.focus-mode { background: var(--paper); }
 .mock-next { margin-bottom: 1rem; }
 .mock-next p { margin: 0 0 0.6rem; }
 .slip-card .slip-num + .slip-q + .slip-num { margin-top: 1.1rem; padding-top: 1rem; border-top: 1px dashed var(--line); }
-@media (max-width: 520px) { .topic-tabs { width: 100%; } .topic-tabs button { flex: 1 1 0; padding: 0.45rem 0.6rem; font-size: 0.9rem; } }
+@media (max-width: 520px) { .topic-tabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; } .topic-tabs button { padding: 0.45rem 0.6rem; font-size: 0.9rem; } }
+
+/* Finals: story chapters, rapid-fire tables, exam technique */
+.topic-h.tt-g::before { background: #b38cff; }
+.chapter .ch-sec { margin: 1.6rem 0; padding: 1.1rem 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.chapter .ch-sec h2 { margin: 0 0 0.7rem; }
+.chapter .ch-title { font: 600 0.8rem var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin: 0 0 0.4rem; }
+.chapter .ch-hook p { font-size: 1.05rem; }
+.chapter .ch-draw { color: var(--muted); font-size: 0.95rem; border-left: 3px solid var(--accent); padding-left: 0.7rem; }
+.chapter dl.cast { display: grid; grid-template-columns: minmax(8rem, 13rem) 1fr; gap: 0.35rem 1rem; margin: 0; }
+.chapter dl.cast dt { font-weight: 600; color: var(--ink); }
+.chapter dl.cast dd { margin: 0; color: var(--muted); }
+.chapter .ch-part { padding: 0.8rem 0 0.4rem; border-top: 1px dashed var(--line); }
+.chapter .ch-part:first-of-type { border-top: 0; }
+.chapter .ch-part h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+.chapter .ch-story { background: var(--paper); border-radius: 10px; padding: 0.7rem 0.9rem; margin: 0 0 0.7rem; }
+.chapter .ch-story b, .ch-list b, .rapid b { color: var(--accent); font-weight: 600; }
+.chapter .ch-steps { margin: 0 0 0.6rem; padding-left: 1.3rem; }
+.chapter .ch-steps li { margin: 0.2rem 0; }
+.chapter .ch-mini { font: 600 0.75rem var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0.4rem 0; }
+.chapter .ch-list { margin: 0; padding-left: 1.2rem; }
+.chapter .ch-list li { margin: 0.3rem 0; }
+.chapter .ch-angle { border-color: var(--accent); }
+@media (max-width: 560px) { .chapter dl.cast { grid-template-columns: 1fr; } .chapter dl.cast dd { margin-bottom: 0.4rem; } }
+.rapid-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table.rapid { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 0.92rem; }
+table.rapid th, table.rapid td { text-align: left; vertical-align: top; padding: 0.45rem 0.55rem; border-bottom: 1px solid var(--line); }
+table.rapid thead th { font: 600 0.72rem var(--mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+table.rapid tbody th { color: var(--ink); font-weight: 600; min-width: 9rem; }
+table.rapid td.hid { color: transparent; background: repeating-linear-gradient(135deg, var(--paper) 0 6px, var(--surface) 6px 12px); cursor: pointer; border-radius: 4px; }
+table.rapid td.hid b { color: transparent; }
+table.rapid td.miss { background: color-mix(in srgb, var(--red) 22%, transparent); }
+table.rapid.quiz td:not(.hid) { cursor: pointer; }
+.rapid-sec { margin: 1.4rem 0; }
+.rapid-sec h2 { font-size: 1rem; }
+.rapid-sec h2 a { color: var(--accent); margin-right: 0.3rem; }
+.call-rapid { margin-top: 1rem; padding: 0.8rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.call-rapid .cr-row { padding: 0.45rem 0; border-top: 1px dashed var(--line); }
+.call-rapid .cr-q { margin: 0; }
+.call-rapid .cr-a { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.92rem; }

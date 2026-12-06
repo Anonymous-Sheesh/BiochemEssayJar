@@ -4,12 +4,12 @@
 
   const C = window.COURSE;
   // Second topic (lipids) joins the same course, so all progress stays in one place.
-  if (window.LIPIDS) {
-    C.essays = C.essays.concat(window.LIPIDS.essays);
-    C.lectures = Object.assign({}, C.lectures || {}, window.LIPIDS.lectures || {});
-    if (window.PATHWAYS) window.PATHWAYS.items = window.PATHWAYS.items.concat(window.LIPIDS.pathways);
-    else window.PATHWAYS = { items: window.LIPIDS.pathways.slice() };
-  }
+  [window.LIPIDS].concat(window.ESSAY_PACKS || []).filter(Boolean).forEach((pack) => {
+    C.essays = C.essays.concat(pack.essays || []);
+    C.lectures = Object.assign({}, C.lectures || {}, pack.lectures || {});
+    if (window.PATHWAYS) window.PATHWAYS.items = window.PATHWAYS.items.concat(pack.pathways || []);
+    else window.PATHWAYS = { items: (pack.pathways || []).slice() };
+  });
   const app = document.getElementById("app");
   const modal = document.getElementById("modal");
   let timer = null;
@@ -483,17 +483,24 @@
   /* ---------- topics: N-compounds | Lipids | both ----------
      Every essay and pathway has a topic ("n" by default, "l" for the lipids pack).
      S.topic picks what the lists, plan, jar, games and On call show; progress is shared. */
-  const TOPICS = [["all", "Both"], ["n", "N-compounds"], ["l", "Lipids"]];
+  // Topic packs register themselves in window.TOPIC_PACKS ({ key, name, short, essayPrefix, essayName, order }).
+  const PACKS = [{ key: "n", name: "N-compounds", short: "N-compounds", pre: "Q", word: "Essay", order: 40 },
+    { key: "l", name: "Lipids", short: "Lipids", pre: "L", word: "Lipid essay", ppre: "LP", pword: "Lipid pathway", order: 30 }]
+    .concat(window.TOPIC_PACKS || []).sort((a, b) => a.order - b.order);
+  const PACK = {}; PACKS.forEach((p) => { PACK[p.key] = p; });
+  const TOPIC_KEYS = PACKS.map((p) => p.key).filter((k) => C.essays.some((e) => ((e.topic || "n") === k)));
+  const TOPICS = [["all", "All"]].concat(TOPIC_KEYS.map((k) => [k, PACK[k].short]));
   const topicOf = (e) => (e && e.topic) || "n";
-  const isL = (e) => topicOf(e) === "l";
-  const TOPIC_NAME = { all: "N-compounds + Lipids", n: "N-compounds", l: "Lipids" };
-  const curTopic = () => (S && (S.topic === "n" || S.topic === "l") ? S.topic : "all");
+  const isL = (e) => topicOf(e) !== "n";
+  const TOPIC_NAME = Object.assign({ all: "all topics" }, ...PACKS.map((p) => ({ [p.key]: p.name })));
+  const curTopic = () => (S && TOPIC_KEYS.includes(S.topic) ? S.topic : "all");
   const inTopic = (e) => curTopic() === "all" || topicOf(e) === curTopic();
   const ES = () => C.essays.filter(inTopic);
   const PWT = () => PWS.filter(inTopic);
-  const qn = (e) => !e ? "" : isPW(e) ? (isL(e) ? "LP" : "P") + e.num : isL(e) ? "L" + e.num : "Q" + e.id;
-  const en = (e) => isPW(e) ? (isL(e) ? "Lipid pathway " : "Pathway ") + e.num : isL(e) ? "Lipid essay " + e.num : "Essay " + e.id;
-  const numOf = (e) => isPW(e) ? qn(e) : isL(e) ? "L" + e.num : String(e.id);
+  const pk = (e) => PACK[topicOf(e)] || PACK.n;
+  const qn = (e) => !e ? "" : isPW(e) ? (pk(e).ppre || "P") + e.num : isL(e) ? pk(e).pre + e.num : "Q" + e.id;
+  const en = (e) => isPW(e) ? (pk(e).pword || "Pathway") + " " + e.num : isL(e) ? pk(e).word + " " + e.num : "Essay " + e.id;
+  const numOf = (e) => isPW(e) ? qn(e) : isL(e) ? pk(e).pre + e.num : String(e.id);
   const BOSS_TOTAL = () => C.essays.length + PWS.length;
   const lectureName = (l) => (C.lectures && C.lectures[l]) || l;
 
@@ -930,6 +937,7 @@
         ${ONLINE && user ? `<a href="#/call">On call</a>` : ""}
         ${ONLINE && user ? `<a href="#/board">Leaderboard</a>` : ""}
         ${user && user.admin ? `<a href="#/admin">Admin</a>` : ""}
+        ${C.essays.some((x) => x.rapid) ? `<a href="#/rapid">Rapid-fire</a>` : ""}
         <a href="#/how">How to study</a>
         <a href="#/settings">Settings</a>
         <a class="who${user ? "" : " guest"}" data-sync="${syncState}" href="${ONLINE ? (user ? "#/account" : "#/login") : "#/users"}" title="${ONLINE ? (user ? "Your account" : "Log in") : "Switch or create a user"}">${user ? esc(user.name) : ONLINE ? "Log in" : "Guest"}</a>
@@ -1065,7 +1073,7 @@
   };
   // Group a list by topic (only when both topics are showing) and then by lecture.
   const byTopic = (list, render) => {
-    const tops = curTopic() === "all" ? ["n", "l"] : [curTopic()];
+    const tops = curTopic() === "all" ? TOPIC_KEYS : [curTopic()];
     return tops.map((t) => { const xs = list.filter((e) => topicOf(e) === t); if (!xs.length) return "";
       return `${tops.length > 1 ? `<h2 class="topic-h tt-${t}">${esc(TOPIC_NAME[t])}</h2>` : ""}${render(xs, t)}`; }).join("");
   };
@@ -1145,7 +1153,7 @@
         ${(() => { const m = loginMsg; loginMsg = ""; return m ? `<p class="callout">${esc(m)}</p>` : ""; })()}
         ${left < 0 ? `
         <form class="callout retake" id="retakeForm">
-          <p><b>Your exam date (${esc(longDate(S.exam))}) has passed.</b> Retaking both parts? Set the new date and the plan spreads everything over the days left.</p>
+          <p><b>Your exam date (${esc(longDate(S.exam))}) has passed.</b> Set the date of your next exam (retake or final) and the plan spreads everything in the chosen topic over the days left.</p>
           <label>Exam date <input type="date" name="exam" min="${today()}" required></label>
           <button class="btn small" type="submit">Set the date</button>
         </form>` : ""}
@@ -1153,7 +1161,7 @@
         <section class="hero">
           <div class="hero-text">
             <h1>${esc(C.title)}</h1>
-            <p class="sub">Biochemistry: ${esc(TOPIC_NAME[curTopic()].replace("N-compounds", "nitrogen compounds").replace("Lipids", "lipid metabolism").toLowerCase())}</p>
+            <p class="sub">Biochemistry: ${esc(curTopic() === "all" ? "all topics" : TOPIC_NAME[curTopic()])}</p>
             <p class="lede">${esc(when)} ${esc(phase)}</p>
             <p class="counts">In the jar: ${esc(countText)}.</p>
             ${(() => { const L = levelOf(S.xp); return `<p class="xp"><span class="xp-lvl">Level ${L.lvl}</span><span class="xp-bar" aria-hidden="true"><i style="width:${Math.round((100 * L.into) / L.need)}%"></i></span><span class="xp-n">${L.into} / ${L.need} XP</span></p>`; })()}
@@ -1212,6 +1220,8 @@
           <a class="btn ghost" href="#/learn/${e.id}">Learn it in one hour</a>
           <a class="btn ghost" href="#/type/${e.id}">Type the chain</a>
           <a class="btn ghost" href="#/recall/${e.id}">Recall it</a>
+          ${e.cast || e.rapid ? `<a class="btn ghost" href="#/chapter/${e.id}">Story chapter</a>` : ""}
+          ${e.rapid ? `<a class="btn ghost" href="#/rapid/${e.id}">Rapid-fire</a>` : ""}
           <button class="btn ghost" data-act="cover" aria-pressed="false">Cover the answers</button>
         </div>
         <p class="learned-note">${isLearned(e.id)
@@ -1756,7 +1766,7 @@
       P.t0[0] = Date.now();
       putMine(); render();
     };
-    const goPhase = (phase) => { P.phase = phase; hintOpen = false; putMine(); render(); };
+    const goPhase = (phase) => { P.phase = phase; hintOpen = false; rapidOpen = false; putMine(); render(); };
     const scoreNow = () => {
       const it = item(); const terms = callTerms(it.id);
       return terms.length ? (P.taps[P.i] || []).length / terms.length : 1;
@@ -1788,7 +1798,7 @@
     };
     const canBack = () => P && (P.phase === "result" || (P.phase === "tell" && item() && !(item().kind === "review" && H.testFirst)) || P.i > 0);
     const nextItem = () => {
-      hintOpen = false;
+      hintOpen = false; rapidOpen = false;
       P.i++;
       P.t0 = P.t0 || {}; P.t0[P.i] = P.t0[P.i] || Date.now();
       const it = item();
@@ -1844,7 +1854,12 @@
       return doneSecs + (item() ? itemSecs() : 0);
     };
     // her hint panel: pick the bit he missed, send a question that makes him think, not the word
-    let hintOpen = false;
+    let hintOpen = false, rapidOpen = false;
+    // Quizmaster's extra round for finals chapters: rapid-fire questions from the chapter's table.
+    const rapidPanel = (id) => {
+      const rows = (E[id] && E[id].rapid) || [], cols = (E[id] && E[id].rapidCols) || ["", "cofactor", "regulation", "disease"];
+      return `<div class="call-rapid"><p class="hp-h">Rapid-fire: ask him, he answers in one breath.</p>${rows.map((r) => `<div class="cr-row"><p class="cr-q"><b>${spicyHTML(r[0])}</b>: ${esc([cols[1], cols[2], cols[3]].map((c) => String(c).toLowerCase()).join("? "))}?</p><p class="cr-a">${[r[1], r[2], r[3]].filter((x) => x && x !== "–").map((x) => spicyHTML(x)).join(" · ")}</p></div>`).join("")}</div>`;
+    };
     const hintPanel = (id) => {
       const qs = (window.CALL_HINTS || {})[id] || [], labels = startsOf(E[id]).map(([, l]) => l);
       const terms = callTerms(id), tapped = new Set(P.taps[P.i] || []), sent = new Set(P.hints[P.i] || []);
@@ -1922,7 +1937,7 @@
             inner = `${head}${title}<div class="call-score">${hearts(s)}<b>${Math.round(s * 100)}%</b></div>
               <p class="lede">${s >= 0.95 ? "Perfect. He knows this one." : s >= 0.8 ? "Good enough to pass. It comes back in a couple of days." : back ? "Not yet. This one comes back later tonight." : "Still shaky. It comes back tomorrow."}</p>
               ${missed.length ? `<p class="hint">Missed:</p><div class="call-missed">${missed.map((m) => `<span>${esc(m.w)}</span>`).join("")}</div>` : ""}
-              ${host ? "" : `<div class="actions"><button class="btn ghost" data-k="back">← Back</button><button class="btn" data-k="next">${P.i + 1 >= P.queue.length ? "Finish" : "Next story"}</button></div>`}`;
+              ${host ? "" : `<div class="actions"><button class="btn ghost" data-k="back">← Back</button>${E[it.id] && E[it.id].rapid ? `<button class="btn ghost" data-k="rapid" aria-expanded="${rapidOpen}">${rapidOpen ? "Close rapid-fire" : "Rapid-fire round"}</button>` : ""}<button class="btn" data-k="next">${P.i + 1 >= P.queue.length ? "Finish" : "Next story"}</button></div>${rapidOpen ? rapidPanel(it.id) : ""}`}`;
           }
         }
       }
@@ -1979,6 +1994,7 @@
       }
       if (!k) return;
       if (k.dataset.k === "tell") goPhase("tell");
+      else if (k.dataset.k === "rapid") { rapidOpen = !rapidOpen; render(); }
       else if (k.dataset.k === "hint") { hintOpen = !hintOpen; render(); if (hintOpen) { const hp = app.querySelector(".hint-panel"); if (hp && hp.scrollIntoView) hp.scrollIntoView({ block: "start", behavior: "smooth" }); } }
       else if (k.dataset.k === "done") finishTell();
       else if (k.dataset.k === "next") nextItem();
@@ -2980,8 +2996,8 @@
   const mockSet = (m) => (m ? session.set(MOCK_KEY, JSON.stringify(m)) : session.del(MOCK_KEY));
   const drawExam = () => {
     const pick = (xs) => xs[Math.floor(Math.random() * xs.length)];
-    const es = ES().length ? ES() : C.essays, ps = PWT().length ? PWT() : PWS;
-    return [pick(ps), pick(es)].filter(Boolean);
+    const es = ES().length ? ES() : C.essays, ps = PWT();
+    return [ps.length ? pick(ps) : null, pick(es)].filter(Boolean);
   };
   const viewRecall = (e, mode) => {
     const exam = mode === "exam", timed = mode === "boss";
@@ -3283,12 +3299,102 @@
   };
 
   /* ---------- how to study ---------- */
+  /* ---------- finals: story chapter, rapid-fire quiz, exam technique ---------- */
+  const partSlices = (e) => {
+    const links = chainLinks(e), st = startsOf(e);
+    if (!st.length) return [{ label: "", links }];
+    return st.map(([i, label], k) => ({ label, links: links.slice(i, k + 1 < st.length ? st[k + 1][0] : links.length) }));
+  };
+  const RAPID_COLS = ["Enzyme / protein", "Cofactor", "Regulation", "Disease / clinical", "Story trigger"];
+  const rapidTable = (rows, quiz, cols) => { cols = cols || RAPID_COLS; return `
+    <div class="rapid-wrap"><table class="rapid${quiz ? " quiz" : ""}">
+      <thead><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map((r) => `<tr>${r.map((c, k) => k === 0 ? `<th scope="row">${spicyHTML(c || "–")}</th>` : `<td${quiz ? ` class="hid" tabindex="0" data-rev` : ""} data-col="${cols[k]}">${spicyHTML(c || "–")}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table></div>`; };
+  const ulist = (xs) => `<ul class="ch-list">${xs.map((x) => `<li>${spicyHTML(x)}</li>`).join("")}</ul>`;
+  const viewChapter = (e) => {
+    const style = storyStyle() === "spicy" ? "spicy" : "clean", set = storySet(style) || {}, stories = set[e.id] || [];
+    const titles = storyTitles(style), slices = partSlices(e);
+    const used = new Set();
+    const secFor = (label) => e.sections.find((sct) => !used.has(sct) && sct.h === label);
+    app.innerHTML = `
+      ${topbar()}
+      <main class="wrap narrow chapter">
+        <p class="meta">${esc(en(e))} · ${esc(TOPIC_NAME[topicOf(e)])} · ${esc(lectureName(e.lecture))}</p>
+        <h1 class="question">${esc(e.q)}</h1>
+        <div class="actions">
+          <a class="btn" href="#/play/${e.id}">Play</a>
+          <a class="btn ghost" href="#/learn/${e.id}">Learn it</a>
+          ${e.rapid ? `<a class="btn ghost" href="#/rapid/${e.id}">Rapid-fire quiz</a>` : ""}
+          <a class="btn ghost" href="#/study/${e.id}">Essay page</a>
+        </div>
+        <section class="ch-sec ch-hook"><h2>The big picture</h2>
+          ${titles[e.id] ? `<p class="ch-title">${esc(titles[e.id])}</p>` : ""}
+          <p>${spicyHTML(e.hook || "")}</p>
+          ${e.draw ? `<p class="ch-draw"><b>Draw this:</b> ${esc(e.draw)}</p>` : ""}
+        </section>
+        ${e.setting ? `<section class="ch-sec"><h2>The setting: where it happens</h2><p>${spicyHTML(e.setting)}</p></section>` : ""}
+        ${e.cast ? `<section class="ch-sec"><h2>The cast</h2><dl class="cast">${e.cast.map(([n, r]) => `<dt>${spicyHTML(n)}</dt><dd>${spicyHTML(r)}</dd>`).join("")}</dl></section>` : ""}
+        <section class="ch-sec"><h2>The plot</h2>
+          ${slices.map((sl, k) => { const sec = secFor(sl.label); if (sec) used.add(sec); return `
+            <div class="ch-part">
+              ${sl.label ? `<h3>${k + 1}. ${esc(sl.label)}</h3>` : ""}
+              ${stories[k] ? `<p class="ch-story">${spicyHTML(stories[k])}</p>` : ""}
+              <ol class="ch-steps">${sl.links.map((l) => `<li>${esc(l)}</li>`).join("")}</ol>
+              ${sec ? `<div class="ch-must"><p class="ch-mini">Must-say points</p>${atomList(sec.atoms)}</div>` : ""}
+            </div>`; }).join("")}
+          ${e.sections.filter((sct) => !used.has(sct)).map((sct) => `<div class="ch-part"><h3>${esc(sct.h)}</h3>${atomList(sct.atoms)}</div>`).join("")}
+        </section>
+        ${e.twists ? `<section class="ch-sec"><h2>Plot twists: regulation</h2>${ulist(e.twists)}</section>` : ""}
+        ${e.disease ? `<section class="ch-sec"><h2>Why it matters: disease</h2>${ulist(e.disease)}</section>` : ""}
+        ${e.connect ? `<section class="ch-sec"><h2>Connections to other chapters</h2>${ulist(e.connect)}</section>` : ""}
+        ${e.angle ? `<section class="ch-sec ch-angle"><h2>Exam angle</h2>${ulist(e.angle)}</section>` : ""}
+        ${e.rapid ? `<section class="ch-sec"><h2>Rapid-fire table</h2><p class="hint">For quizzing each other: one reads the name, the other says cofactor, regulation and disease. <a href="#/rapid/${e.id}">Open it as a quiz</a>.</p>${rapidTable(e.rapid, false, e.rapidCols)}</section>` : ""}
+      </main>
+      ${footer()}`;
+  };
+  const viewRapid = (id) => {
+    const one = id ? E[Number(id)] : null;
+    const list = one ? [one] : ES().filter((x) => x.rapid);
+    app.innerHTML = `
+      ${topbar()}
+      <main class="wrap rapid-page">
+        ${one ? "" : topicTabs()}
+        <h1 class="page-title">Rapid-fire${one ? `: ${esc(qn(one))}` : ""}</h1>
+        <p class="lede">For two people, in the same room or on a call. One of you reads the name in the first column; the other says the cofactor, the regulation, the disease and the story trigger. Tap a cell to check it. Missed ones go red, so you know what to drill again.</p>
+        <div class="actions"><button class="btn ghost" data-rq="reveal">Show all answers</button><button class="btn ghost" data-rq="hide">Hide answers again</button><button class="btn ghost" data-rq="shuffle">Shuffle the rows</button></div>
+        ${list.length ? list.map((x) => `<section class="rapid-sec"><h2><a href="#/chapter/${x.id}">${esc(qn(x))}</a> ${esc(x.q)}</h2>${rapidTable(x.rapid, true, x.rapidCols)}</section>`).join("") : `<p class="empty">No rapid-fire tables in ${esc(TOPIC_NAME[curTopic()])} yet. Switch to a topic that has them.</p>`}
+      </main>
+      ${footer()}`;
+    app.onclick = (ev) => {
+      const cell = ev.target.closest("td[data-rev]");
+      if (cell) { if (cell.classList.contains("hid")) cell.classList.remove("hid"); else cell.classList.toggle("miss"); return; }
+      const b = ev.target.closest("[data-rq]");
+      if (!b) return;
+      if (b.dataset.rq === "reveal") app.querySelectorAll("td[data-rev]").forEach((c) => c.classList.remove("hid"));
+      if (b.dataset.rq === "hide") app.querySelectorAll("td[data-rev]").forEach((c) => { c.classList.add("hid"); c.classList.remove("miss"); });
+      if (b.dataset.rq === "shuffle") app.querySelectorAll("table.rapid tbody").forEach((tb) => {
+        const rows = [...tb.children]; rows.sort(() => Math.random() - 0.5).forEach((r) => tb.appendChild(r)); });
+    };
+  };
+  const viewStrategy = () => {
+    app.innerHTML = `
+      ${topbar()}
+      <main class="wrap narrow how">
+        <h1 class="page-title">Exam technique for the final</h1>
+        <p class="lede">The final runs in stages: MCQ, then a written essay, then the oral. Each stage rewards something slightly different. None of this replaces knowing the material, but it makes sure what you know actually reaches the examiner.</p>
+        ${(window.STRATEGY || []).map((b) => `<section class="block"><h2>${esc(b.h)}</h2>${b.p ? `<p>${spicyHTML(b.p)}</p>` : ""}${b.li ? ulist(b.li) : ""}</section>`).join("")}
+      </main>
+      ${footer()}`;
+  };
+
   const viewHow = () => {
     app.innerHTML = `
       ${topbar()}
       <main class="wrap narrow how">
         <h1 class="page-title">How to study with Essay Jar</h1>
         <p class="lede">It isn’t rereading and it isn’t rote memorising. You learn each essay by pulling it out of your memory, again and again, spread over days, until you can write it from the question alone.</p>
+        ${window.STRATEGY ? `<p><a class="btn ghost" href="#/strategy">Exam technique for the final: MCQ, essay, oral →</a></p>` : ""}
 
         <section class="block">
           <h2>A new essay: press Play</h2>
@@ -3941,7 +4047,7 @@
     const [view, arg, arg2] = location.hash.replace(/^#\/?/, "").split("/");
     const e = E[Number(view === "game" ? arg2 : arg)];
     window.scrollTo(0, 0);
-    if (ONLINE && !user && session.get(GUEST_KEY) !== "1" && !["login", "how"].includes(view) && !(view === "call" && arg)) return viewLogin();
+    if (ONLINE && !user && session.get(GUEST_KEY) !== "1" && !["login", "how", "strategy"].includes(view) && !(view === "call" && arg)) return viewLogin();
     if (view === "study" && e) return viewStudy(e);
     if (view === "learn" && e) return viewLearn(e);
     if (view === "type" && e) return viewType(e);
@@ -3956,6 +4062,9 @@
     if (view === "exam") return viewExamStart();
     if (view === "pathways") return viewPathways();
     if (view === "how") return viewHow();
+    if (view === "chapter" && e) return viewChapter(e);
+    if (view === "rapid") return viewRapid(arg);
+    if (view === "strategy") return viewStrategy();
     if (view === "users") return viewUsers();
     if (view === "login") return viewLogin();
     if (view === "account") return viewAccount();
