@@ -891,7 +891,7 @@
     const t = today(), items = [...ES(), ...PWT()];
     const todo = items.filter((e) => !isLearned(e.id)).sort(planOrder);
     const doneToday = items.filter((e) => learnedOn(e.id) === t).length;
-    const left = daysLeft(), days = left > 1 ? left - 1 : left < 0 ? 7 : 1;
+    const left = daysLeft(), days = left > 10 ? Math.floor(left * 0.85) : left > 1 ? left - 1 : left < 0 ? 7 : 1; // last ~15% of days kept for review and mock exams
     const quota = todo.length ? Math.max(1, Math.ceil((todo.length + doneToday) / days)) : 0;
     return { todo, doneToday, days, quota, perDay: quota, newToday: todo.slice(0, Math.max(0, quota - doneToday)) };
   };
@@ -1025,7 +1025,7 @@
     return `${pics ? `<p class="hint"><b>Look at the picture(s) first, then copy them on paper.</b> The steps below tell you what to draw, in order.</p>${pics}` : ""}<ol class="draw-steps">${steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
   };
   const drawBlock = (e) => isPW(e) ? `
-    <section class="block draw-first pw">
+    <section class="block draw-first pw" id="pw-map">
       <h2>The pathway</h2>
       ${pwMap(e)}
       <p class="hint">${esc(e.draw)}</p>
@@ -1165,6 +1165,7 @@
           <button class="btn small" type="submit">Set the date</button>
         </form>` : ""}
         ${topicTabs()}
+        ${toughLove()}
         <section class="hero">
           <div class="hero-text">
             <h1>${esc(C.title)}</h1>
@@ -1222,6 +1223,19 @@
       <main class="wrap study">
         <p class="meta">${isPW(e) ? `${en(e)} of ${PWS.filter((x) => topicOf(x) === topicOf(e)).length} (${TOPIC_NAME[topicOf(e)]}): write it from memory with formulas, cofactors, metabolites and enzymes.` : `${en(e)} (${TOPIC_NAME[topicOf(e)]}), from ${esc(lectureName(e.lecture))}.${plan}`} Status: ${LABEL[st]}.</p>
         <h1 class="question">${esc(e.q)}</h1>
+        ${!isPW(e) && (e.baby || e.cast) ? startBar(e, "notes") : ""}
+        ${isPW(e) ? `<nav class="startbar pwbar" aria-label="How to learn this pathway">
+            <a href="#pw-map" class="on"><b>1</b> Look at the map</a>
+            <a href="#/learn/${e.id}"><b>2</b> Learn it lane by lane</a>
+            <a href="#/type/${e.id}"><b>3</b> Type it from memory</a>
+            <a href="#/play/${e.id}"><b>4</b> Boss fight</a></nav>
+          <details class="fold pw-howto" open><summary>🧪 How to learn a pathway (read once)</summary><ol>
+            <li><b>Read the hook</b> under the map: it's the whole pathway in one sentence.</li>
+            <li><b>Go lane by lane.</b> Each box is a molecule (name + formula), each numbered arrow is an enzyme with its cofactor. Say out loud: “molecule → enzyme + cofactor → next molecule”.</li>
+            <li><b>Cover and draw.</b> Hide the screen, draw the first lane on paper with formulas, then check. Repeat for the next lane.</li>
+            <li><b>Mark the red flags:</b> the rate-limiting enzyme, where ATP/NADH are made or spent, and the disease of each enzyme.</li>
+            <li><b>Tap 3 and 4</b> to test yourself. It comes back in your daily review so it sticks.</li>
+          </ol></details>` : ""}
         <div class="actions">
           <a class="btn" href="#/play/${e.id}">Play</a>
           <a class="btn ghost" href="#/learn/${e.id}">Learn it in one hour</a>
@@ -1246,6 +1260,7 @@
         ${e.links ? `<p class="links">Connections: ${esc(e.links)}</p>` : ""}
       </main>
       ${footer()}`;
+    foldify(app.querySelector("main.study"), { sel: "section.block.chain, section.points" });
   };
 
   /* ---------- learn: one timed, focused hour per essay ----------
@@ -1675,6 +1690,15 @@
       app.innerHTML = `
         ${topbar()}
         <main class="wrap call-setup">
+        <details class="love-guide"><summary>💕 How to study together (tap me, 30 seconds)</summary>
+          <ol>
+            <li><b>Read it to him like a bedtime story.</b> Slowly, with feeling. The <b>bold words</b> are the ones he must say back.</li>
+            <li><b>He tells it back without looking.</b> Tap each bold word when he says it. Saying it from memory is what makes it stick, so don't help too early.</li>
+            <li><b>Stuck? Give a hint, not the answer.</b> Use “Give a hint”: a nudge makes his brain work, the answer doesn't.</li>
+            <li><b>Ask “why?” once.</b> Why does that step happen? Explaining the reason glues it in.</li>
+            <li><b>Cheer every win.</b> A heart, a kiss emoji, a “good boy” — happy feelings help memory. Then press Next.</li>
+            <li><b>After the story:</b> open <b>Oral exam + rapport</b> and play the strict professor for 2 questions, then do one couple game. Missed ones come back automatically on another day.</li>
+          </ol></details>
           <p class="meta">Study on a call</p>
           <div class="tabs call-style" role="group" aria-label="Story style">
             <button type="button" data-c="clean" aria-selected="${callStyle === "clean"}">Clean stories</button>
@@ -1934,7 +1958,7 @@
                  <p class="lede"><b>Tell her the story</b>, from the start, in your own words. Say the key words out loud.</p>
                  <ol class="call-cues">${startsOf(e).map(([, l]) => `<li>${esc(l)}</li>`).join("")}</ol>
                  <p class="call-count">She’s heard <b>${tapped.length}</b> of ${terms.length} key words</p>
-                 ${hints.length ? `<div class="call-hints"><p class="ch-h">She’s asking:</p>${hints.map((h) => `<p class="hintq">${esc(h)}</p>`).join("")}</div>` : ""}`
+                 ${hints.length ? `<div class="call-hints"><p class="ch-h">She’s asking 💭:</p>${hints.map((h) => `<p class="hintq">${esc(h)}</p>`).join("")}</div>` : ""}`
               : `${head}${title}<div class="call-timer${left <= 10 ? " low" : ""}">${mmss(left)}</div>
                  <p class="lede"><b>He tells it now.</b> Tap each highlighted word as he says it (near enough counts). Tap again to undo.</p>
                  <div class="lf-story spicy chips">${storyHTML(it.id, { chips: true })}</div>
@@ -1955,6 +1979,15 @@
       const showChat = H && P && !err;
       app.innerHTML = `
         <main class="wrap call-room">
+        <details class="love-guide"><summary>💕 How to study together (tap me, 30 seconds)</summary>
+          <ol>
+            <li><b>Read it to him like a bedtime story.</b> Slowly, with feeling. The <b>bold words</b> are the ones he must say back.</li>
+            <li><b>He tells it back without looking.</b> Tap each bold word when he says it. Saying it from memory is what makes it stick, so don't help too early.</li>
+            <li><b>Stuck? Give a hint, not the answer.</b> Use “Give a hint”: a nudge makes his brain work, the answer doesn't.</li>
+            <li><b>Ask “why?” once.</b> Why does that step happen? Explaining the reason glues it in.</li>
+            <li><b>Cheer every win.</b> A heart, a kiss emoji, a “good boy” — happy feelings help memory. Then press Next.</li>
+            <li><b>After the story:</b> open <b>Oral exam + rapport</b> and play the strict professor for 2 questions, then do one couple game. Missed ones come back automatically on another day.</li>
+          </ol></details>
           ${inner}
           ${showChat ? `<div class="call-chat">
             <div class="call-react">${reactions.map((r) => `<button type="button" data-say="${esc(r)}">${esc(r)}</button>`).join("")}</div>
@@ -2511,7 +2544,7 @@
     const b = window.bossFor(e.id), st = status(e.id), n = essayStars(e.id), down = isDown(e.id);
     return `
       <li class="bcard st-${st}${down ? " down" : ""}">
-        <a href="#/play/${e.id}">
+        <a href="#/${!isPW(e) && (e.baby || e.cast) ? "chapter" : "play"}/${e.id}">
           <span class="bc-art">${window.bossSVG(e.id)}${down ? `<span class="bc-stamp">Defeated</span>` : ""}</span>
           <span class="bc-text">
             <span class="bc-top"><b>${qn(e)}</b>${esc(b.name)}</span>
@@ -3336,6 +3369,27 @@
   const babyHTML = (e, open) => e.baby ? `<details class="baby"${open ? " open" : ""}><summary>Start from zero: the simple version</summary>${e.baby.map(([h, t]) => `<div class="baby-step"><h3>${esc(h)}</h3><p>${spicyHTML(t)}</p></div>`).join("")}</details>` : "";
   const oralHTML = (e) => e.oral ? `<div class="oral">${e.oral.map(([q, a], k) => `<details class="oral-q"><summary><b>Examiner:</b> ${esc(q)}</summary><p class="oral-a"><b>What she wants to hear:</b> ${spicyHTML(a)}</p></details>`).join("")}</div>` : "";
   const funHTML = (e) => e.fun ? `<ul class="fun">${e.fun.map((f) => `<li>${spicyHTML(f)}</li>`).join("")}</ul>` : "";
+  // Make long pages friendly: keep the essentials open, fold the rest behind a tap.
+  const foldify = (root, opts) => {
+    if (!root) return;
+    root.querySelectorAll(opts.sel).forEach((sec) => {
+      if (sec.closest("details.fold")) return;
+      const h = sec.querySelector("h2");
+      const d = document.createElement("details"); d.className = "fold " + (sec.className || "");
+      const sm = document.createElement("summary"); sm.textContent = h ? h.textContent : "More";
+      if (h) h.remove();
+      d.appendChild(sm); while (sec.firstChild) d.appendChild(sec.firstChild);
+      sec.replaceWith(d);
+    });
+  };
+  const startBar = (e, here) => `<nav class="startbar" aria-label="How to study this">
+      <a class="${here === "zero" ? "on" : ""}" href="#/chapter/${e.id}"><b>1</b> Understand it</a>
+      <a href="#/learn/${e.id}"><b>2</b> Learn it</a>
+      <a href="#/play/${e.id}"><b>3</b> Test yourself</a>
+      <a class="${here === "notes" ? "on" : ""}" href="#/study/${e.id}"><b>4</b> Full notes</a>
+    </nav>`;
+  const TOUGH = ["Everyone else is scrolling. <b>You're learning glycolysis.</b> That's the gap.","The exam doesn't care how you <b>felt</b> today.","One essay now beats <b>ten 'tomorrows'</b>.","You chose medicine. <b>Act like it.</b>","Tired? The patient won't care. <b>Learn the enzyme.</b>","Discipline is doing it <b>when you don't feel like it</b>.","Future Dr. Ibad is built <b>today</b>, not the night before.","Close the other tabs. <b>One topic. Now.</b>","Nobody is coming to study for you.","Small daily wins <b>beat panic cramming</b>."];
+  const toughLove = () => `<div class="toughlove"><span>${TOUGH[Math.floor(Date.now() / 3.6e6) % TOUGH.length]}</span></div>`;
   const viewChapter = (e) => {
     const style = storyStyle() === "spicy" ? "spicy" : "clean", set = storySet(style) || {}, stories = set[e.id] || [];
     const titles = storyTitles(style), slices = partSlices(e);
@@ -3346,7 +3400,9 @@
       <main class="wrap chapter">
         <p class="meta">${esc(en(e))} · ${esc(TOPIC_NAME[topicOf(e)])} · ${esc(lectureName(e.lecture))}</p>
         <h1 class="question">${esc(e.q)}</h1>
-        <div class="actions">
+        ${startBar(e, "zero")}${toughLove()}
+        <p class="hint friendly">New here? Read <b>Start from zero</b> and <b>The big picture</b>, then tap <b>2 Learn it</b>. Everything else is folded below; tap a title to open it.</p>
+        <div class="actions" hidden>
           <a class="btn" href="#/play/${e.id}">Play</a>
           <a class="btn ghost" href="#/learn/${e.id}">Learn it</a>
           ${e.rapid ? `<a class="btn ghost" href="#/rapid/${e.id}">Rapid-fire quiz</a>` : ""}
@@ -3382,6 +3438,17 @@
         ${e.rapid ? `<section class="ch-sec"><h2>Rapid-fire table</h2><p class="hint">For quizzing each other: one reads the name, the other says cofactor, regulation and disease. <a href="#/rapid/${e.id}">Open it as a quiz</a>.</p>${rapidTable(e.rapid, false, e.rapidCols)}</section>` : ""}
       </main>
       ${footer()}`;
+    const main = app.querySelector("main.chapter");
+    foldify(main, { sel: "section.ch-sec:not(.ch-hook):not(.ch-baby)" });
+    main.querySelectorAll(".ch-part").forEach((pt) => {
+      const extra = [...pt.querySelectorAll(".ch-steps, .ch-must")];
+      if (!extra.length) return;
+      const d = document.createElement("details"); d.className = "fold inner";
+      d.innerHTML = "<summary>Exact steps and must-say points for the exam</summary>";
+      extra.forEach((x) => d.appendChild(x)); pt.appendChild(d);
+    });
+    const plot = main.querySelector("details.fold"); // keep the story (plot) open
+    main.querySelectorAll("details.fold").forEach((d) => { if (d.querySelector(".ch-part")) d.open = true; });
   };
   const viewRapid = (id) => {
     const one = id ? E[Number(id)] : null;

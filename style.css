@@ -1267,3 +1267,89 @@ table.rapid.quiz td:not(.hid) { cursor: pointer; }
 .chapter .question{font-size:clamp(1.6rem,3vw,2.3rem)}
 .chapter .pics{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
 @media (max-width:600px){.chapter .pics{grid-template-columns:1fr}.chapter{font-size:1rem}}
+/* ---------- friendly layout ---------- */
+.startbar{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:1rem 0}
+.startbar a{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.7rem .4rem;border:1px solid var(--line,#333);border-radius:14px;text-decoration:none;text-align:center;font-weight:600;font-size:.95rem}
+.startbar a b{display:inline-grid;place-items:center;width:1.8rem;height:1.8rem;border-radius:50%;background:#e5b62b;color:#1a1a1a}
+.startbar a.on{border-color:#e5b62b;background:rgba(229,182,43,.1)}
+@media (max-width:600px){.startbar{grid-template-columns:repeat(2,1fr)}}
+.friendly{font-size:1rem;margin:.3rem 0 1rem}
+details.fold{border:1px solid var(--line,#333);border-radius:14px;padding:.2rem 1rem;margin:.8rem 0;background:rgba(255,255,255,.02)}
+details.fold>summary{cursor:pointer;font-weight:700;font-size:1.08rem;padding:.7rem 0;list-style:none}
+details.fold>summary::before{content:"▸ ";color:#e5b62b}
+details.fold[open]>summary::before{content:"▾ "}
+details.fold.inner{border-style:dashed;margin-top:.6rem}
+details.fold.inner>summary{font-size:.95rem;font-weight:600}
+/* ---------- cute On call ---------- */
+.call-setup,.call-room{--pink:#ff8fb8;--pink2:#ffd1e3;--lav:#c9b6ff}
+.call-setup,.call-room{background:linear-gradient(160deg,rgba(255,143,184,.10),rgba(201,182,255,.08));border-radius:24px;padding:1.2rem 1.2rem 2rem}
+.call-room .btn,.call-setup .btn{border-radius:999px}
+.call-room .btn:not(.ghost),.call-setup .btn:not(.ghost){background:var(--pink);color:#2a0b18;border-color:var(--pink)}
+.call-room .lf-story,.call-setup .lf-story{background:rgba(255,209,227,.07);border:1px solid rgba(255,143,184,.35);border-radius:20px;padding:1rem 1.2rem;font-size:1.12rem;line-height:1.7}
+.call-room .lf-story b,.call-room .lf-story strong{color:var(--pink)}
+.call-room h2,.call-setup h2{color:var(--pink)}
+.call-room h2::after,.call-setup h2::after{content:" ♡";color:var(--lav)}
+.love-guide{border:2px dashed var(--pink);border-radius:20px;padding:.6rem 1rem;margin:0 0 1rem;background:rgba(255,143,184,.08)}
+.love-guide summary{cursor:pointer;font-weight:700;color:var(--pink);font-size:1.05rem}
+.love-guide li{margin:.45rem 0;line-height:1.5}
+.call-pick{border-radius:16px!important}
+.call-pick.on{outline:2px solid var(--pink)}
+.call-score{font-size:1.4rem}
+/* ================= Cozy notebook desk theme ================= */
+:root{--paper:#efe6d8;--surface:#fffdf7;--raised:#f7f0e3;--ink:#3b3228;--muted:#8a7b6a;--line:#d9ccb8;
+--blue:#7a8fa6;--accent:#c98b6b;--sage:#9caf88;--rose:#d9a5a0;--mauve:#b9a3c9;--hl:#f3d9a4}
+html,body{background:#e9dfcf!important;color:var(--ink)!important}
+body{font-family:"Nunito",system-ui,sans-serif;background:
+ radial-gradient(ellipse at 20% 0%,rgba(255,236,200,.55),transparent 55%),
+ radial-gradient(ellipse at 100% 100%,rgba(201,139,107,.12),transparent 50%),#e9dfcf!important}
+h1,h2,h3,.question{font-family:"Lora",Georgia,serif;color:#3b3228!important;font-weight:600;text-shadow:none!important}
+.hand,.ch-title,summary,.startbar a,.toughlove{font-family:"Caveat",cursive}
+a{color:#8b5e4a}
+.hint,.meta,.lede,.sub{color:var(--muted)!important}
+/* notebook pages */
+.block,.ch-sec,details.fold,.hero,.pwhelp,.baby,.oral-q,.pic,.call-rapid,.rapport li,.bcard a,.row-main,.lf-story{
+ background:#fffdf7 repeating-linear-gradient(transparent 0 31px,#e8eef5 31px 32px)!important;
+ border:1px solid #e2d6c3!important;border-radius:6px!important;box-shadow:0 10px 22px -14px rgba(80,55,30,.45),0 2px 0 rgba(80,55,30,.06)!important;
+ color:var(--ink)!important;position:relative;padding-top:1.4rem!important;margin-top:1.6rem!important}
+.block::before,.ch-sec::before,details.fold::before,.hero::before{content:"";position:absolute;left:2.2rem;top:0;bottom:0;border-left:2px solid rgba(217,165,160,.45)}
+/* washi-tape titles */
+.block>h2,.ch-sec>h2,details.fold>summary{display:inline-block;position:relative;top:-2.1rem;margin:0 0 -1.6rem .6rem!important;padding:.25rem 1.2rem!important;
+ background:rgba(243,217,164,.85)!important;color:#5a4636!important;border:none!important;border-radius:2px!important;box-shadow:0 2px 4px rgba(0,0,0,.08)!important;
+ font-family:"Caveat",cursive!important;font-size:1.45rem!important;text-transform:none!important;letter-spacing:0!important;text-shadow:none!important;transform:rotate(-1.2deg)}
+details.fold>summary::before{content:"✎ "!important;color:#8b5e4a!important}
+details.fold[open]>summary::before{content:"✎ "!important}
+.baby summary{background:rgba(156,175,136,.55)!important;color:#3b3228!important}
+.pw-howto>summary{background:rgba(185,163,201,.55)!important}
+.ch-angle>h2,.ch-angle>summary{background:rgba(217,165,160,.6)!important}
+/* buttons: soft pills */
+.btn{background:#fffdf7!important;color:#5a4636!important;border:1px solid #d9ccb8!important;border-radius:999px!important;box-shadow:0 3px 8px -4px rgba(80,55,30,.4)!important;
+ font-family:"Nunito",sans-serif;font-weight:700;text-transform:none!important;letter-spacing:0!important;text-shadow:none!important}
+.btn:not(.ghost){background:#c98b6b!important;color:#fffdf7!important;border-color:#b5775a!important}
+.btn:active{transform:translateY(1px)}
+/* steps as sticky notes */
+.startbar a{background:#fff4c9!important;border:none!important;border-radius:3px!important;box-shadow:0 8px 14px -10px rgba(80,55,30,.6)!important;color:#5a4636!important;font-size:1.3rem!important}
+.startbar a:nth-child(2){background:#e7f0dc!important;transform:rotate(1deg)}
+.startbar a:nth-child(3){background:#f6e0de!important;transform:rotate(-1deg)}
+.startbar a:nth-child(4){background:#e6e0f0!important}
+.startbar a b{background:none!important;border:1.5px solid #8b5e4a!important;color:#8b5e4a!important;font-family:"Lora",serif}
+.startbar a.on{outline:2px dashed #c98b6b}
+/* tabs as bookmarks */
+.topic-tabs{background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important}
+.topic-tabs *{color:#5a4636!important}
+.topic-tabs>*{background:#fffdf7;border-radius:10px 10px 2px 2px;margin-right:.2rem}
+.topic-tabs [aria-pressed="true"],.topic-tabs .on,.topic-tabs [aria-current]{background:#c98b6b!important;border-radius:10px 10px 2px 2px}
+.topic-tabs [aria-pressed="true"] *,.topic-tabs .on *{color:#fffdf7!important}
+/* tough-love as a handwritten note */
+.toughlove{background:#fff4c9!important;color:#4a3a2c!important;border:none!important;border-radius:2px!important;box-shadow:0 10px 18px -12px rgba(80,55,30,.6)!important;font-size:1.6rem!important;transform:rotate(-.6deg);padding:.8rem 1.2rem!important}
+.toughlove b{color:#a4532e!important}
+/* pathway */
+.draw-first.pw [class*="mol"],.draw-first.pw [class*="pw-m"]{background:#fffdf7!important;border:1.5px solid #a7b4c4!important;border-radius:10px!important;box-shadow:none!important;color:#3b3228!important}
+.draw-first.pw [class*="enz"],.draw-first.pw [class*="pw-e"]{color:#a4532e!important}
+input,select,textarea{background:#fffdf7!important;color:var(--ink)!important;border:1px solid #d9ccb8!important;border-radius:10px}
+/* On call: soft blush notebook */
+.call-setup,.call-room{background:#fbeeee!important;border:1px solid #ecd3d0!important;border-radius:10px!important;box-shadow:0 14px 28px -18px rgba(120,60,60,.5)!important}
+.call-room .lf-story b,.call-room .lf-story strong{color:#b5615a!important}
+.call-room .btn:not(.ghost),.call-setup .btn:not(.ghost){background:#d9a5a0!important;border-color:#c48a85!important}
+.love-guide{background:#fffdf7!important;border:1.5px dashed #d9a5a0!important}
+/* desk props in the corner (decor only, not clickable) */
+body::after{content:"🕯️ 📚 🧸";position:fixed;right:14px;bottom:10px;font-size:1.5rem;opacity:.55;pointer-events:none;letter-spacing:.3rem}

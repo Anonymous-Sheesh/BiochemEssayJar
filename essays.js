@@ -24,7 +24,7 @@
 
   window.COURSE = {
     id: "c5",
-    title: "Colloquium",
+    title: "Final exam",
     subtitle: "Biochemistry: nitrogen compounds",
     examDate: "2026-11-30",
     examMinutes: 90,
