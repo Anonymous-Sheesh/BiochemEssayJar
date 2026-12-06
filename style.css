@@ -1360,3 +1360,10 @@ body::after{content:"🕯️ 📚 🧸";position:fixed;right:14px;bottom:10px;fo
 .block>h2,.ch-sec>h2,details.fold>summary{margin-left:-1.4rem!important}
 @media (max-width:600px){.block,.ch-sec,details.fold,.hero,.pwhelp,.baby{padding:1.4rem 1rem 1.2rem 2.2rem!important}.block::before,.ch-sec::before,details.fold::before,.hero::before{left:1.3rem}}
 .call-room,.call-setup{padding-bottom:14rem!important;overflow:visible!important}
+/* readable text everywhere on the light theme */
+.pic figcaption,.cast dd,.cast dt,.ch-story,.ch-steps,.atom,.rp-say,.rp-topic,.oral-a,.fun li,.baby-step p,.draw-steps li,.points,.chain,.sec,p,li,dd,dt,td,th,label,span{color:#3b3228}
+.pic figcaption{background:#fffdf7!important;color:#3b3228!important}
+.hint,.meta,.lede,.sub{color:#7a6b5a!important}
+.btn:not(.ghost),.btn:not(.ghost) *{color:#fffdf7!important}
+.toughlove b{color:#a4532e!important}
+.topic-tabs [aria-pressed="true"] *,.topic-tabs .on *{color:#fffdf7!important}
