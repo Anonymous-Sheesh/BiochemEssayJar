@@ -1244,3 +1244,12 @@ table.rapid.quiz td:not(.hid) { cursor: pointer; }
 .call-rapid .cr-row { padding: 0.45rem 0; border-top: 1px dashed var(--line); }
 .call-rapid .cr-q { margin: 0; }
 .call-rapid .cr-a { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.92rem; }
+/* start-from-zero lessons, oral drill, couple games */
+.baby{border:1px solid var(--line,#333);border-radius:12px;padding:.6rem 1rem;margin:1rem 0;background:rgba(120,200,255,.05)}
+.baby summary{cursor:pointer;font-weight:700;color:#8fd3ff}
+.baby-step h3{font-size:1rem;margin:.9rem 0 .2rem}
+.baby-step p{margin:0;line-height:1.6}
+.oral-q{border-left:3px solid #e5b62b;padding:.35rem .8rem;margin:.5rem 0;background:rgba(229,182,43,.06);border-radius:0 8px 8px 0}
+.oral-q summary{cursor:pointer;line-height:1.5}
+.oral-a{margin:.5rem 0 .2rem;line-height:1.55}
+.fun li{margin:.4rem 0;line-height:1.5}

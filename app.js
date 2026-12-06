@@ -1426,6 +1426,7 @@
       if (L.phase === "prime") inner = `
         <h2>${spicyFor(e) ? esc(spicyTitle(e)) : "The story first"}</h2>
         <p class="hint">${spicyFor(e) ? "This is the core of the essay, the bit that gets you a pass. Understand it first; the chain after adds the detail for marks." : "Read it like a story, not a list. Then you’ll learn the parts one at a time."}</p>
+        ${babyHTML(e, false)}
         ${spicyFor(e) ? `<div class="lf-story spicy">${spicyParts(e)}</div>`
           : `${e.hook ? `<div class="lf-story"><p>${esc(e.hook)}</p></div>` : ""}<ol class="lf-map">${parts.map((p) => `<li><b>${esc(p.label)}</b><span>${p.to - p.from} steps</span></li>`).join("")}</ol>`}
         <div class="actions"><button class="btn" data-l="primeDone">Got the story: start part 1</button></div>`;
@@ -1766,7 +1767,7 @@
       P.t0[0] = Date.now();
       putMine(); render();
     };
-    const goPhase = (phase) => { P.phase = phase; hintOpen = false; rapidOpen = false; putMine(); render(); };
+    const goPhase = (phase) => { P.phase = phase; hintOpen = false; rapidOpen = false; oralOpen = false; putMine(); render(); };
     const scoreNow = () => {
       const it = item(); const terms = callTerms(it.id);
       return terms.length ? (P.taps[P.i] || []).length / terms.length : 1;
@@ -1798,7 +1799,7 @@
     };
     const canBack = () => P && (P.phase === "result" || (P.phase === "tell" && item() && !(item().kind === "review" && H.testFirst)) || P.i > 0);
     const nextItem = () => {
-      hintOpen = false; rapidOpen = false;
+      hintOpen = false; rapidOpen = false; oralOpen = false;
       P.i++;
       P.t0 = P.t0 || {}; P.t0[P.i] = P.t0[P.i] || Date.now();
       const it = item();
@@ -1854,7 +1855,7 @@
       return doneSecs + (item() ? itemSecs() : 0);
     };
     // her hint panel: pick the bit he missed, send a question that makes him think, not the word
-    let hintOpen = false, rapidOpen = false;
+    let hintOpen = false, rapidOpen = false, oralOpen = false;
     // Quizmaster's extra round for finals chapters: rapid-fire questions from the chapter's table.
     const rapidPanel = (id) => {
       const rows = (E[id] && E[id].rapid) || [], cols = (E[id] && E[id].rapidCols) || ["", "cofactor", "regulation", "disease"];
@@ -1937,7 +1938,7 @@
             inner = `${head}${title}<div class="call-score">${hearts(s)}<b>${Math.round(s * 100)}%</b></div>
               <p class="lede">${s >= 0.95 ? "Perfect. He knows this one." : s >= 0.8 ? "Good enough to pass. It comes back in a couple of days." : back ? "Not yet. This one comes back later tonight." : "Still shaky. It comes back tomorrow."}</p>
               ${missed.length ? `<p class="hint">Missed:</p><div class="call-missed">${missed.map((m) => `<span>${esc(m.w)}</span>`).join("")}</div>` : ""}
-              ${host ? "" : `<div class="actions"><button class="btn ghost" data-k="back">← Back</button>${E[it.id] && E[it.id].rapid ? `<button class="btn ghost" data-k="rapid" aria-expanded="${rapidOpen}">${rapidOpen ? "Close rapid-fire" : "Rapid-fire round"}</button>` : ""}<button class="btn" data-k="next">${P.i + 1 >= P.queue.length ? "Finish" : "Next story"}</button></div>${rapidOpen ? rapidPanel(it.id) : ""}`}`;
+              ${host ? "" : `<div class="actions"><button class="btn ghost" data-k="back">← Back</button>${E[it.id] && E[it.id].rapid ? `<button class="btn ghost" data-k="rapid" aria-expanded="${rapidOpen}">${rapidOpen ? "Close rapid-fire" : "Rapid-fire round"}</button>` : ""}${E[it.id] && E[it.id].oral ? `<button class="btn ghost" data-k="oral" aria-expanded="${oralOpen}">${oralOpen ? "Close oral round" : "Oral exam round"}</button>` : ""}<button class="btn" data-k="next">${P.i + 1 >= P.queue.length ? "Finish" : "Next story"}</button></div>${rapidOpen ? rapidPanel(it.id) : ""}${oralOpen ? `<div class="call-rapid"><p class="hp-h">You're the examiner now. Ask, let him answer fully, then check against the answer.</p>${oralHTML(E[it.id])}${E[it.id].fun ? `<p class="hp-h">Couple challenge</p>${funHTML(E[it.id])}` : ""}</div>` : ""}`}`;
           }
         }
       }
@@ -1995,6 +1996,7 @@
       if (!k) return;
       if (k.dataset.k === "tell") goPhase("tell");
       else if (k.dataset.k === "rapid") { rapidOpen = !rapidOpen; render(); }
+      else if (k.dataset.k === "oral") { oralOpen = !oralOpen; render(); }
       else if (k.dataset.k === "hint") { hintOpen = !hintOpen; render(); if (hintOpen) { const hp = app.querySelector(".hint-panel"); if (hp && hp.scrollIntoView) hp.scrollIntoView({ block: "start", behavior: "smooth" }); } }
       else if (k.dataset.k === "done") finishTell();
       else if (k.dataset.k === "next") nextItem();
@@ -3312,6 +3314,9 @@
       <tbody>${rows.map((r) => `<tr>${r.map((c, k) => k === 0 ? `<th scope="row">${spicyHTML(c || "–")}</th>` : `<td${quiz ? ` class="hid" tabindex="0" data-rev` : ""} data-col="${cols[k]}">${spicyHTML(c || "–")}</td>`).join("")}</tr>`).join("")}</tbody>
     </table></div>`; };
   const ulist = (xs) => `<ul class="ch-list">${xs.map((x) => `<li>${spicyHTML(x)}</li>`).join("")}</ul>`;
+  const babyHTML = (e, open) => e.baby ? `<details class="baby"${open ? " open" : ""}><summary>Start from zero: the simple version</summary>${e.baby.map(([h, t]) => `<div class="baby-step"><h3>${esc(h)}</h3><p>${spicyHTML(t)}</p></div>`).join("")}</details>` : "";
+  const oralHTML = (e) => e.oral ? `<div class="oral">${e.oral.map(([q, a], k) => `<details class="oral-q"><summary><b>Examiner:</b> ${esc(q)}</summary><p class="oral-a"><b>What she wants to hear:</b> ${spicyHTML(a)}</p></details>`).join("")}</div>` : "";
+  const funHTML = (e) => e.fun ? `<ul class="fun">${e.fun.map((f) => `<li>${spicyHTML(f)}</li>`).join("")}</ul>` : "";
   const viewChapter = (e) => {
     const style = storyStyle() === "spicy" ? "spicy" : "clean", set = storySet(style) || {}, stories = set[e.id] || [];
     const titles = storyTitles(style), slices = partSlices(e);
@@ -3328,6 +3333,7 @@
           ${e.rapid ? `<a class="btn ghost" href="#/rapid/${e.id}">Rapid-fire quiz</a>` : ""}
           <a class="btn ghost" href="#/study/${e.id}">Essay page</a>
         </div>
+        ${e.baby ? `<section class="ch-sec ch-baby">${babyHTML(e, true)}</section>` : ""}
         <section class="ch-sec ch-hook"><h2>The big picture</h2>
           ${titles[e.id] ? `<p class="ch-title">${esc(titles[e.id])}</p>` : ""}
           <p>${spicyHTML(e.hook || "")}</p>
@@ -3349,6 +3355,8 @@
         ${e.disease ? `<section class="ch-sec"><h2>Why it matters: disease</h2>${ulist(e.disease)}</section>` : ""}
         ${e.connect ? `<section class="ch-sec"><h2>Connections to other chapters</h2>${ulist(e.connect)}</section>` : ""}
         ${e.angle ? `<section class="ch-sec ch-angle"><h2>Exam angle</h2>${ulist(e.angle)}</section>` : ""}
+        ${e.oral ? `<section class="ch-sec"><h2>Oral exam drill</h2><p class="hint">One of you plays the examiner. Tap a question to see what a strong answer includes.</p>${oralHTML(e)}</section>` : ""}
+        ${e.fun ? `<section class="ch-sec"><h2>Couple challenge</h2>${funHTML(e)}</section>` : ""}
         ${e.rapid ? `<section class="ch-sec"><h2>Rapid-fire table</h2><p class="hint">For quizzing each other: one reads the name, the other says cofactor, regulation and disease. <a href="#/rapid/${e.id}">Open it as a quiz</a>.</p>${rapidTable(e.rapid, false, e.rapidCols)}</section>` : ""}
       </main>
       ${footer()}`;

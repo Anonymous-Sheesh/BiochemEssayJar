@@ -11,7 +11,7 @@
     window.CALL_HINTS[id] = hints;
   };
 
-  /* G1 */
+  /* PE1 */
   add(401, "Tinder for molecules", [
     "Every body is built from the same profiles: **water**, **carbohydrates**, **lipids**, **amino acids** and **nucleotides**. They hook up with a few bond types: **ester**, **ether**, **O-glycosidic** (sugars), **N-glycosidic** (base + sugar), **peptide** (amino acids) and **anhydride** (ATP's pyrophosphate). An adult is **60% water**, a newborn 80%.",
     "Sugars are **aldoses** (glucose) or **ketoses** (fructose), always the **D** form. They curl into rings, **pyranose** or **furanose**, and the new **anomeric carbon** flips between **α and β** (**mutarotation**) like a bi guy who can't decide. Couples: **sucrose**, **lactose**, **maltose**. Glycogen is the big **branched** orgy, **cellulose** the one we can't digest.",
@@ -35,7 +35,7 @@
     [["What jobs do proteins do?", "structural;catalytic;transport"], ["Iso-, allo- and heteroproteins: what's the difference?", "isoproteins;alloproteins;heteroproteins"]]
   ]);
 
-  /* G2a */
+  /* PE2a */
   add(402, "The switch at the party", [
     "Every amino acid has the same body: an **α-carbon** holding an **amino group**, a **carboxyl group**, an H and the **R group** that makes it unique. **20 L-amino acids** build proteins. In water it's both positive and negative at once, a **zwitterion**: it can top or bottom, act as **acid** or **base**.",
     "The R group is the personality: **non-polar** (Gly, Ala, Val, Leu, Ile, Met, Pro), **aromatic** (Phe, Trp), **polar uncharged** (Ser, Thr, Cys, Tyr), **negative** (Asp, Glu), **positive** (Lys, Arg, His). The **essential** ones you have to swallow: Val, Leu, Ile, Lys, Met, Phe, Thr, Trp.",
@@ -59,7 +59,7 @@
     [["Peptide sizes: oligo vs poly?", "oligopeptides;polypeptides"], ["Name hormone peptides and their size.", "oxytocin;insulin"], ["Which tripeptide is the antioxidant?", "glutathione;antioxidant"]]
   ]);
 
-  /* G2b */
+  /* PE2b */
   add(403, "Tying her up", [
     "The rope's links are **peptide bonds**: strong, **planar**, a **partial double bond**, **trans**, no rotation. The knots that hold the pose are weak: **hydrogen bonds**, **ionic** attractions, the **hydrophobic** core, **van der Waals**. The only real handcuffs are **disulfide bridges** between cysteines.",
     "**Primary** = the order of the beads. **Secondary** = the rope coils into an **α-helix** (3.6 per turn) or folds into a **β-sheet**. **Tertiary** = the whole body bent into its final pose. **Quaternary** = a foursome of subunits, like **haemoglobin** α₂β₂.",
@@ -83,7 +83,7 @@
     [["Who helps proteins fold?", "chaperones"], ["What denatures a protein, and what survives?", "denaturation;urea"], ["How does SDS-PAGE separate proteins?", "sds-page"]]
   ]);
 
-  /* G3 */
+  /* PE3 */
   add(404, "The Pride parade", [
     "Proteins come out **simple** (only amino acids) or **conjugated**, dressed up with extras: **metalloproteins**, **hemoproteins**, **glycoproteins**, **lipoproteins**, nucleoproteins, phosphoproteins.",
     "On the **electrophoresis** strip five floats march: **albumin** leads, then **α₁**, **α₂**, **β** and **γ**. α₁ carries **α₁-antitrypsin**; α₂ the **ceruloplasmin** and **haptoglobin**; β the **transferrin**, **CRP** and fibrinogen; γ the antibodies.",
@@ -107,7 +107,7 @@
     [["What does α₁-antitrypsin deficiency cause?", "emphysema;copd"], ["Low ceruloplasmin means?", "wilson disease"], ["Pattern in cirrhosis and myeloma?", "cirrhosis;myeloma"]]
   ]);
 
-  /* G5 */
+  /* PE5 */
   add(405, "The wingman", [
     "An **enzyme** is the wingman: he lowers the **activation energy** so two molecules hook up fast at **body temperature**, but he never changes who ends up together (**equilibrium** stays). He walks out **unchanged**, ready for the next couple. Behind the scenes: E + S → **ES complex** → products.",
     "Most wingmen are **proteins**. The full package (**holoenzyme**) = **apoenzyme** + **cofactor**: a loose **coenzyme** (NAD⁺) or a tightly bound **prosthetic group** (FAD, heme). Some need **metal ions**: Zn, **Mg** (every kinase), Cu, Mn, **Se**, Mo.",
@@ -131,7 +131,7 @@
     [["Two models of substrate binding?", "lock and key;induced fit"], ["What are isoenzymes? Examples?", "isoenzymes;ldh;ck"]]
   ]);
 
-  /* G6 */
+  /* PE6 */
   add(406, "Speed dating", [
     "Measure the **initial velocity** at the start, when there are way more singles (**substrate**) than hosts (**enzyme**). More hosts, more dates: v₀ is **proportional to enzyme**. Count in **international units**: 1 µmol per minute.",
     "Add more singles and the rate climbs along a **hyperbola** until every host is booked: **Vmax**. That's the **Michaelis–Menten equation**. Few singles: **first order**. Endless queue: **zero order**.",
@@ -155,7 +155,7 @@
     [["Which plot makes a straight line, and where are Km and Vmax?", "lineweaver–burk;1/vmax;−1/km"]]
   ]);
 
-  /* G7 */
+  /* PE7 */
   add(407, "The cockblockers", [
     "Every enzyme has its best **temperature** (35–45 °C) and **pH**. Too hot and it **denatures**: mood dead.",
     "The **competitive** cockblocker is a look-alike who sits in your seat (**active site**): bring more real partners (**substrate**) and he's pushed out. **Km up, Vmax same**. Examples: **malonate**, **allopurinol**, **methotrexate**, **statins**. The **non-competitive** one jams the bed from the side: **Vmax down, Km same**. The **uncompetitive** one only grabs couples already together (**ES**): both drop.",
@@ -179,7 +179,7 @@
     [["Name activators.", "activators;metal ions"]]
   ]);
 
-  /* G8 */
+  /* PE8 */
   add(408, "The escort agency manager", [
     "Enzymes work as teams: **free enzymes** passing the product along (glycolysis), tight **multienzyme complexes** (pyruvate DH, fatty acid synthase) or **membrane-bound** chains (respiratory chain).",
     "The whole line runs at the speed of the slowest worker, the **rate-limiting step**, so that's the **regulatory enzyme**, usually at the **start** or a **branch point**. The finished product tells the first worker to slow down: **feedback inhibition**.",
@@ -203,7 +203,7 @@
     [["Name the fast ways to change activity.", "allosteric;kinase;zymogen"], ["What shape is the allosteric curve?", "sigmoid"]]
   ]);
 
-  /* G4 cell */
+  /* PE4 cell */
   add(418, "Gated community", [
     "A **eukaryotic** cell is a mansion with locked bedrooms: **compartments**. That way **fatty acid synthesis** in the cytosol never bumps into **β-oxidation** in the mitochondria; you don't make love and do your taxes in the same room.",
     "The walls are the **fluid mosaic**: a **phospholipid bilayer**, tails hiding inside, **cholesterol** keeping it from getting too loose or too stiff. **Integral proteins** go all the way through, **peripheral** ones just sit on top, and the **glycocalyx** outside is the outfit everyone sees. Lateral sliding is easy; **flip-flop** between sides almost never happens, so the two sides stay **asymmetric**.",
@@ -236,7 +236,7 @@
     window.CALL_HINTS[id] = hints;
   };
 
-  /* G9a */
+  /* PE9a */
   add(409, "The morning-after evidence", [
     "Enzymes should stay inside the cell. When cells die they leave evidence in the **serum**, measured against **reference values**. **Functional** plasma enzymes belong there (LPL, LCAT, clotting factors, made by the **liver**); **non-functional** ones (**secreted** amylase, lipase; **cellular** ALT, AST, CK, LDH) only show up after damage. **Mitochondrial** isoenzymes in blood mean it got rough.",
     "Each organ leaves its own mark: **ALT** = liver (**hepatitis**, over 100×), **AST** = heart, liver, muscle, **CK-MB** = heart, **CK-MM** = muscle, **LDH1** = heart, **LDH5** = liver, **ALP** = bile and bone (**cholestasis**, rickets), **ACP** = **prostate**, **amylase** and **lipase** = **pancreatitis**.",
@@ -257,7 +257,7 @@
     [["Order of enzymes after MI?", "myocardial infarction;ck;ast;ldh"], ["What's the LDH pattern?", "ldh1 above ldh2"]]
   ]);
 
-  /* G9b */
+  /* PE9b */
   add(410, "Blue balls", [
     "An **enzymopathy** is a broken enzyme: **inborn** (a **mutation**, a molecular disease) or **acquired**. The mutation can kill its **activity**, change its **affinity**, its **stability** or how it listens to **allosteric** signals.",
     "Block one step and nothing gets through: a **metabolic block**. If the product was needed you get a **deficiency** (GSD type 0). If the product used to say 'slow down' to the first step, that **feedback** is gone and everything upstream goes wild: **orotic aciduria**, **Lesch–Nyhan**.",
@@ -290,7 +290,7 @@
     window.CALL_HINTS[id] = hints;
   };
 
-  /* G10 */
+  /* PE10 */
   add(411, "The sex shop staff", [
     "Water-soluble vitamins are the staff, each with one job as a **coenzyme**. **B1** becomes **TPP** and cuts CO₂ off **pyruvate** (pyruvate DH, α-KGDH) and runs **transketolase**. No B1 (alcoholics): **beriberi**, **Wernicke–Korsakoff**.",
     "**B2** becomes **FAD** and **FMN**, the yellow taxis (succinate DH, oxidases); missing it cracks your lips (**angular stomatitis**). **B3 niacin** becomes **NAD⁺**, the main taxi of dehydrogenases; missing it = **pellagra**: **dermatitis**, **diarrhoea**, **dementia**. **B5** makes **coenzyme A**.",
@@ -317,7 +317,7 @@
     [["What does vitamin C do?", "hydroxylates;collagen;iron"], ["Deficiency?", "scurvy"]]
   ]);
 
-  /* G11 */
+  /* PE11 */
   add(412, "The four exes", [
     "**Vitamin A** is the ex with night vision: **β-carotene** splits into **retinal**, stored as **retinol** in the **liver**. In the rods **11-cis-retinal** + opsin = **rhodopsin**; light flips it to **all-trans**, **transducin** fires, **cGMP** falls and the channels close. **Retinoic acid** acts like a hormone on nuclear receptors. Missing it: **night blindness**, **xerophthalmia**.",
     "**Vitamin D** is made in your skin by **UV** from **7-dehydrocholesterol**, then the **liver** adds the 25-OH and the **kidney** the 1α-OH (pushed by **PTH**) to make **calcitriol**. It makes your gut soak up **calcium**. Missing it: **rickets** in kids, **osteomalacia** in adults.",
@@ -341,7 +341,7 @@
     [["What does vitamin K do?", "γ-carboxylation;ii, vii, ix, x"], ["What does warfarin block?", "warfarin;epoxide reductase"]]
   ]);
 
-  /* G12 */
+  /* BE12 */
   add(413, "Paying in ATP", [
     "Your body burns fuel like a car, slowly: **catabolism** breaks things down (**oxidative**, **exergonic**), **anabolism** builds (**reductive**, **endergonic**). Food goes to **acetyl-CoA**, into the **citric acid cycle**, H to the **respiratory chain**, and out comes **ATP**. End products: CO₂, water, **urea**.",
     "**Enthalpy** is total heat, **entropy** is chaos (everything wants more of it), and **Gibbs free energy** decides who comes: **ΔG = ΔH − TΔS**. **ΔG negative** = goes by itself; **positive** = needs paying. Real ΔG depends on **concentrations**; your body never reaches **equilibrium**, it's an **open system** in **steady state**.",
@@ -362,7 +362,7 @@
     [["How are uphill reactions driven?", "coupling"], ["Name macroergic compounds.", "macroergic compounds;phosphoenolpyruvate;creatine phosphate"], ["Why is ATP central?", "middle;kinetically stable"]]
   ]);
 
-  /* G13 */
+  /* BE13 */
   add(414, "Tops and bottoms", [
     "**Oxidation** = giving electrons, **reduction** = taking them, always as a pair. In the body it's mostly pulling off **hydrogen** or pushing in **oxygen**. Feed O₂ electrons one at a time and it becomes **superoxide**, **H₂O₂**, **hydroxyl radical**, then water.",
     "Two styles: **dehydrogenases** give the H to NAD⁺ or FAD (the useful kind), **oxidases** give it straight to O₂. **Oxygenases** push oxygen in: **dioxygenases** two atoms, **monooxygenases** one.",
@@ -395,7 +395,7 @@
     window.CALL_HINTS[id] = hints;
   };
 
-  /* G14 */
+  /* BE14 */
   add(415, "Pumping up the hot tub", [
     "Quick ATP without the tub, straight from the substrate: **glyceraldehyde-3-P dehydrogenase** makes **1,3-bisphosphoglycerate**, **enolase** makes **phosphoenolpyruvate**. In the mitochondria the **pyruvate dehydrogenase complex** cuts pyruvate to **acetyl-CoA** with five helpers: **TPP**, **lipoic acid**, **CoA**, **FAD**, **NAD⁺**.",
     "Now the tub. **NADH** hands electrons to **complex I** (FMN, Fe–S), succinate to **complex II** (FAD, no pumping). **Ubiquinone** carries them to **complex III** (Q-cycle), **cytochrome c** to **complex IV**, which gives them to **oxygen** to make **water**. Complexes I, III and IV **pump protons** up into the tub.",
@@ -419,7 +419,7 @@
     [["What controls the rate?", "respiratory control;adp"], ["Name inhibitors for each complex.", "rotenone;antimycin a;cyanide;oligomycin"], ["What do uncouplers do?", "uncouplers;heat"], ["How does cytosolic NADH get in?", "shuttles"]]
   ]);
 
-  /* G15 */
+  /* BE15 */
   add(416, "The sauna date", [
     "**Free oxidation** is burning without making ATP: the energy comes out as **heat**. About **20%** of your O₂ goes this way: metabolic **oxidases** and **oxygenases**, **thermogenesis**, and the immune system's ROS.",
     "Cold night: **shivering** burns ATP fast but can't last. The real heater: **TRH → TSH → T3/T4** and **noradrenaline** start **lipolysis**; the **free fatty acids** are fuel and **uncouplers**. **Brown fat** has **thermogenin (UCP1)**, a hole that lets protons back without making ATP: pure heat. Babies are packed with it.",
@@ -443,7 +443,7 @@
     [["Mono- vs dioxygenase examples?", "dioxygenases;homogentisate dioxygenase;monooxygenases"], ["What does P450 use, and what does it do to drugs?", "cytochrome p450;nadph"], ["How can P450 cause cancer?", "epoxides;cancer"], ["What induces it?", "phenobarbital"]]
   ]);
 
-  /* G16 */
+  /* BE16 */
   add(417, "The jealous exes", [
     "Oxygen loves you but gets toxic when it takes electrons one at a time. **Free radicals** have an **unpaired electron**. The gang: **superoxide**, **hydrogen peroxide**, the psycho **hydroxyl radical**, plus NO and peroxynitrite. Iron makes it worse: the **Fenton reaction** turns H₂O₂ into hydroxyl radical, and **Haber–Weiss** keeps the iron recycled.",
     "Where they come from: **radiation**, **cigarette smoke**, pollution, metals, alcohol, reperfusion; and inside you **mitochondria** (complex I and III leak), **xanthine oxidase**, **P450**. Some on purpose: the **respiratory burst** of white cells, by **NADPH oxidase** and **myeloperoxidase** (bleach!). No NADPH oxidase = **chronic granulomatous disease**.",
