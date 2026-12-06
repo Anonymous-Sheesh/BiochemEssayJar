@@ -1261,3 +1261,4 @@ table.rapid.quiz td:not(.hid) { cursor: pointer; }
 .pwhelp p{margin:.2rem 0}.pwhelp ul{margin:.3rem 0 .2rem 1.1rem;padding:0}.pwhelp li{margin:.3rem 0}.pwhelp li span{display:block;font-size:.9rem;opacity:.85}
 .rapport{list-style:none;padding:0;margin:.4rem 0}.rapport li{border-left:3px solid #b48cff;padding:.3rem .8rem;margin:.6rem 0;background:rgba(180,140,255,.06);border-radius:0 8px 8px 0}
 .rp-who{font-weight:700;margin:0}.rp-topic{margin:.2rem 0;font-size:.92rem;opacity:.85}.rp-say{margin:.2rem 0;line-height:1.5}
+.draw-steps li{margin:.25rem 0;line-height:1.5}

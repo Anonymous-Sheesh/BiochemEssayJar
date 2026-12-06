@@ -1018,6 +1018,12 @@
     </div>
     ${e.foot ? `<ul class="pw-foot">${e.foot.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}`;
 
+  // Draw box: lecture pictures first (copy them), then the text split into numbered drawing steps.
+  const drawSteps = (e) => {
+    const steps = String(e.draw || "").split(/(?<=\.)\s+(?=[A-Z])|\s·\s/).map((x) => x.trim()).filter(Boolean);
+    const pics = picsHTML(e);
+    return `${pics ? `<p class="hint"><b>Look at the picture(s) first, then copy them on paper.</b> The steps below tell you what to draw, in order.</p>${pics}` : ""}<ol class="draw-steps">${steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
+  };
   const drawBlock = (e) => isPW(e) ? `
     <section class="block draw-first pw">
       <h2>The pathway</h2>
@@ -1027,7 +1033,7 @@
     <section class="block draw-first">
       <h2>Draw this first</h2>
       ${e.img ? `<img src="${esc(e.img)}" alt="Professor’s diagram for ${en(e).toLowerCase()}">` : ""}
-      <p>${esc(e.draw)}</p>
+      ${drawSteps(e)}
     </section>`;
 
   const chainBlock = (e) => e.chain ? `
@@ -1221,7 +1227,7 @@
           <a class="btn ghost" href="#/learn/${e.id}">Learn it in one hour</a>
           <a class="btn ghost" href="#/type/${e.id}">Type the chain</a>
           <a class="btn ghost" href="#/recall/${e.id}">Recall it</a>
-          ${e.cast || e.rapid ? `<a class="btn ghost" href="#/chapter/${e.id}">Story chapter</a>` : ""}
+          ${e.cast || e.rapid || e.baby ? `<a class="btn ghost" href="#/chapter/${e.id}">Story chapter</a>` : ""}
           ${e.rapid ? `<a class="btn ghost" href="#/rapid/${e.id}">Rapid-fire</a>` : ""}
           <button class="btn ghost" data-act="cover" aria-pressed="false">Cover the answers</button>
         </div>
@@ -1230,7 +1236,6 @@
           : `Not learned yet. Learned it outside the app? <button class="linkbtn" data-learned="${e.id}">I learned this before today</button>`}</p>
         ${pwHelpHTML(e)}
         ${drawBlock(e)}
-        ${picsHTML(e)}
         ${chainBlock(e)}
         ${storyBlock(e)}
         <section class="points">
@@ -3352,7 +3357,7 @@
         <section class="ch-sec ch-hook"><h2>The big picture</h2>
           ${titles[e.id] ? `<p class="ch-title">${esc(titles[e.id])}</p>` : ""}
           <p>${spicyHTML(e.hook || "")}</p>
-          ${e.draw ? `<p class="ch-draw"><b>Draw this:</b> ${esc(e.draw)}</p>` : ""}
+          ${e.draw ? `<div class="ch-draw"><b>Draw this:</b>${drawSteps(e)}</div>` : ""}
         </section>
         ${e.setting ? `<section class="ch-sec"><h2>The setting: where it happens</h2><p>${spicyHTML(e.setting)}</p></section>` : ""}
         ${e.cast ? `<section class="ch-sec"><h2>The cast</h2><dl class="cast">${e.cast.map(([n, r]) => `<dt>${spicyHTML(n)}</dt><dd>${spicyHTML(r)}</dd>`).join("")}</dl></section>` : ""}

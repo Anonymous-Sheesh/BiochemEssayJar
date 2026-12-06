@@ -46,6 +46,21 @@
           ["be14_70.jpg", "ATP synthase: a rotary motor, F₀ in the membrane and F₁ in the matrix.", 2],
           ["be14_87.jpg", "How cytosolic NADH gets in: glycerophosphate shuttle (left) and malate–aspartate shuttle (right).", 3]],
     416: [["be15_8.jpg", "Brown fat: thermogenin (UCP1) lets protons back without ATP synthase, so the energy becomes heat.", 0]],
+    501: [["c17_4.jpg", "The three phases: nutrients → building blocks → acetyl-CoA → Krebs cycle and respiratory chain → ATP, CO₂, H₂O, urea.", 0]],
+    502: [["c18_5.jpg", "The cycle by carbon count: 2C + 4C → 6C → 5C → 4C, with each CO₂ and each 2H marked.", 1]],
+    503: [["c19_16.jpg", "Absorption: SGLT1 (Na⁺ + glucose/galactose) and GLUT5 (fructose) on the gut side, GLUT2 out to blood, Na⁺/K⁺-ATPase keeping Na⁺ low.", 2]],
+    504: [["c20_64.jpg", "Where the ATP of one glucose comes from (this slide uses the glycerol-phosphate shuttle total, 36; with the malate–aspartate shuttle it's 38).", 3]],
+    505: [["c21_24.jpg", "Why red cells need the PPP: G6PD makes NADPH → glutathione reductase keeps GSH → glutathione peroxidase destroys H₂O₂.", 3]],
+    506: [["c22_8.jpg", "Fructose in the liver: fructokinase → fructose-1-P → aldolase B → trioses, entering below PFK-1.", 0], ["c22_19.jpg", "Galactose in the liver: galactokinase → GALT (the block in galactosaemia) → glucose-1-P; the epimerase recycles UDP-glucose.", 2]],
+    507: [["c23_6.jpg", "Cori cycle: muscle makes lactate (2 ATP), liver turns it back to glucose (costs 6 ATP).", 2]],
+    508: [["c24_10.jpg", "Debranching: transferase moves 3 residues, α-1,6-glucosidase frees the last glucose.", 2], ["c24_42.jpg", "The hormone cascade: adrenaline/glucagon → cAMP → PKA → phosphorylase kinase → phosphorylase a.", 3]],
+    509: [["c25_26.jpg", "What insulin does (top) and what happens when it's low (bottom) in muscle, fat and liver.", 1]],
+    510: [["c46_9.jpg", "The symptoms you'll be asked to explain: polyuria, polydipsia, Kussmaul breathing, acetone breath, weight loss.", 3]],
+    601: [["c20_8.jpg", "All 10 steps of glycolysis with structures and ΔG values.", 0]],
+    603: [["c18_10.jpg", "The Krebs cycle with every formula, enzyme and cofactor — the version to draw in the exam.", 0]],
+    604: [["c21_13.jpg", "Non-oxidative phase: transketolase and transaldolase swap carbons (C5 + C5 → C7 + C3 → C4 + C6).", 1]],
+    607: [["c24_10.jpg", "Debranching enzyme in two moves.", 0]],
+    608: [["c22_8.jpg", "Fructose metabolism overview.", 0], ["c22_19.jpg", "Galactose metabolism overview with the GALT block.", 1]],
     417: [["be16_18.jpg", "Where ROS come from in mitochondria: complexes I and III leak electrons to O₂ → superoxide → SOD → H₂O₂.", 1]]
   };
 
@@ -72,11 +87,29 @@
     414: [[ZH, "Redox systems", "Electrons flow from the couple with the more negative redox potential (NAD⁺/NADH) to the more positive (O₂/H₂O), and the free energy released is ΔG = −nFΔE."]],
     415: [[ZH, "ATP synthase", "Describe ATP synthase as he does: a molecular motor, a natural electrochemical turbine with a rotor and stator."], [VL, "ROS from the chain", "Complexes I and III leak electrons and form superoxide, the main source of mitochondrial oxidative stress."]],
     416: [[ZH, "Thermogenesis", "Brown fat uncouples with thermogenin (UCP1): protons return without ATP synthase, so energy becomes heat."], [VL, "Cytochrome P450 and phase II", "P450 does phase I biotransformation; phase II conjugation by glutathione-S-transferases (GSTM1, GSTT1, GSTP1) finishes detoxification, and null GST genotypes increase risk in smokers."]],
+    501: [[TA, "Regulation of metabolism", "Hormonal dysregulation is the common thread of metabolic disease: in obesity and type 2 diabetes insulin no longer switches the body from release to storage."]],
+    502: [[VL, "TCA cycle in cancer", "Mutations of TCA enzymes (succinate dehydrogenase, fumarase) are found in some tumours, so the cycle isn't just energy: it's also linked to cancer biology."]],
+    503: [[AL, "Digestion (practical classes)", "Be ready to name each digestive enzyme with its bond and activator (salivary amylase needs Cl⁻) and the transporter for each monosaccharide."]],
+    504: [[VL, "Glycolysis in tumours", "Tumour cells keep high glycolysis even with oxygen (Warburg effect); that's why serum LDH is a prognostic marker, for example in metastatic melanoma, and why FDG-PET finds tumours."]],
+    505: [[VL, "NADPH and antioxidant defence", "The PPP supplies NADPH to keep glutathione reduced: it protects red cells and the lungs of smokers against oxidants, and tumour cells use it to resist oxidative stress and drugs; glutathione is also the substrate of the GST enzymes."]],
+    506: [[TA, "Fructose and metabolic disorders", "Hepatic fructose bypasses PFK-1, so a high-fructose diet drives fatty acid and triglyceride synthesis; fructose loading is used to model metabolic syndrome and insulin resistance."]],
+    507: [[TA, "Gluconeogenesis in obesity and type 2 diabetes", "In insulin resistance the liver keeps making glucose even after meals because insulin can't repress PEPCK and glucose-6-phosphatase; metformin works partly by lowering hepatic gluconeogenesis."]],
+    508: [[AL, "Glycogen pathways (written with formulas)", "Write glycogenesis and glycogenolysis with structures, UDP-glucose, the enzymes and PLP for phosphorylase, then the cAMP cascade."]],
+    509: [[VL, "Stress and blood glucose", "Psycho-emotional stress raises adrenaline and cortisol, which raise blood glucose and triglycerides and increase lipid peroxidation: stress is a risk factor for metabolic syndrome."]],
+    510: [[VL, "Glycation and oxidative stress", "Hyperglycaemia makes advanced glycation end-products (AGEs) and oxidised LDL, which act through receptors like RAGE and LOX-1 and drive oxidative stress and inflammation; these are studied as biomarkers in chronic diseases including COPD."], [TA, "Obesity and insulin resistance", "Adipose tissue in obesity releases inflammatory signals and less adiponectin, causing insulin resistance: the link between obesity and type 2 diabetes."]],
     417: [[VL, "Oxidative stress and antioxidant enzymes", "Cu/Zn-SOD (cytosol) and Mn-SOD (mitochondria), catalase and GPx are the enzymatic defence; MDA and total antioxidant capacity are used as oxidative-stress markers, e.g. in COPD and cancer."]]
   };
 
   // essay id → [[pathway id, how it helps]]
   var PWH = {
+    501: [[603, "The Krebs cycle is stage 3 of metabolism."]],
+    502: [[603, "This essay is the Krebs cycle explained; the pathway adds the formulas."], [602, "PDH feeds the cycle with acetyl-CoA."]],
+    504: [[601, "Every step of glycolysis is the pathway."], [602, "Oxidative decarboxylation of pyruvate is part of this essay."]],
+    505: [[604, "This essay is the PPP explained; the pathway adds the formulas."]],
+    506: [[608, "Fructose and galactose entry is the pathway."]],
+    507: [[605, "The bypass reactions are the pathway."]],
+    508: [[606, "Glycogenesis with formulas."], [607, "Glycogenolysis with formulas."]],
+    509: [[605, "Fasting relies on gluconeogenesis…"], [607, "…and glycogenolysis."]],
     3: [[101, "Tyrosine aminotransferase (PLP) is step 2 of the Phe/Tyr pathway."], [102, "AST supplies the aspartate that enters the urea cycle."]],
     4: [[102, "Glutamate dehydrogenase releases the NH₃ that carbamoyl-phosphate synthetase I uses."]],
     6: [[101, "Catecholamines branch off tyrosine; phenylalanine hydroxylase and BH4 are shared."]],
@@ -104,9 +137,10 @@
     224: [[301, "Liver does β-oxidation…"], [303, "…fatty acid synthesis…"], [304, "…ketogenesis…"], [306, "…cholesterol synthesis…"], [308, "…and TAG synthesis."]]
   };
 
+  var pwsExtra = [];
   var all = [].concat((window.COURSE && window.COURSE.essays) || [], (window.LIPIDS && window.LIPIDS.essays) || []);
-  (window.ESSAY_PACKS || []).forEach(function (p) { all = all.concat(p.essays || []); });
-  var pws = [].concat((window.PATHWAYS && window.PATHWAYS.items) || [], (window.LIPIDS && window.LIPIDS.pathways) || []);
+  (window.ESSAY_PACKS || []).forEach(function (p) { all = all.concat(p.essays || []); pwsExtra = pwsExtra.concat(p.pathways || []); });
+  var pws = [].concat((window.PATHWAYS && window.PATHWAYS.items) || [], (window.LIPIDS && window.LIPIDS.pathways) || [], pwsExtra);
   var byId = {}; all.concat(pws).forEach(function (e) { byId[e.id] = e; });
   Object.keys(PICS).forEach(function (id) { if (byId[id]) byId[id].pics = PICS[id].map(function (p) { return [I + p[0], p[1], p[2]]; }); });
   Object.keys(RAP).forEach(function (id) { if (byId[id]) byId[id].rapport = RAP[id]; });

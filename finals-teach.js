@@ -255,6 +255,272 @@
     fun: ["ADEK quick-draw: she says a symptom, you shout the vitamin and whether it's lack or excess.", "Tell her the vision story (rhodopsin) as a romantic movie scene in 4 sentences. She grades the plot."]
   };
 
+
+  /* ===== BE12 Bioenergetics ===== */
+  T[413] = {
+    baby: [
+      ["Why we eat", "Food is fuel. Burning fuel with oxygen into CO₂ and water releases energy. A car engine does it with fire all at once; the body does it in tiny controlled steps so it can catch the energy instead of wasting it all as heat. That's Prof. Zhelev's 'two engines' picture."],
+      ["Breaking down and building up", "Catabolism = breaking big molecules into small ones; it releases energy (like spending a big banknote and getting coins). Anabolism = building big molecules from small ones; it costs energy. Together they're metabolism."],
+      ["Free energy: will it happen by itself?", "Every reaction has a ΔG (free energy change). Negative ΔG = downhill, it can happen by itself (exergonic). Positive ΔG = uphill, it needs energy pushed in (endergonic). ΔG = ΔH − TΔS: heat released (ΔH) and increase in disorder (ΔS) both help a reaction go."],
+      ["Coupling: the trick of life", "An uphill reaction can happen if it's glued to a bigger downhill one, so the total ΔG is negative. Like a heavy bucket going up because a heavier one goes down on the same rope. The usual downhill partner is ATP → ADP + Pi (ΔG ≈ −30.5 kJ/mol)."],
+      ["ATP is the cash", "ATP has two energy-rich (macroergic) anhydride bonds between phosphates; the phosphates repel each other and the products are more stable, so breaking them releases a lot. Catabolism 'charges' ADP to ATP; every job (muscle, pumps, synthesis) 'spends' ATP. Other high-energy compounds: PEP (−61.9), 1,3-BPG (−49.3), creatine phosphate (−43), acetyl-CoA and succinyl-CoA (thioesters). Creatine phosphate is the muscle's quick reserve to remake ATP."]
+    ],
+    oral: [
+      ["What is free energy and how do we know if a reaction is spontaneous?", "Gibbs free energy G; ΔG = ΔH − TΔS; ΔG < 0 exergonic/spontaneous, > 0 endergonic, = 0 equilibrium. ΔG°′ standard at pH 7; ΔG = ΔG°′ + RT ln([P]/[S]) so concentrations can make an unfavourable reaction go."],
+      ["Explain coupling of reactions.", "Endergonic reactions are coupled to exergonic ones through a common intermediate (e.g. glucose + ATP → glucose-6-P via hexokinase); total ΔG negative. Coupling also through conformational changes of proteins (pumps, ATP synthase)."],
+      ["What are macroergic compounds? Why is ATP central?", "ΔG of hydrolysis more negative than ~−25 kJ/mol: phosphoanhydrides, acyl-phosphates, enol-phosphates, guanidino-phosphates, thioesters. ATP is in the middle of the scale, so it can be made from higher ones (PEP, 1,3-BPG) and donate to lower ones (glucose-6-P); turnover ~ body weight per day."],
+      ["Catabolism vs anabolism?", "Catabolism: degradation, oxidative, releases energy, converges to acetyl-CoA, makes NADH/FADH₂ and ATP. Anabolism: synthesis, reductive (NADPH), uses ATP, diverges. Different pathways and compartments so they can be regulated separately."]
+    ],
+    fun: ["ΔG game: she names a reaction (ATP hydrolysis, glucose + Pi), you say uphill or downhill. Wrong answers cost you one push-up on camera.", "Explain coupling with two buckets on a rope using real objects in your rooms."]
+  };
+
+  /* ===== BE13 Redox ===== */
+  T[414] = {
+    baby: [
+      ["Oxidation and reduction", "Losing electrons = oxidation; gaining electrons = reduction ('OIL RIG': Oxidation Is Loss, Reduction Is Gain). They always come together: if one molecule gives electrons, another takes them. In the body electrons usually travel with hydrogen, so removing 2H (dehydrogenation) is oxidation."],
+      ["Why oxidation gives energy", "Electrons like to sit with atoms that pull hard on them (electronegative, like oxygen). Moving electrons from a weak puller (hydrogen in food) to a strong puller (oxygen) releases energy, like water falling downhill."],
+      ["Redox potential: the electron's height", "Each pair (reduced/oxidised form, a redox couple) has a number E°′ in volts. More negative = gives electrons easily (NADH, −0.32 V). More positive = grabs electrons (O₂, +0.82 V). Electrons flow from negative to positive, and the bigger the gap, the more energy: ΔG = −nFΔE."],
+      ["The carriers", "NAD⁺/NADH carries electrons from food to the chain. NADPH carries them for building. FAD/FMN are flavins tightly bound to enzymes. Ubiquinone (CoQ) floats in the membrane. Cytochromes have heme iron that flips Fe³⁺/Fe²⁺ (1 electron). Fe–S proteins too. Lipoic acid and glutathione use –SH groups."],
+      ["The enzymes", "Dehydrogenases remove H and give it to NAD⁺ or FAD. Oxidases give it straight to O₂ (making H₂O or H₂O₂). Oxygenases put O atoms into the molecule (mono- or dioxygenases). Peroxidases and catalase deal with H₂O₂."]
+    ],
+    oral: [
+      ["Define biological oxidation and its types.", "Removal of electrons/H from substrates: dehydrogenation (most common), removal of electrons only (Fe²⁺→Fe³⁺), addition of oxygen (oxygenases). Energy goes into ATP (coupled) or heat (free oxidation)."],
+      ["What is redox potential?", "Tendency of a couple to accept electrons, measured against the hydrogen electrode (E°′ at pH 7); electrons flow from lower to higher E; ΔG°′ = −nFΔE°′; NADH→O₂ ΔE 1.14 V ≈ −220 kJ/mol."],
+      ["Name redox systems of biological importance.", "NAD⁺/NADH, NADP⁺/NADPH, FMN/FAD, CoQ, cytochromes b, c₁, c, a, a₃, Fe–S, lipoic acid, glutathione, ascorbate, tocopherol, vitamin K."],
+      ["Classes of enzymes in redox processes?", "Dehydrogenases (NAD-, FAD-dependent), oxidases (cytochrome oxidase, flavin oxidases), oxygenases (P450), hydroperoxidases (catalase, glutathione peroxidase)."]
+    ],
+    fun: ["Redox ladder: she says two couples, you say which way electrons flow. Fastest correct streak wins.", "OIL RIG dance: invent a 5-second move for oxidation and one for reduction, use them every time the words come up tonight."]
+  };
+
+  /* ===== BE14 OxPhos ===== */
+  T[415] = {
+    baby: [
+      ["Two ways to make ATP", "1) Substrate-level: a high-energy molecule hands its phosphate straight to ADP (like passing a coin). Happens in glycolysis (1,3-BPG, PEP) and the TCA cycle (succinyl-CoA → GTP). 2) Oxidative phosphorylation: electrons from NADH/FADH₂ go down a chain to O₂, and that energy is used to make ATP. This makes ~90% of our ATP."],
+      ["The chain is a dam", "In the inner mitochondrial membrane sit 4 complexes. Electrons from NADH enter complex I; from FADH₂ (succinate) enter complex II. Ubiquinone carries them to complex III, cytochrome c to complex IV, which gives them to O₂ → water. As electrons pass, complexes I, III and IV pump H⁺ out of the matrix, filling a reservoir on the other side."],
+      ["The turbine", "H⁺ wants to flow back in. The only door is ATP synthase. As H⁺ rushes through, it spins the rotor like water through a turbine, and the head of the enzyme squeezes ADP + Pi into ATP. That's Mitchell's chemiosmotic theory."],
+      ["How much?", "NADH → about 3 ATP (newer counts 2.5); FADH₂ → about 2 (1.5). The ratio is the P/O ratio."],
+      ["Brakes and poisons", "The chain only runs when there's ADP to recharge (respiratory control). Poisons: rotenone (I), antimycin A (III), cyanide and CO (IV) stop electron flow → no ATP → death. Oligomycin blocks ATP synthase. Uncouplers (dinitrophenol, thermogenin) open a hole for H⁺: electrons still flow, but the energy becomes heat."]
+    ],
+    oral: [
+      ["Substrate-level vs oxidative phosphorylation.", "Substrate-level: ATP/GTP from high-energy intermediates (1,3-BPG, PEP, succinyl-CoA), no O₂ needed. Oxidative: coupled to the respiratory chain in the inner membrane, needs O₂, main source."],
+      ["Describe the respiratory chain.", "Complexes I (NADH–CoQ reductase, FMN, Fe–S, pumps 4H⁺), II (succinate DH, FAD, no pumping), III (CoQ–cyt c reductase, cyt b, c₁, Fe–S, Q-cycle, 4H⁺), IV (cyt c oxidase, cyt a, a₃, CuA, CuB, 2H⁺, O₂ → H₂O); mobile carriers CoQ and cyt c."],
+      ["Mechanism of oxidative phosphorylation.", "Chemiosmotic theory: proton motive force (ΔpH + Δψ); ATP synthase F₀ (c-ring rotor, proton channel) and F₁ (α₃β₃γδε), binding-change mechanism (Boyer); evidence for Mitchell."],
+      ["Respiratory control and inhibitors.", "Rate controlled by ADP availability; inhibitors by complex; uncouplers vs inhibitors; ATP/ADP translocase (atractyloside); shuttles for cytosolic NADH. Finish with: complexes I and III also leak electrons → superoxide, the main source of mitochondrial ROS."]
+    ],
+    fun: ["Be the electron: she calls 'NADH!' and you name every stop to oxygen. Then 'succinate!'. Time yourselves, beat your record.", "Poison quiz: she names a poison, you say where it hits and what happens. Five right = she picks the next date-night film."]
+  };
+
+  /* ===== BE15 Free oxidation ===== */
+  T[416] = {
+    baby: [
+      ["Free oxidation = oxidation without ATP", "Sometimes the body burns things without making ATP. The energy becomes heat, or the point is to change a molecule (to make hormones or to detoxify a drug). That's free oxidation."],
+      ["Making heat", "Babies and hibernating animals have brown fat, full of mitochondria with thermogenin (UCP1), a hole that lets H⁺ back without ATP synthase. Cold → noradrenaline → fat broken down → fatty acids open UCP1 → heat. Thyroid hormone also raises heat production. Shivering is muscle making heat by using ATP."],
+      ["Oxidases", "Enzymes that hand H straight to O₂: amino acid oxidases (FAD/FMN), monoamine oxidase (MAO, breaks down adrenaline, dopamine, serotonin; MAO inhibitors are antidepressants), xanthine oxidase (makes uric acid; allopurinol blocks it), diamine oxidase (histamine). Many make H₂O₂ as a by-product."],
+      ["Oxygenases", "Enzymes that put oxygen atoms INTO the molecule. Dioxygenases put both O atoms in (homogentisate dioxygenase in tyrosine breakdown; tryptophan dioxygenase). Monooxygenases (hydroxylases) put one O in and turn the other into water, using NADPH: phenylalanine hydroxylase (BH4), steroid hydroxylases, cytochrome P450."],
+      ["Cytochrome P450", "P450 is a heme enzyme in the smooth ER (and mitochondria) that adds –OH to fat-soluble things: drugs, alcohol, toxins, steroids. The –OH makes them water-soluble so the kidney can remove them (phase I). Then phase II enzymes attach big tags (glucuronic acid, glutathione via GST, sulfate). Drugs can induce P450 (barbiturates, rifampicin) or inhibit it, changing other drugs' levels. Sometimes P450 makes things more toxic (activates carcinogens like benzopyrene from smoke)."]
+    ],
+    oral: [
+      ["Define free oxidation and its significance.", "Oxidation not coupled to ATP synthesis: heat production (uncoupling, thermogenin), synthesis of biologically active compounds (hydroxylation of steroids, catecholamines, collagen), detoxification of xenobiotics."],
+      ["Regulation of heat production and role of BAT.", "Non-shivering thermogenesis: noradrenaline → β3 → cAMP → lipolysis → fatty acids activate UCP1; thyroid hormones increase UCP and Na⁺/K⁺-ATPase; newborns rely on BAT (neck, back); adults have some."],
+      ["Describe the microsomal electron transport chain.", "NADPH → NADPH–cytochrome P450 reductase (FAD, FMN) → P450 (heme Fe) → O₂: one O into substrate (RH → ROH), one to H₂O; also cytochrome b5 chain (desaturases). Absorption peak at 450 nm with CO."],
+      ["Clinical relevance of P450?", "Drug interactions (inducers/inhibitors), isoenzyme polymorphisms (CYP2D6, CYP2C19 poor/ultra-rapid metabolisers), activation of procarcinogens, alcohol (CYP2E1). Phase II GST conjugation with glutathione — GSTM1/GSTT1 null genotypes studied as COPD/cancer risk factors."]
+    ],
+    fun: ["Detox relay: she names a drug or toxin, you take it through phase I (P450, –OH) and phase II (which tag) in 20 seconds.", "Name the hole: she says 'brown fat', 'cyanide', 'oligomycin', 'DNP' — you say if it's an uncoupler or a blocker."]
+  };
+
+  /* ===== BE16 ROS ===== */
+  T[417] = {
+    baby: [
+      ["Oxygen is a double-edged sword", "We need O₂ to make ATP, but O₂ can grab single electrons and turn into dangerous fragments: superoxide (O₂•⁻), hydrogen peroxide (H₂O₂) and the worst, hydroxyl radical (•OH). These are reactive oxygen species (ROS). A free radical has an unpaired electron and steals one from whatever it touches, starting a chain reaction."],
+      ["Where ROS come from", "Leaks from complexes I and III of the respiratory chain; oxidases (xanthine oxidase, MAO); P450; NADPH oxidase in white blood cells, which makes ROS on purpose to kill bacteria (respiratory burst); radiation, smoking, pollution. Iron (Fe²⁺) turns H₂O₂ into •OH (Fenton reaction)."],
+      ["What they damage", "Lipids: lipid peroxidation of membranes (marker: malondialdehyde, MDA). Proteins: oxidised amino acids, broken enzymes. DNA: mutations (8-oxo-guanine) → cancer. Too much ROS vs too little defence = oxidative stress, involved in COPD, atherosclerosis, diabetes, ageing, cancer."],
+      ["The enzyme defence", "Superoxide dismutase (SOD): O₂•⁻ → H₂O₂ (Cu/Zn-SOD in cytosol, Mn-SOD in mitochondria). Catalase (heme, peroxisomes): H₂O₂ → water + O₂. Glutathione peroxidase (selenium): uses glutathione (GSH) to destroy H₂O₂ and lipid peroxides; glutathione reductase recharges GSH using NADPH from the pentose phosphate pathway."],
+      ["The small-molecule defence", "Vitamin E in membranes, vitamin C in water (and recharges E), β-carotene, glutathione, uric acid, bilirubin, ceruloplasmin and transferrin (keep iron and copper locked away)."],
+      ["Nitric oxide", "NO is a small gas radical made from arginine by NO synthase (needs BH4, NADPH). It relaxes blood vessels via cGMP (nitroglycerin works this way), sends nerve signals, and macrophages use it to kill microbes. NO + superoxide = peroxynitrite, very damaging."]
+    ],
+    oral: [
+      ["What are ROS and how are they formed?", "Partially reduced O₂: O₂•⁻ (1e⁻), H₂O₂ (2e⁻), •OH (3e⁻); Fenton and Haber–Weiss reactions; sources: respiratory chain, oxidases, P450, NADPH oxidase respiratory burst, ionising radiation, xenobiotics, smoking."],
+      ["Damage by ROS and oxidative stress.", "Lipid peroxidation chain reaction (initiation, propagation, termination; MDA), protein oxidation, DNA damage; oxidative stress = imbalance; diseases: COPD, atherosclerosis (oxidised LDL), diabetes, neurodegeneration, cancer, reperfusion injury."],
+      ["Enzymatic antioxidant defence.", "SOD (Cu/Zn cytosolic, Mn mitochondrial, extracellular), catalase, glutathione peroxidase (Se), glutathione reductase (FAD, NADPH from PPP — G6PD deficiency → haemolysis), peroxiredoxins, GST. Prof. Vlaykova's group measured SOD, catalase and MDA in cancer and COPD patients, so expect these named precisely."],
+      ["Low-molecular antioxidants.", "Vitamins E, C, A/β-carotene, glutathione, uric acid, bilirubin, lipoic acid, CoQ, selenium; metal-binding proteins (ceruloplasmin, transferrin, ferritin)."],
+      ["NO: synthesis and effects.", "NOS isoforms (nNOS, eNOS, iNOS), arginine → citrulline + NO with O₂, NADPH, BH4, FAD, FMN, heme; activates soluble guanylate cyclase → cGMP → vasodilation; peroxynitrite toxicity."]
+    ],
+    fun: ["Villains and heroes: she names an ROS, you name the hero enzyme that kills it and its metal.", "Write a 4-line rap about SOD, catalase and glutathione peroxidase and perform it for her. She grades it out of 10."]
+  };
+
+
+  /* ===== C17 Metabolism ===== */
+  T[501] = {
+    baby: [
+      ["What 'metabolism' means", "Every chemical reaction in your body, all together, is metabolism. Two directions: breaking down (catabolism) and building up (anabolism). Breaking down gives energy; building up spends it."],
+      ["Three stages, like a factory", "Stage 1: food is cut into small pieces (protein → amino acids, starch → glucose, fat → fatty acids + glycerol). Stage 2: these pieces are turned into one common molecule, acetyl-CoA. Stage 3: acetyl-CoA is burned in the Krebs cycle and the respiratory chain to CO₂ and water, making most of the ATP."],
+      ["Why two different roads", "You might think building is just breaking down in reverse. It isn't: at the big one-way steps the cell uses different enzymes for each direction. That way it can switch one road on and the other off, instead of running both and wasting energy."],
+      ["Rooms and rules", "Different jobs happen in different rooms: glycolysis and fat building in the cytosol; burning fuel (Krebs cycle, β-oxidation) in mitochondria. Rules come from key enzymes (the slowest, one-way steps), switched by small molecules (allosteric), by hormones (phosphorylation) and by making more or less enzyme."]
+    ],
+    oral: [
+      ["Define metabolism and compare catabolism and anabolism.", "Sum of reactions; catabolism: degradative, oxidative, convergent, exergonic, gives ATP and NADH; anabolism: synthetic, reductive, divergent, endergonic, uses ATP and NADPH. Give an example of each."],
+      ["What are the stages of catabolism?", "Digestion to monomers; conversion to acetyl-CoA (glycolysis + PDH, β-oxidation, amino acid catabolism); TCA cycle + OxPhos. Nitrogen leaves as urea."],
+      ["How is metabolism regulated?", "Key enzymes at irreversible steps; allosteric (feedback), covalent (phosphorylation via cAMP/PKA, insulin → phosphatases), amount (induction/repression), compartmentalisation, substrate availability, hormones. Example: PFK-1 and fructose-2,6-bisphosphate."]
+    ],
+    fun: ["She names a molecule, you say which stage of metabolism it belongs to. Three in a row = she sends you a voice note saying 'acetyl-CoA' as seductively as she can."]
+  };
+
+  /* ===== C18 TCA ===== */
+  T[502] = {
+    baby: [
+      ["The central burner", "All fuels (sugar, fat, protein) end up as acetyl-CoA, a 2-carbon piece. The Krebs cycle burns those 2 carbons into 2 CO₂ inside the mitochondrion. It doesn't make much ATP directly; it collects electrons (on NADH and FADH₂) to send to the respiratory chain, which makes the ATP."],
+      ["The seat that comes back", "Acetyl-CoA (2C) joins oxaloacetate (4C) to make citrate (6C). Two carbons leave as CO₂ (6C → 5C → 4C). The 4C molecule is then reshaped step by step back into oxaloacetate, ready for the next acetyl-CoA. A cycle needs only a little oxaloacetate because it keeps coming back."],
+      ["What one turn pays", "3 NADH (each worth 3 ATP), 1 FADH₂ (2 ATP), 1 GTP (1 ATP) = 12 ATP per acetyl-CoA. Remember the order of names: Citrate Is Krebs' Special Substrate For Making Oxaloacetate."],
+      ["Brakes", "When the cell has plenty of energy (lots of ATP, NADH), the cycle slows at citrate synthase, isocitrate dehydrogenase and α-ketoglutarate dehydrogenase. When muscle works (ADP and Ca²⁺ rise), it speeds up."],
+      ["It also lends parts", "Cells borrow cycle molecules to build things: citrate for fat, α-ketoglutarate for amino acids, succinyl-CoA for heme, oxaloacetate for glucose. To refill, pyruvate carboxylase (with biotin) makes new oxaloacetate."]
+    ],
+    oral: [
+      ["Describe the reactions of the citric acid cycle.", "8 reactions with enzyme, cofactor and product, mark the 2 decarboxylations, 4 dehydrogenations (3 NAD, 1 FAD) and the substrate-level GTP. Location: matrix; SDH in inner membrane."],
+      ["Energy balance of the cycle and of glucose oxidation.", "12 ATP per acetyl-CoA; glucose: glycolysis 2 ATP + 2 NADH (6), PDH 2 NADH (6), TCA 24 → 38 (36 with glycerol-phosphate shuttle)."],
+      ["Regulation of the TCA cycle.", "Substrate availability (acetyl-CoA, OAA, NAD⁺), product inhibition (citrate, succinyl-CoA, NADH), allosteric (ATP inhibits, ADP and Ca²⁺ activate) at citrate synthase, ICDH, α-KGDH; respiratory control."],
+      ["Why is the cycle amphibolic? Anaplerotic reactions?", "Intermediates used for synthesis (fatty acids, amino acids, heme, glucose); refilled by pyruvate carboxylase, transamination, propionyl-CoA → succinyl-CoA."]
+    ],
+    fun: ["Speed round: say the 8 cycle intermediates in order while she times you. Beat 10 seconds and she owes you something nice.", "Draw the cycle together on video: each of you adds one station alternately, the one who gets a cofactor wrong loses."]
+  };
+
+  /* ===== C19 Digestion ===== */
+  T[503] = {
+    baby: [
+      ["What we eat", "Most dietary carbohydrate is starch (long glucose chains from bread, rice, potatoes), plus sucrose (table sugar = glucose + fructose) and lactose (milk sugar = galactose + glucose). Fibre (cellulose) is also glucose, but joined by β-bonds our enzymes can't cut."],
+      ["Cutting it up", "Saliva has α-amylase, which starts cutting starch (needs Cl⁻ to work). Stomach acid stops it. In the small intestine pancreatic α-amylase does most of the cutting, leaving pairs and short pieces. Enzymes sitting on the gut wall (brush border) finish: sucrase–isomaltase, glucoamylase, lactase."],
+      ["Getting in", "Only single sugars can enter the gut cell. Glucose and galactose come in together with sodium (SGLT1, like using the sodium gradient as a free ride); fructose comes in by itself (GLUT5). All exit to blood through GLUT2 and go to the liver by the portal vein."],
+      ["Inside cells", "Glucose enters most cells through GLUT doors; muscle and fat use GLUT4, which insulin opens. Once inside, hexokinase adds a phosphate (glucose-6-phosphate), so it can't leave. G6P then goes to glycolysis (burn), glycogen (store) or the pentose phosphate pathway (build/protect)."],
+      ["When digestion fails", "No lactase (very common in adults) → lactose reaches the colon → bacteria ferment it → gas, bloating, diarrhoea. Treatment: avoid milk or use lactase tablets."]
+    ],
+    oral: [
+      ["Describe the digestion of carbohydrates.", "Mouth (salivary amylase, Cl⁻), stomach (inactivated), duodenum (pancreatic amylase → maltose, maltotriose, α-limit dextrins), brush border enzymes with their bonds; fibre undigested, fermented to SCFA."],
+      ["How are monosaccharides absorbed?", "SGLT1 secondary active (Na⁺/K⁺-ATPase maintains gradient), GLUT5 facilitated, GLUT2 basolateral; GLUT types in tissues (GLUT1 RBC/brain, GLUT2 liver/β-cell, GLUT3 neurons, GLUT4 insulin-dependent)."],
+      ["Disorders of digestion and absorption.", "Lactase deficiency (primary adult, congenital, secondary after enteritis), sucrase-isomaltase deficiency, glucose-galactose malabsorption; mechanism: osmotic diarrhoea + bacterial fermentation (gas, acids)."]
+    ],
+    fun: ["Be a sugar molecule: she names a food, you describe your whole trip from mouth to cell, naming every enzyme and door. She judges drama and accuracy."]
+  };
+
+  /* ===== C20 Glycolysis ===== */
+  T[504] = {
+    baby: [
+      ["The goal", "Glycolysis splits one glucose (6 carbons) into two pyruvates (3 carbons each) in the cytosol, making a little ATP fast, with or without oxygen. Red blood cells, with no mitochondria, live only on this."],
+      ["Invest first", "Step 1: hexokinase sticks a phosphate on glucose (spends ATP), trapping it. Step 3: PFK-1 sticks on a second phosphate (spends ATP) — this is the 'point of no return' and the main control knob. Then aldolase splits the 6-carbon sugar into two 3-carbon halves."],
+      ["Then earn", "Each half: GAPDH takes electrons (makes NADH) and adds a phosphate from Pi; phosphoglycerate kinase hands one phosphate to ADP (ATP #1); enolase makes PEP, a very 'eager' phosphate; pyruvate kinase hands it to ADP (ATP #2). Two halves × 2 ATP = 4 ATP, minus 2 invested = net 2 ATP, plus 2 NADH."],
+      ["The NAD⁺ problem", "GAPDH needs NAD⁺. If it all becomes NADH, glycolysis stops. With oxygen, NADH gives its electrons to the respiratory chain (via a shuttle). Without oxygen, LDH gives them to pyruvate, making lactate — that's why muscles make lactate when sprinting."],
+      ["With oxygen: into the mitochondrion", "Pyruvate enters the mitochondrion; the PDH complex cuts off CO₂ and makes acetyl-CoA, using 5 helpers: TPP (B1), lipoic acid, CoA (B5), FAD (B2), NAD⁺ (B3). Acetyl-CoA goes into the Krebs cycle. Total from one glucose: 38 ATP with oxygen vs 2 without."],
+      ["Getting NADH inside", "NADH made in the cytosol can't cross the inner mitochondrial membrane. Two shuttles carry its electrons: glycerol-phosphate shuttle (brain, muscle; delivers to FAD → 2 ATP) and malate–aspartate shuttle (heart, liver; delivers to NAD⁺ → 3 ATP)."]
+    ],
+    oral: [
+      ["Describe glycolysis with its regulation.", "10 steps with enzymes, cofactors (Mg²⁺, NAD⁺), the 3 irreversible regulated steps; PFK-1 allosteric effectors (ATP, citrate −; AMP, F2,6BP +), hexokinase vs glucokinase, pyruvate kinase (F1,6BP +, glucagon −)."],
+      ["Fate of pyruvate and NADH under aerobic and anaerobic conditions.", "Anaerobic: LDH → lactate (Cori cycle), regenerates NAD⁺; aerobic: PDH → acetyl-CoA → TCA; NADH via shuttles to the chain; yeast → ethanol."],
+      ["Describe the PDH complex and its regulation.", "E1–E3, five coenzymes, product inhibition, PDH kinase/phosphatase; deficiency (lactic acidosis), thiamine deficiency, arsenite."],
+      ["Energy yield of glucose and the shuttles.", "2 ATP anaerobic; 38 (36) aerobic; glycerol-3-P shuttle vs malate–aspartate; then add: tumour cells prefer glycolysis even in oxygen (Warburg), and serum LDH rises in tumours — a link to the department's oncology work."]
+    ],
+    fun: ["Glycolysis rap battle: each of you raps 5 steps, the other checks enzymes. Loser does the next pathway alone.", "She plays 'oxygen'. When she says 'I'm leaving', you must say what happens to pyruvate and NADH."]
+  };
+
+  /* ===== C21 PPP ===== */
+  T[505] = {
+    baby: [
+      ["Why another glucose pathway", "Cells need two things glycolysis doesn't give: NADPH (electrons for building fat, cholesterol, and for defence against oxidants) and ribose-5-phosphate (the sugar in DNA and RNA). The pentose phosphate pathway makes both, in the cytosol."],
+      ["Part 1: make NADPH", "G6PD (the main enzyme) oxidises glucose-6-P and makes NADPH. Then 6-phosphogluconate dehydrogenase makes a second NADPH and cuts off one carbon as CO₂. What's left is a 5-carbon sugar, ribulose-5-phosphate. This part only goes forward."],
+      ["Part 2: swap carbons", "If the cell needs ribose, it uses the 5-carbon sugar for nucleotides. If it has too many, two enzymes reshuffle: transketolase (needs vitamin B1, TPP) moves 2 carbons, transaldolase moves 3. Three 5-carbon sugars become two 6-carbon (fructose-6-P) and one 3-carbon sugar (GAP), going back to glycolysis. This part goes both ways."],
+      ["Where it matters most", "Liver, fat tissue and breast (making fat), adrenal and gonads (steroids), and red blood cells, where NADPH keeps glutathione (GSH) ready to destroy H₂O₂."],
+      ["G6PD deficiency", "The most common enzyme defect in the world (X-linked). Red cells make too little NADPH, so GSH runs out when there's oxidative stress (fava beans, primaquine, sulfonamides, infections). Haemoglobin gets damaged (Heinz bodies), cells burst: haemolytic anaemia. It also protects against malaria, which is why it's common in malaria areas."]
+    ],
+    oral: [
+      ["Describe the PPP and its significance.", "Oxidative phase (G6PD, lactonase, 6-PGD; 2 NADPH, CO₂) and non-oxidative phase (isomerase, epimerase, transketolase/TPP, transaldolase); location, tissues; roles of NADPH and ribose-5-P; modes depending on demand."],
+      ["Regulation of the PPP.", "G6PD rate-limiting, inhibited by NADPH (NADPH/NADP⁺ ratio), induced by insulin and carbohydrate-rich diet."],
+      ["G6PD deficiency.", "X-linked, NADPH ↓ → GSH ↓ → H₂O₂ damages Hb and membranes → Heinz bodies, haemolysis triggered by oxidant drugs, fava beans, infections; malaria protection. Add: the same NADPH–glutathione axis protects the lung against cigarette-smoke oxidants and feeds GST detoxification — central to Prof. Vlaykova's COPD and cancer research."]
+    ],
+    fun: ["Carbon-swap puzzle: she gives you three 5-carbon sugars (draw 15 dots), you regroup them into 6+6+3 using 'transketolase' (move 2) and 'transaldolase' (move 3). Time it."]
+  };
+
+  /* ===== C22 Fructose/galactose ===== */
+  T[506] = {
+    baby: [
+      ["Two other sugars", "Fructose comes from fruit, honey and table sugar (sucrose). Galactose comes from milk sugar (lactose). Both are turned into glycolysis molecules, mostly in the liver."],
+      ["Fructose's shortcut", "In the liver, fructokinase puts a phosphate on fructose (fructose-1-P), aldolase B splits it into two 3-carbon pieces, and they join glycolysis BELOW PFK-1, the main control point. So the liver can't slow fructose down: lots of fructose → lots of acetyl-CoA → fat. That's one reason sugary drinks cause fatty liver."],
+      ["Galactose's costume change", "Galactose gets a phosphate (galactokinase), then GALT swaps it with UDP-glucose: galactose-1-P + UDP-glucose → glucose-1-P + UDP-galactose. An epimerase turns UDP-galactose back into UDP-glucose. Glucose-1-P becomes glucose-6-P and joins the normal routes."],
+      ["When enzymes are missing", "No fructokinase: fructose just leaves in urine (harmless). No aldolase B: fructose-1-P piles up and traps all the phosphate, so ATP drops, liver can't release glucose → low blood sugar, vomiting, liver damage when the baby first eats fruit or sugar. No GALT (galactosaemia): galactose-1-P and galactitol pile up → in a newborn drinking milk: vomiting, jaundice, liver failure, cataracts, brain damage. Remove milk immediately."]
+    ],
+    oral: [
+      ["Metabolism of fructose and its disorders.", "Liver: fructokinase, aldolase B, triose kinase; muscle: hexokinase; bypass of PFK-1 → lipogenesis; essential fructosuria; hereditary fructose intolerance mechanism (Pi trapping, ATP ↓, inhibition of glycogen phosphorylase and gluconeogenesis), treatment."],
+      ["Metabolism of galactose and its disorders.", "Galactokinase, GALT, UDP-gal 4-epimerase, phosphoglucomutase; lactose synthesis; classic galactosaemia (GALT) with symptoms and treatment, galactokinase deficiency (cataract via galactitol, aldose reductase)."],
+      ["What is the polyol pathway?", "Glucose → sorbitol (aldose reductase, NADPH) → fructose (sorbitol DH); in hyperglycaemia sorbitol accumulates in lens, nerves, kidney → cataract, neuropathy."]
+    ],
+    fun: ["Baby detective: she describes a sick baby (milk or fruit?), you name the enzyme and the disease.", "Explain to her why a sugary drink can make a fatty liver, in exactly 3 sentences."]
+  };
+
+  /* ===== C23 Gluconeogenesis ===== */
+  T[507] = {
+    baby: [
+      ["Why make new glucose", "The brain needs ~120 g of glucose a day and red cells can only use glucose. Liver glycogen lasts about a day. After that, the liver (and kidney) must make new glucose from non-sugar materials: that's gluconeogenesis ('new glucose making')."],
+      ["From what", "Lactate (from muscle and red cells), glycerol (from fat breakdown), and amino acids from muscle protein (especially alanine). NOT from normal fatty acids: they become acetyl-CoA, and the PDH step can't run backwards to make pyruvate."],
+      ["Mostly glycolysis in reverse", "7 of the 10 glycolysis steps can simply run backwards. 3 steps are one-way, so the liver uses special detour enzymes: (1) pyruvate carboxylase (needs biotin, in mitochondria) + PEPCK (uses GTP) to go pyruvate → oxaloacetate → PEP; (2) fructose-1,6-bisphosphatase; (3) glucose-6-phosphatase (only liver and kidney have it — muscle can't release glucose)."],
+      ["Who turns it on", "Glucagon and cortisol (fasting, stress) switch it on and make more of the detour enzymes. Insulin switches it off. Fructose-2,6-bisphosphate is the liver's toggle: high = glycolysis, low = gluconeogenesis. Acetyl-CoA from burning fat activates pyruvate carboxylase."],
+      ["Cycles between organs", "Cori cycle: muscle makes lactate → liver makes glucose → back to muscle. Alanine cycle: muscle sends alanine (carrying nitrogen too) → liver makes glucose and urea."]
+    ],
+    oral: [
+      ["Define gluconeogenesis, its substrates, location and significance.", "Synthesis of glucose from lactate, glycerol, glucogenic AA, propionate; liver and kidney; fasting, starvation, exercise; maintains blood glucose for brain and RBCs; fatty acids not substrates."],
+      ["Describe the bypass reactions.", "Pyruvate carboxylase (biotin, ATP, mitochondria; activated by acetyl-CoA), malate shuttle, PEPCK (GTP), F1,6-BPase, G6Pase (ER); energy cost 4 ATP + 2 GTP."],
+      ["Regulation of gluconeogenesis.", "Reciprocal with glycolysis (F2,6BP, AMP, acetyl-CoA), hormones (glucagon/cAMP, cortisol induce; insulin represses), substrate supply; alcohol inhibition; in type 2 diabetes hepatic gluconeogenesis stays high because of insulin resistance."]
+    ],
+    fun: ["Bridge game: she draws glycolysis as a road, marks the 3 one-way bridges; you must name the detour enzyme for each before she counts to 5."]
+  };
+
+  /* ===== C24 Glycogen ===== */
+  T[508] = {
+    baby: [
+      ["What glycogen is", "Glycogen is how animals store glucose: thousands of glucoses linked into a bushy tree (straight α-1,4 chains with α-1,6 branches). The branches give many ends, so enzymes can add or remove glucose at many places at once — fast storage, fast release."],
+      ["Liver vs muscle", "Liver glycogen (~100 g) is for the whole body: it keeps blood glucose up between meals. Muscle glycogen (~400 g) is only for the muscle itself, because muscle lacks glucose-6-phosphatase and can't release free glucose."],
+      ["Building it", "Glucose → glucose-6-P → glucose-1-P. UTP 'activates' it into UDP-glucose. Glycogen synthase adds UDP-glucose to the chain ends (α-1,4). Branching enzyme cuts a piece and reattaches it sideways (α-1,6)."],
+      ["Breaking it", "Glycogen phosphorylase (uses vitamin B6 as PLP) snaps off glucose using phosphate, giving glucose-1-P directly (no ATP spent). It stops 4 glucoses before a branch; the debranching enzyme moves 3 of them and frees the last as plain glucose. Liver turns G1P → G6P → free glucose; muscle burns G6P in glycolysis."],
+      ["One switch", "A phosphate tag does opposite things to the two enzymes: it turns phosphorylase ON and synthase OFF. Glucagon (liver) and adrenaline (muscle and liver) add the tag via cAMP → PKA → phosphorylase kinase. Insulin removes it (protein phosphatase-1). In exercising muscle, Ca²⁺ and AMP also wake up phosphorylase."],
+      ["When it breaks", "Von Gierke (no glucose-6-phosphatase): liver can't release glucose → severe low sugar on fasting, big liver, lactic acid. McArdle (no muscle phosphorylase): muscle cramps on exercise. Pompe (no lysosomal acid maltase): glycogen fills the heart."]
+    ],
+    oral: [
+      ["Describe glycogen synthesis and degradation.", "Structure; glycogenesis (PGM, UDP-glc pyrophosphorylase, glycogenin, synthase, branching enzyme); glycogenolysis (phosphorylase with PLP, debranching enzyme, PGM, G6Pase in liver); lysosomal degradation."],
+      ["Regulation of glycogen metabolism.", "Reciprocal: covalent (glucagon/adrenaline → cAMP → PKA → phosphorylase kinase → phosphorylase a; PKA phosphorylates synthase; insulin → PP-1), allosteric (AMP, Ca²⁺, G6P, glucose), differences liver vs muscle; signal amplification."],
+      ["Glycogen storage diseases.", "Types 0, I–VII with enzyme, organ and main symptom; explain von Gierke's hypoglycaemia, lactic acidosis, hyperuricaemia and hyperlipidaemia mechanistically."]
+    ],
+    fun: ["Storage disease memory game: she says a type number, you say the name, the enzyme and one symptom. Every correct answer earns a heart emoji, wrong answer = you sing.", "Act out the cascade: she's adrenaline, you're each enzyme in turn."]
+  };
+
+  /* ===== C25 Blood glucose ===== */
+  T[509] = {
+    baby: [
+      ["Why the number matters", "Normal fasting blood glucose is about 3.6–5.8 mmol/L. Too low and the brain runs out of fuel (confusion, coma); too high and sugar damages vessels and spills into urine. So the body keeps it in a narrow band."],
+      ["One down, many up", "Only insulin lowers blood glucose. Glucagon, adrenaline, cortisol, growth hormone and thyroid hormones raise it. That's why insulin problems (diabetes) are so dangerous."],
+      ["After a meal", "Glucose rises → pancreas releases insulin → muscle and fat open GLUT4 and take glucose in → liver and muscle store glycogen → extra becomes fat. Liver stops releasing glucose. Glucose is back to normal in about 2 hours."],
+      ["Between meals and in starvation", "Insulin falls, glucagon rises → liver breaks glycogen into glucose. Glycogen runs out in about a day → the liver makes new glucose (gluconeogenesis) from muscle amino acids, lactate and glycerol. After several days the brain starts using ketone bodies made from fat, so less muscle needs to be broken down."],
+      ["Exercise", "Sprint: muscle uses its own glycogen, without oxygen → lactate. Long run: blood glucose from the liver, then mostly fat. Working muscle can open GLUT4 even without insulin."]
+    ],
+    oral: [
+      ["Normal blood glucose and hormones that regulate it.", "3.6–5.8 mmol/L fasting; insulin (only hypoglycaemic: uptake, glycogenesis, glycolysis, lipogenesis; inhibits gluconeogenesis, glycogenolysis, lipolysis); contra-insular hormones and their mechanisms."],
+      ["Describe the fed, fasting and starvation states.", "Fed (insulin, GLUT4, glucokinase, storage), post-absorptive (glucagon, liver glycogenolysis ~24 h), fasting (gluconeogenesis from AA, lactate, glycerol; cortisol), starvation (ketone bodies for brain, protein sparing, KB 1–3 → 6–10 mmol/L)."],
+      ["Glucose metabolism during exercise.", "Short: muscle glycogen, anaerobic glycolysis, lactate, adrenaline, Ca²⁺/AMP; long: liver glucose, gluconeogenesis (Cori, alanine), fatty acid oxidation; insulin-independent GLUT4 translocation. Stress hormones also raise glucose: psycho-emotional stress is a metabolic risk factor."]
+    ],
+    fun: ["Timeline game: she says a time since your last meal (30 min, 6 h, 2 days, 2 weeks), you say where the glucose comes from and which hormone is in charge."]
+  };
+
+  /* ===== C46 Diabetes ===== */
+  T[510] = {
+    baby: [
+      ["What diabetes is", "Insulin is the key that lets glucose into muscle and fat and tells the body 'we've eaten, store it'. In diabetes either there's no key (type 1: the immune system destroyed the insulin-making β-cells) or the lock is jammed (type 2: insulin resistance, usually with obesity)."],
+      ["Sugar: too much outside, too little inside", "Muscle and fat can't take glucose in, and the liver keeps making more (it thinks you're starving). Blood glucose climbs. Above ~10 mmol/L the kidney can't hold it: glucose spills into urine, pulling water with it → lots of urine, thirst, dehydration."],
+      ["Fat: burned into acids", "Without insulin, fat tissue releases fatty acids. The liver burns them so fast that it turns the extra acetyl-CoA into ketone bodies. These are acids → ketoacidosis: deep fast breathing (Kussmaul), fruity acetone breath, coma. Blood triglycerides also rise."],
+      ["Protein: muscle eaten", "Muscle protein is broken down to amino acids for even more glucose making. The person loses weight and nitrogen (more urea)."],
+      ["Years later", "Sugar slowly sticks to proteins without enzymes (glycation: HbA1c, AGEs) and turns into sorbitol in the lens and nerves. This damages small vessels (eyes, kidneys, nerves) and large ones (heart attacks, strokes)."]
+    ],
+    oral: [
+      ["Types of diabetes and their pathogenesis.", "Type 1 (autoimmune, absolute insulin deficiency, ketoacidosis-prone), type 2 (insulin resistance + β-cell failure, obesity, hyperosmolar state); insulin's normal actions."],
+      ["Disorders of carbohydrate, lipid and protein metabolism in diabetes.", "Carbs: ↓ GLUT4, ↓ glycogenesis, ↑ gluconeogenesis/glycogenolysis, hyperglycaemia, glucosuria, osmotic diuresis. Lipids: ↑ lipolysis, ↑ β-oxidation, ketogenesis, ketoacidosis, ↑ VLDL, ↓ LPL. Proteins: ↑ catabolism, negative N balance, gluconeogenesis from AA."],
+      ["Mechanisms of chronic complications.", "Non-enzymatic glycation (HbA1c, AGEs, RAGE), polyol pathway (sorbitol, NADPH depletion → less GSH), oxidative stress, PKC activation; micro- and macroangiopathy. Then add: AGEs and oxidised LDL (via LOX-1) are being studied as biomarkers in chronic inflammatory diseases, including by the department in COPD."]
+    ],
+    fun: ["Doctor role-play: she's a patient with thirst, weight loss and fruity breath. You must explain her biochemistry to her in plain words. She rates your bedside manner."]
+  };
+
   // attach to essays
   var packs = window.ESSAY_PACKS || [];
   packs.forEach(function (p) { (p.essays || []).forEach(function (e) { var t = T[e.id]; if (t) { e.baby = t.baby; e.oral = t.oral; e.fun = t.fun; } }); });
