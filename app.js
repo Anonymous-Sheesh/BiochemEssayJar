@@ -1604,7 +1604,8 @@
     };
 
     const go = (phase) => { L.phase = phase; backNote = ""; render(); persist(); };
-    const toRead = () => { go("read"); runStep(parts[L.part].read, () => toExplain()); };
+    const quizThenExplain = () => { const sp = spicyFor(e); mcqGate(sp && sp[L.part] ? [sp[L.part]] : [], 3, "Warm-up: " + (parts[L.part].label || "this part"), () => toExplain()); };
+    const toRead = () => { go("read"); runStep(parts[L.part].read, () => quizThenExplain()); };
     const toExplain = () => { go("explain"); runStep(parts[L.part].explain, () => check()); };
     const text = () => { const t = app.querySelector("#lfBox"); return t ? t.value : ""; };
     const autoNext = () => runStep(20, () => next());
@@ -1667,7 +1668,7 @@
         else toRead();
       }
       else if (a === "primeDone") primeDone();
-      else if (a === "readDone") { stopStep(); toExplain(); }
+      else if (a === "readDone") { stopStep(); quizThenExplain(); }
       else if (a === "check") check();
       else if (a === "fix") { stopStep(); toFix(); }
       else if (a === "fixReadDone") { stopStep(); toFixSay(); }
@@ -2023,6 +2024,8 @@
           if (P.phase === "tell") {
             const secs = tellSecs(it.id), left = Math.max(0, secs - Math.floor((Date.now() - startOf(P.i + ":tell")) / 1000));
             const hints = (P.hints[P.i] || []).filter((h) => typeof h === "string");
+            const qk = it.id + ":" + P.i;
+            if (host && !window.__mqDone[qk]) { window.__mqDone[qk] = 1; setTimeout(() => mcqGate((storySet(callStyle) || {})[it.id] || [], 5, "Warm-up: " + callTitle(it.id), () => {}), 0); }
             inner = host
               ? `${head}${title}<div class="call-timer${left <= 10 ? " low" : ""}">${mmss(left)}</div>
                  <p class="lede"><b>Tell her the story</b>, from the start, in your own words. Say the key words out loud.</p>
@@ -3469,6 +3472,56 @@
     </nav>`;
   const TOUGH = ["Everyone else is scrolling. <b>You're learning glycolysis.</b> That's the gap.","The exam doesn't care how you <b>felt</b> today.","One essay now beats <b>ten 'tomorrows'</b>.","You chose medicine. <b>Act like it.</b>","Tired? The patient won't care. <b>Learn the enzyme.</b>","Discipline is doing it <b>when you don't feel like it</b>.","Future Dr. Ibad is built <b>today</b>, not the night before.","Close the other tabs. <b>One topic. Now.</b>","Nobody is coming to study for you.","Small daily wins <b>beat panic cramming</b>."];
   const toughLove = () => `<div class="toughlove"><span>${TOUGH[Math.floor(Date.now() / 3.6e6) % TOUGH.length]}</span></div>`;
+  /* ===== Warm-up MCQ (retrieval practice with feedback, right after reading, before free recall).
+     Questions are cloze sentences from the story you just read; the blank is a bold key word and the
+     wrong options are other key words from the same essay (plausible lures). Wrong answers come back once. */
+  const mcqGate = (texts, n, title, onDone) => {
+    const all = (Array.isArray(texts) ? texts : [texts]).filter(Boolean).join(" ");
+    const keys = [...new Set((all.match(/\*\*([^*]+)\*\*/g) || []).map((x) => x.slice(2, -2).trim()).filter((x) => x.length > 1 && x.length < 40))];
+    const sents = (Array.isArray(texts) ? texts : [texts]).filter(Boolean).join(" ").split(/(?<=[.!?])\s+(?=[A-Z*(])/).filter((x) => /\*\*[^*]+\*\*/.test(x) && x.length > 30);
+    if (keys.length < 4 || !sents.length) return onDone();
+    const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const pool = shuffle(sents.slice()), qs = [];
+    for (const st of pool) {
+      if (qs.length >= n) break;
+      const ks = (st.match(/\*\*([^*]+)\*\*/g) || []).map((x) => x.slice(2, -2).trim()).filter((k) => keys.includes(k));
+      if (!ks.length) continue;
+      const ans = ks[Math.floor(Math.random() * ks.length)];
+      const lures = shuffle(keys.filter((k) => k !== ans && !st.includes(k))).sort((a, b) => Math.abs(a.length - ans.length) - Math.abs(b.length - ans.length)).slice(0, 6);
+      const opts = shuffle([ans, ...shuffle(lures).slice(0, 3)]);
+      if (opts.length < 3) continue;
+      const stem = st.replace("**" + ans + "**", "<span class=\"mq-blank\">______</span>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+      qs.push({ stem, ans, opts });
+    }
+    if (!qs.length) return onDone();
+    const queue = qs.slice(), wrongOnce = new Set(); let right = 0, asked = 0;
+    const ov = document.createElement("div"); ov.className = "mq-ov"; document.body.appendChild(ov);
+    const close = () => { ov.remove(); onDone(); };
+    const show = () => {
+      const q = queue.shift(); if (!q) return finish();
+      asked++;
+      ov.innerHTML = `<div class="mq-card"><p class="mq-k">${esc(title)} · question ${Math.min(asked, qs.length + wrongOnce.size)}</p>
+        <p class="mq-hint">Quick check before you say it: pick the missing word.</p>
+        <p class="mq-stem">${q.stem}</p>
+        <div class="mq-opts">${q.opts.map((o) => `<button class="mq-o" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+        <p class="mq-fb" aria-live="polite"></p></div>`;
+      ov.querySelectorAll(".mq-o").forEach((b) => b.onclick = () => {
+        const ok = b.dataset.o === q.ans;
+        ov.querySelectorAll(".mq-o").forEach((x) => { x.disabled = true; if (x.dataset.o === q.ans) x.classList.add("ok"); });
+        if (!ok) { b.classList.add("no"); if (!wrongOnce.has(q)) { wrongOnce.add(q); queue.push(q); } } else if (!wrongOnce.has(q)) right++;
+        ov.querySelector(".mq-fb").innerHTML = ok ? "Yes ✓" : `It's <b>${esc(q.ans)}</b>. Read the sentence once more; it comes back at the end.`;
+        setTimeout(show, ok ? 700 : 2200);
+      });
+    };
+    const finish = () => {
+      ov.innerHTML = `<div class="mq-card"><p class="mq-k">${esc(title)}</p><h2 class="mq-done">${right} of ${qs.length} first try</h2>
+        <p class="mq-hint">${right === qs.length ? "Sharp. Now say it all, in order." : "The ones you missed are the words to say carefully now."}</p>
+        <div class="actions"><button class="btn mq-go">Now say it</button></div></div>`;
+      ov.querySelector(".mq-go").onclick = close;
+    };
+    show();
+  };
+  window.__mqDone = window.__mqDone || {};
   /* ===== Title-as-cue system (encoding specificity + successive relearning) =====
      The exam gives only the question title, so we train TITLE → OUTLINE → CONTENT directly:
      the title is pinned while studying, split into its own clauses, each clause linked to the part
