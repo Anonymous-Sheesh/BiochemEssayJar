@@ -1094,7 +1094,7 @@
         ${sectionTabs("pw")}
         <section class="pw-hero">
           <h1>The ${PWS.length} pathways</h1>
-          <p class="lede">In the exam you pick one pathway and write it from memory with <b>formulas, cofactors, names of metabolites and enzymes</b> (the professor’s words). Each pathway is a boss. Look at the map once, then play: say each next step before you see it.</p>
+          <p class="lede">In the final you get one of these 16 pathways and write it from memory: <b>names of metabolites, enzymes, cofactors</b>, regulation and diseases. Each pathway is a boss. Look at the map once, then play: say each next step before you see it.</p>
           <p class="hero-stats"><span><b>${down}</b> of ${PWS.length} pathway bosses defeated</span></p>
           <div class="actions">
             <button class="btn" data-act="pw-random">Random pathway boss</button>
@@ -1229,6 +1229,7 @@
             <a href="#/learn/${e.id}"><b>2</b> Learn it lane by lane</a>
             <a href="#/type/${e.id}"><b>3</b> Type it from memory</a>
             <a href="#/play/${e.id}"><b>4</b> Boss fight</a></nav>
+          <p><button class="btn small ghost" type="button" onclick="try{const on=!document.body.classList.contains('noform');document.body.classList.toggle('noform',on);localStorage.setItem('ej_noform',on?'1':'')}catch(_){}">Names only (hide formulas) on / off</button></p>
           <details class="fold pw-howto" open><summary>🧪 How to learn a pathway (read once)</summary><ol>
             <li><b>Read the hook</b> under the map: it's the whole pathway in one sentence.</li>
             <li><b>Go lane by lane.</b> Each box is a molecule (name + formula), each numbered arrow is an enzyme with its cofactor. Say out loud: “molecule → enzyme + cofactor → next molecule”.</li>
@@ -3025,8 +3026,10 @@
   const mockSet = (m) => (m ? session.set(MOCK_KEY, JSON.stringify(m)) : session.del(MOCK_KEY));
   const drawExam = () => {
     const pick = (xs) => xs[Math.floor(Math.random() * xs.length)];
-    const es = ES().length ? ES() : C.essays, ps = PWT();
-    return [ps.length ? pick(ps) : null, pick(es)].filter(Boolean);
+    // final exam format: 2 essays + 1 pathway, drawn from everything
+    const es = C.essays.filter((e) => !isPW(e)), ps = PWS;
+    const a = pick(es); let b = pick(es); for (let i = 0; i < 10 && b === a; i++) b = pick(es);
+    return [ps.length ? pick(ps) : null, a, b].filter(Boolean);
   };
   const viewRecall = (e, mode) => {
     const exam = mode === "exam", timed = mode === "boss";
@@ -3320,7 +3323,7 @@
         <div class="final-art">${window.bossSVG("final")}</div>
         <h1 class="page-title">The final boss: ${esc(window.bossFor("final").name)}</h1>
         ${topicTabs()}
-        <p class="lede">Like the real colloquium: you draw <b>one metabolic pathway and one essay question</b> from ${esc(TOPIC_NAME[curTopic()])} (${PWT().length} pathways, ${ES().length} questions), every one equally likely. ${C.examMinutes} minutes on one clock for both, no notes and no hints. When time runs out it hands itself in.</p>
+        <p class="lede">Like the real final: after the MCQ stop-test you draw <b>two essay questions and one metabolic pathway</b> from the official lists (${PWS.length} pathways, ${C.essays.filter((e) => !isPW(e)).length} questions), every one equally likely. ${C.examMinutes} minutes on one clock for both, no notes and no hints. When time runs out it hands itself in.</p>
         <p class="hint">Write the pathway with formulas, cofactors, names of metabolites and enzymes, on paper if you can, then type the key steps so it can be checked. Do a mock every two or three days, and at least one fully on paper to feel your handwriting speed.</p>
         <div class="actions"><button class="btn" data-act="exam-draw">Draw my two slips</button></div>
       </main>
@@ -3350,6 +3353,7 @@
     return "";
   };
   // Plain-language "why this links to her research", matched by keywords in the rapport line.
+  try { if (localStorage.getItem("ej_noform")) document.body.classList.add("noform"); } catch (_) {}
   const RAP_WHY = [
     [/copd|emphysema|smok|lung/i, "COPD (chronic obstructive pulmonary disease) is lung damage, mostly from smoking: the airways narrow and the air sacs break down. Her research asks why some smokers get it and others don't: their genes, their enzymes, their antioxidants. So any topic that touches the lungs, smoke or tissue damage is her field."],
     [/asthma|leukotriene/i, "Asthma is inflamed, over-sensitive airways that squeeze shut. Her group studies blood markers (like MMPs) that show how inflamed the airways are. Anything about inflammation signals in the airways links to this."],
