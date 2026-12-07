@@ -1415,6 +1415,7 @@
       const where = inPart ? `Part ${L.part + 1} of ${parts.length}: ${parts[L.part].label}` : L.phase === "whole" ? "Final: the whole essay" : "Before you read";
       return `
         <main class="wrap learn lf">
+          ${titleBar(e)}
           <div class="lf-bar">
             <div class="lf-top">
               <span class="lf-where"><b>${qn(e)}</b> ${esc(where)} · ${esc(stepLabel())}</span>
@@ -1477,6 +1478,7 @@
         return;
       }
       if (L.phase === "prime") inner = `
+        ${titleMapHTML(e, { noSprint: true })}
         <h2>${spicyFor(e) ? esc(spicyTitle(e)) : "The story first"}</h2>
         <p class="hint">${spicyFor(e) ? "This is the core of the essay, the bit that gets you a pass. Understand it first; the chain after adds the detail for marks." : "Read it like a story, not a list. Then you’ll learn the parts one at a time."}</p>
         ${pwHelpHTML(e)}
@@ -1547,6 +1549,10 @@
             <h2>Your final explanation</h2>
             ${parts.map((p, k) => `<h3 class="lf-ph">${esc(p.label)}</h3>${flow(idxOf(k), { got: L.finalGot })}`).join("")}
             <p class="callout ok">It’s in your daily review from tomorrow. The red steps are your weak spots.</p>
+            ${titleMapHTML(e, { noSprint: true })}
+            ${e.rapport ? `<section class="block"><h2>Professional rapport</h2>${rapportHTML(e)}</section>` : ""}
+            ${e.oral ? `<section class="block"><h2>Oral exam: answer out loud, then tap to check</h2>${oralHTML(e)}</section>` : ""}
+            <div class="actions"><a class="btn" href="#/sprint/${e.id}">Last step: title sprint (only the question, 90 s)</a></div>
             <div class="actions">
               <a class="btn" href="#/play/${e.id}">Bonus: Play it (Build the chain, Gap rush)</a>
               ${nx ? `<a class="btn ghost" href="#/learn/${nx.id}">Next: learn ${esc(en(nx).toLowerCase())}</a>` : ""}
@@ -1980,10 +1986,10 @@
         } else {
           const e = E[it.id], terms = callTerms(it.id), tapped = P.taps[P.i] || [];
           const tag = it.kind === "review" ? (H.testFirst ? "Review: tell it from the start" : "Review: she reads it, then you tell it") : it.kind === "review-read" ? "Review: she reads it first" : it.kind === "again" ? "Second go" : "New story";
-          const title = `<p class="meta">${qn(e)} · ${esc(tag)}</p><h1 class="call-title">${esc(callTitle(it.id))}</h1><p class="call-q">${esc(e.q)}</p>`;
+          const title = `<p class="meta">${qn(e)} · ${esc(tag)}</p>${titleBar(e)}<h1 class="call-title">${esc(callTitle(it.id))}</h1>`;
           if (P.phase === "read") inner = host
             ? `${head}${title}<p class="lede">Listen while she reads it. Picture each scene: every bit of the story is a real step.</p><div class="lf-story spicy">${storyHTML(it.id)}</div>${picsHTML(E[it.id])}`
-            : `${head}${title}<p class="lede"><b>Read this to him out loud</b>, slowly, like a bedtime story ♡ The highlighted words are the ones he has to say back.</p><p class="love-tip">${loveTip("read", it.id + P.i)}</p><div class="lf-story spicy">${storyHTML(it.id)}</div>${picsHTML(E[it.id])}${teaseHTML(it.id)}
+            : `${head}${title}<p class="lede"><b>First read him the exam question above, word for word.</b> Then read this story to him out loud, slowly, like a bedtime story ♡ The highlighted words are the ones he has to say back.</p><p class="love-tip">${loveTip("read", it.id + P.i)}</p><div class="lf-story spicy">${storyHTML(it.id)}</div>${picsHTML(E[it.id])}${teaseHTML(it.id)}
                <div class="actions">${canBack() ? `<button class="btn ghost" data-k="back">← Back</button>` : ""}<button class="btn" data-k="tell">Done reading: now he tells it</button></div>`;
           if (P.phase === "tell") {
             const secs = tellSecs(it.id), left = Math.max(0, secs - Math.floor((Date.now() - startOf(P.i + ":tell")) / 1000));
@@ -2009,6 +2015,7 @@
               ${host ? "" : `<p class="love-tip">${loveTip(s >= 0.8 ? "win" : "miss", it.id + P.i)}</p>`}
               ${missed.length ? `<p class="hint">Missed:</p><div class="call-missed">${missed.map((m) => `<span>${esc(m.w)}</span>`).join("")}</div>` : ""}
               ${host ? "" : `<div class="actions"><button class="btn ghost" data-k="back">← Back</button>${E[it.id] && E[it.id].rapid ? `<button class="btn ghost" data-k="rapid" aria-expanded="${rapidOpen}">${rapidOpen ? "Close rapid-fire" : "Rapid-fire round"}</button>` : ""}${E[it.id] && (E[it.id].oral || E[it.id].rapport) ? `<button class="btn ghost" data-k="oral" aria-expanded="${oralOpen}">${oralOpen ? "Close oral round" : "Oral exam + rapport"}</button>` : ""}<button class="btn" data-k="next">${P.i + 1 >= P.queue.length ? "Finish" : "Next story"}</button></div>${rapidOpen ? rapidPanel(it.id) : ""}${oralOpen ? `<div class="call-rapid"><p class="hp-h">You're the examiner now. Ask, let him answer fully, then check against the answer.</p>${oralHTML(E[it.id])}${E[it.id].rapport ? `<p class="hp-h">Professional rapport (which teacher, which topic)</p>${rapportHTML(E[it.id])}` : ""}${E[it.id].fun ? `<p class="hp-h">Couple challenge</p>${funHTML(E[it.id])}` : ""}</div>` : ""}`}`;
+            inner += examPanel(it.id, host);
           }
         }
       }
@@ -3432,6 +3439,122 @@
     </nav>`;
   const TOUGH = ["Everyone else is scrolling. <b>You're learning glycolysis.</b> That's the gap.","The exam doesn't care how you <b>felt</b> today.","One essay now beats <b>ten 'tomorrows'</b>.","You chose medicine. <b>Act like it.</b>","Tired? The patient won't care. <b>Learn the enzyme.</b>","Discipline is doing it <b>when you don't feel like it</b>.","Future Dr. Ibad is built <b>today</b>, not the night before.","Close the other tabs. <b>One topic. Now.</b>","Nobody is coming to study for you.","Small daily wins <b>beat panic cramming</b>."];
   const toughLove = () => `<div class="toughlove"><span>${TOUGH[Math.floor(Date.now() / 3.6e6) % TOUGH.length]}</span></div>`;
+  /* ===== Title-as-cue system (encoding specificity + successive relearning) =====
+     The exam gives only the question title, so we train TITLE → OUTLINE → CONTENT directly:
+     the title is pinned while studying, split into its own clauses, each clause linked to the part
+     that answers it, a self-made hook, a 90-second title-only sprint, and a reverse drill. */
+  const cleanQ = (q) => String(q || "").replace(/\s*\(Syllabus topic[^)]*\)/i, "");
+  const titleClauses = (e) => cleanQ(e.q).split(/\.\s+|\s[-–—]\s|:\s|;\s/).map((x) => x.replace(/\.$/, "").trim()).filter((x) => x.length > 2);
+  const wordsOf = (t) => (String(t).toLowerCase().match(/[a-zα-ω0-9]{4,}/g) || []);
+  const clauseMap = (e) => {
+    const cl = titleClauses(e).flatMap((c) => c.split(/,\s+(?![^()]*\))/)).map((x) => x.trim()).filter((x) => x.length > 2);
+    const parts = startsOf(e).map(([, l]) => l), map = cl.map(() => []);
+    const stem = (w) => w.slice(0, 5);
+    let prev = 0;
+    parts.forEach((pl, pi) => {
+      const sec = (e.sections && e.sections[pi] && e.sections[pi].atoms || []).map((a) => a.s).join(" ");
+      const lab = new Set(wordsOf(pl).map(stem)), body = new Set(wordsOf(sec).map(stem));
+      const pw = { has: (w) => lab.has(w) || body.has(w) }, wt = (w) => (lab.has(w) ? 3 : body.has(w) ? 1 : 0);
+      let best = 0, bi = -1;
+      cl.forEach((c, ci) => { const ws = [...new Set(wordsOf(c).map(stem))]; const n = ws.reduce((t, w) => t + wt(w), 0) / Math.sqrt(ws.length || 1); if (n > best || (n === best && n > 0 && ci >= prev && bi < prev)) { best = n; bi = ci; } });
+      if (bi < 0) bi = Math.min(Math.max(prev, Math.round(pi * cl.length / Math.max(1, parts.length))), cl.length - 1);
+      map[bi].push(pl); prev = bi;
+    });
+    return { cl, map, parts };
+  };
+  const hookOf = (id) => (S.hooks && S.hooks[id]) || "";
+  const sprintRec = (id) => (S.sprint && S.sprint[id]) || [];
+  const sprintDays = (id) => new Set(sprintRec(id).filter((r) => r.r === "g").map((r) => r.d)).size;
+  const titleBar = (e) => e ? `<div class="titlebar" title="The exact exam question"><span class="tb-k">${esc(qn(e))} · exam question</span><span class="tb-q">${esc(cleanQ(e.q))}</span></div>` : "";
+  const titleMapHTML = (e, opts = {}) => {
+    if (!e || isPW(e)) return "";
+    const { cl, map } = clauseMap(e), d = sprintDays(e.id);
+    return `<section class="block titlemap">
+      <h2>Read the question like the examiner</h2>
+      <p class="hint">In the exam you only see this sentence. Each piece of it asks for one part of your essay. Learn the pieces, and the sentence itself will remind you what to write.</p>
+      <ol class="tm-list">${cl.map((c, i) => `<li><span class="tm-clause">“${esc(c)}”</span><span class="tm-arrow">→ write:</span><span class="tm-parts">${map[i].length ? map[i].map(esc).join(" · ") : "<i>covered inside the parts above</i>"}</span></li>`).join("")}</ol>
+      <label class="tm-hook"><b>Your own hook</b> (one short line in your words that this question means to you; making it yourself is what makes it stick)
+        <input data-hook="${e.id}" maxlength="120" value="${esc(hookOf(e.id))}" placeholder="e.g. what living things are made of: sugars, fats, DNA"></label>
+      ${opts.noSprint ? "" : `<div class="actions"><a class="btn" href="#/sprint/${e.id}">Title sprint: see only the question, recall the plan (90 s)</a><a class="btn ghost" href="#/reverse">Which question is this? (reverse drill)</a></div>`}
+      <p class="hint">Title recalls passed on <b>${d}</b> different day${d === 1 ? "" : "s"} (aim: 3 days before the exam).</p>
+    </section>`;
+  };
+  document.addEventListener("change", (ev) => {
+    const h = ev.target.closest && ev.target.closest("[data-hook]"); if (!h) return;
+    S.hooks = S.hooks || {}; S.hooks[h.dataset.hook] = h.value.trim(); save();
+  });
+  const viewSprint = (e) => {
+    const { cl, map, parts } = clauseMap(e);
+    let phase = "try", t0 = Date.now(), tick;
+    const draw = () => {
+      const left = Math.max(0, 90 - Math.floor((Date.now() - t0) / 1000));
+      app.innerHTML = `${topbar()}<main class="wrap sprint">
+        ${titleBar(e)}
+        <h1 class="page-title">Title sprint</h1>
+        ${phase === "try" ? `<p class="lede">Only the question. Say out loud (or type) the parts your essay needs, in order. Don't look anything up.</p>
+          <div class="call-timer${left <= 15 ? " low" : ""}" id="spT">${mmss(left)}</div>
+          <textarea id="spBox" class="answer-box" placeholder="Part 1… part 2… (or just say them out loud)"></textarea>
+          <div class="actions"><button class="btn" data-sp="reveal">Show me the answer</button></div>`
+        : `<p class="lede">Check yourself honestly against the real plan:</p>
+          <ol class="tm-list">${cl.map((c, i) => `<li><span class="tm-clause">“${esc(c)}”</span><span class="tm-arrow">→</span><span class="tm-parts">${map[i].map(esc).join(" · ") || "<i>inside the parts</i>"}</span></li>`).join("")}</ol>
+          <h2>The parts in order</h2><ol>${parts.map((p) => `<li>${esc(p)}</li>`).join("")}</ol>
+          ${hookOf(e.id) ? `<p class="callout">Your hook: <b>${esc(hookOf(e.id))}</b></p>` : ""}
+          <div class="actions">
+            <button class="btn" data-sp="g">Got every part ✓</button>
+            <button class="btn ghost" data-sp="a">Most parts</button>
+            <button class="btn ghost" data-sp="r">Blanked</button></div>`}
+      </main>${footer()}`;
+    };
+    draw();
+    tick = setInterval(() => { const t = document.getElementById("spT"); if (!t) return clearInterval(tick); const left = Math.max(0, 90 - Math.floor((Date.now() - t0) / 1000)); t.textContent = mmss(left); if (!left) { phase = "check"; clearInterval(tick); draw(); } }, 1000);
+    app.onclick = (ev) => {
+      const b = ev.target.closest("[data-sp]"); if (!b || !app.querySelector(".sprint")) return;
+      const k = b.dataset.sp;
+      if (k === "reveal") { phase = "check"; clearInterval(tick); return draw(); }
+      S.sprint = S.sprint || {}; (S.sprint[e.id] = S.sprint[e.id] || []).push({ d: today(), r: k }); save();
+      app.onclick = null;
+      location.hash = k === "g" ? "#/path" : "#/chapter/" + e.id;
+    };
+  };
+  const viewReverse = () => {
+    const pool = ES().filter((x) => !isPW(x) && x.chain);
+    if (pool.length < 4) { location.hash = "#/"; return; }
+    const pick = (xs) => xs[Math.floor(Math.random() * xs.length)];
+    const right = pick(pool), links = String(right.chain).split(" → "), fact = pick(links);
+    const opts = [right]; while (opts.length < 4) { const o = pick(pool); if (!opts.includes(o)) opts.push(o); }
+    opts.sort(() => Math.random() - 0.5);
+    app.innerHTML = `${topbar()}<main class="wrap reverse"><h1 class="page-title">Which exam question is this from?</h1>
+      <p class="lede">Read the fact, then pick the question it answers. This trains the link both ways, so similar questions stop getting mixed up.</p>
+      <blockquote class="rv-fact">${esc(fact)}</blockquote>
+      <div class="rv-opts">${opts.map((o) => `<button class="btn ghost rv-o" data-rv="${o.id}">${esc(cleanQ(o.q))}</button>`).join("")}</div>
+      <p id="rvRes" class="hint"></p><div class="actions"><a class="btn" href="#/reverse" onclick="setTimeout(()=>location.reload(),0)">Next fact</a></div></main>${footer()}`;
+    app.onclick = (ev) => {
+      const b = ev.target.closest("[data-rv]"); if (!b) return;
+      const ok = Number(b.dataset.rv) === right.id;
+      app.querySelectorAll("[data-rv]").forEach((x) => { if (Number(x.dataset.rv) === right.id) x.classList.add("rv-right"); });
+      if (!ok) b.classList.add("rv-wrong");
+      document.getElementById("rvRes").innerHTML = ok ? "Right. Say the question out loud once." : `It's <b>${esc(qn(right))}</b>. Read its question out loud once and notice which words point to this fact.`;
+    };
+  };
+  // On-call exam corner (her screen): local ticks that survive re-renders
+  const examTicks = {};
+  document.addEventListener("change", (ev) => { const c = ev.target.closest && ev.target.closest("[data-xt]"); if (c) examTicks[c.dataset.xt] = c.checked; });
+  const examPanel = (id, host) => {
+    const e = E[id]; if (!e) return "";
+    const rap = e.rapport ? `<section class="xc-sec xc-rap"><h2>Professional rapport (one line to impress the examiner)</h2>${rapportHTML(e)}</section>` : "";
+    if (host) return `${rap}<section class="xc-sec"><h2>Exam time</h2><p class="lede">She's the examiner now. She'll read you the question: say the parts first, then answer her questions out loud.</p>${titleBar(e)}</section>`;
+    const { parts } = clauseMap(e), cb = (k, label) => `<label class="xc-tick"><input type="checkbox" data-xt="${id}:${k}" ${examTicks[id + ":" + k] ? "checked" : ""}> ${label}</label>`;
+    const links = String(e.chain || "").split(" → "), fact = links[(id * 7) % Math.max(1, links.length)] || "";
+    return `${rap}<section class="xc-sec xc-exam">
+      <h2>Exam time: you're the examiner ♡</h2>
+      <div class="xc-step"><p class="xc-n">Step 1</p><p><b>Read him this question out loud, twice, slowly:</b></p>${titleBar(e)}
+        <p><b>Ask: “Which parts will your essay have?”</b> Tick each one he says:</p>${parts.map((p, k) => cb("p" + k, esc(p))).join("")}</div>
+      ${(e.oral || []).length ? `<div class="xc-step"><p class="xc-n">Step 2</p><p><b>Ask him these like a strict professor.</b> Tap a question to see what he should say.</p>
+        ${(e.oral || []).map(([q, a], k) => `<details class="oral-q"><summary>${esc(q)}</summary><p class="oral-a"><b>He should mention:</b> ${spicyHTML(a)}</p>${cb("o" + k, "He got it")}</details>`).join("")}</div>` : ""}
+      ${fact ? `<div class="xc-step"><p class="xc-n">Step 3</p><p><b>Read him this fact and ask: “Which exam question is this from?”</b></p><blockquote class="rv-fact">${esc(fact)}</blockquote><p class="hint">Answer: ${esc(qn(e))}, the question above.</p></div>` : ""}
+      <p class="hint">Then tap Next. Anything he missed comes back on another day.</p>
+    </section>`;
+  };
   const viewChapter = (e) => {
     const style = storyStyle() === "spicy" ? "spicy" : "clean", set = storySet(style) || {}, stories = set[e.id] || [];
     const titles = storyTitles(style), slices = partSlices(e);
@@ -3442,7 +3565,7 @@
       <main class="wrap chapter">
         <p class="meta">${esc(en(e))} · ${esc(TOPIC_NAME[topicOf(e)])} · ${esc(lectureName(e.lecture))}</p>
         <h1 class="question">${esc(e.q)}</h1>
-        ${startBar(e, "zero")}${toughLove()}
+        ${titleBar(e)}${startBar(e, "zero")}${titleMapHTML(e)}${toughLove()}
         <p class="hint friendly">New here? Read <b>Start from zero</b> and <b>The big picture</b>, then tap <b>2 Learn it</b>. Everything else is folded below; tap a title to open it.</p>
         <div class="actions" hidden>
           <a class="btn" href="#/play/${e.id}">Play</a>
@@ -4205,6 +4328,8 @@
     if (view === "rapid") return viewRapid(arg);
     if (view === "strategy") return viewStrategy();
     if (view === "path") return viewPath();
+    if (view === "sprint" && e) return viewSprint(e);
+    if (view === "reverse") return viewReverse();
     if (view === "users") return viewUsers();
     if (view === "login") return viewLogin();
     if (view === "account") return viewAccount();

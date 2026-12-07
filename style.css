@@ -1390,3 +1390,22 @@ body.noform .pw-m code{display:none}
 .pp-row.done .pp-n{color:#b9ab98}
 .pp-tick{font-family:"Caveat",cursive;font-size:1.7rem;color:#6f8f5a!important;transform:rotate(-8deg);display:inline-block;line-height:1}
 .pp-row.next .pp-n::before{content:"→ ";color:#c98b6b}
+/* title-as-cue */
+.titlebar{position:sticky;top:0;z-index:20;display:flex;flex-direction:column;gap:.15rem;background:#fffdf7;border:1px solid #e2d6c3;border-left:5px solid #c98b6b;border-radius:10px;padding:.55rem .9rem;margin:.6rem 0 1rem;box-shadow:0 8px 16px -12px rgba(80,55,30,.5)}
+.tb-k{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#8b5e4a;font-weight:700}
+.tb-q{font-family:"Lora",serif;font-size:1.02rem;line-height:1.4;color:#3b3228}
+.tm-list{padding-left:1.2rem}.tm-list li{margin:.55rem 0;line-height:1.5}
+.tm-clause{background:#fff4c9;padding:.05rem .35rem;border-radius:4px;font-weight:700;color:#5a4636}
+.tm-arrow{color:#a4532e;margin:0 .4rem;font-weight:700}
+.tm-parts{color:#3b3228}
+.tm-hook{display:block;margin:.8rem 0}.tm-hook input{width:100%;margin-top:.35rem;padding:.55rem .7rem}
+.rv-fact{background:#fff4c9;border-left:4px solid #c98b6b;padding:.8rem 1rem;font-size:1.1rem;margin:1rem 0;color:#3b3228}
+.rv-opts{display:grid;gap:.6rem}.rv-o{text-align:left;white-space:normal;line-height:1.4}
+.rv-right{background:#e7f0dc!important;border-color:#6f8f5a!important}.rv-wrong{background:#f6e0de!important}
+.xc-sec{background:#fffdf7;border:1px solid #ecd3d0;border-radius:12px;padding:1rem 1.2rem;margin:1.2rem 0}
+.xc-sec h2{font-family:"Caveat",cursive;font-size:1.9rem;color:#b5615a!important;margin:.1rem 0 .5rem}
+.xc-step{border-top:1px dashed #ecd3d0;padding:.8rem 0}
+.xc-n{display:inline-block;background:#d9a5a0;color:#fff;border-radius:999px;padding:.1rem .7rem;font-weight:800;font-size:.85rem;margin:0 0 .3rem}
+.xc-tick{display:flex;gap:.6rem;align-items:center;padding:.45rem .6rem;margin:.3rem 0;border:1px solid #ecd3d0;border-radius:10px;background:#fff;font-size:1.02rem}
+.xc-tick input{width:1.3rem;height:1.3rem;accent-color:#b5615a}
+.call-room .titlebar{position:static}
