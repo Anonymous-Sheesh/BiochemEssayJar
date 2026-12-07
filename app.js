@@ -1429,7 +1429,7 @@
             }).join("")}</ol>
             <p class="lf-back" hidden></p>
           </div>
-          <h1 class="question lf-q">${esc(e.q)}</h1>
+
           <section class="stage">${inner}</section>
         </main>`;
     };
@@ -1486,6 +1486,7 @@
           : `${e.hook ? `<div class="lf-story"><p>${esc(e.hook)}</p></div>` : ""}<ol class="lf-map">${parts.map((p) => `<li><b>${esc(p.label)}</b><span>${p.to - p.from} steps</span></li>`).join("")}</ol>`}
         <div class="actions"><button class="btn" data-l="primeDone">Got the story: start part 1</button></div>`;
       if (L.phase === "read") inner = `
+        ${qCue(e, L.part, "read")}
         <h2>${esc(P.label)}</h2>
         <p class="hint">Read it as a story: each step causes the next. At every arrow ask yourself <b>why</b>. When the clock runs out it hides and you explain it.</p>
         ${L.part ? `<p class="lf-from">Carries on from: ${esc(links[P.from - 1])}</p>` : ""}
@@ -1494,7 +1495,8 @@
         ${picsHTML(e, L.part)}
         <div class="actions"><button class="btn" data-l="readDone">I’ve got it: hide it</button></div>`;
       if (L.phase === "explain") inner = `
-        <h2>Explain: ${esc(P.label)}</h2>
+        ${qCue(e, L.part, "explain")}
+        <p class="meta">Part: ${esc(P.label)}</p>
         <p class="hint">Teach it to a friend, in order, in your own words: what happens and why. Short phrases and arrows (Tab) are fine. ${idxOf(L.part).length} steps to cover.</p>
         ${L.part ? `<p class="lf-from">Start from: ${esc(links[P.from - 1])}</p>` : ""}
         ${box("Start talking…")}
@@ -1528,7 +1530,8 @@
       if (L.phase === "whole") inner = `
         <h2>Now the whole essay</h2>
         <p class="hint">Exam conditions: from the question alone, explain the whole essay in order, every part. This is what you’ll do on the day.</p>
-        <ol class="lf-map small">${parts.map((p) => `<li><b>${esc(p.label)}</b></li>`).join("")}</ol>
+        ${qCue(e, null, "whole")}
+        <details class="qc-peek"><summary>Stuck? Peek at the plan (costs you nothing, but try first)</summary><ol class="lf-map small">${parts.map((p) => `<li><b>${esc(p.label)}</b></li>`).join("")}</ol></details>
         ${box("From the start…")}
         <div class="actions"><button class="btn" data-l="wholeCheck">Check <kbd>ctrl ↵</kbd></button></div>`;
       if (L.phase === "done") {
@@ -1996,7 +1999,8 @@
             inner = host
               ? `${head}${title}<div class="call-timer${left <= 10 ? " low" : ""}">${mmss(left)}</div>
                  <p class="lede"><b>Tell her the story</b>, from the start, in your own words. Say the key words out loud.</p>
-                 <ol class="call-cues">${startsOf(e).map(([, l]) => `<li>${esc(l)}</li>`).join("")}</ol>
+                 ${qCue(e, null, "whole")}
+                 <details class="qc-peek"><summary>Stuck? Peek at the plan</summary><ol class="call-cues">${startsOf(e).map(([, l]) => `<li>${esc(l)}</li>`).join("")}</ol></details>
                  <p class="call-count">She’s heard <b>${tapped.length}</b> of ${terms.length} key words</p>
                  ${hints.length ? `<div class="call-hints"><p class="ch-h">She’s asking 💭:</p>${hints.map((h) => `<p class="hintq">${esc(h)}</p>`).join("")}</div>` : ""}`
               : `${head}${title}<div class="call-timer${left <= 10 ? " low" : ""}">${mmss(left)}</div>
@@ -3482,6 +3486,16 @@
     const h = ev.target.closest && ev.target.closest("[data-hook]"); if (!h) return;
     S.hooks = S.hooks || {}; S.hooks[h.dataset.hook] = h.value.trim(); save();
   });
+  const clauseFor = (e, pi) => { const { cl, map, parts } = clauseMap(e); const ci = map.findIndex((m) => m.includes(parts[pi])); return ci; };
+  // The question as the centre-stage cue: whole question, the clause this part answers lit up
+  const qCue = (e, pi, mode) => {
+    const raw = cleanQ(e.q), { cl } = clauseMap(e), ci = pi == null ? -1 : clauseFor(e, pi);
+    let html = esc(raw);
+    if (ci >= 0) { const c = esc(cl[ci]); html = html.replace(c, `<mark class="qc-hit">${c}</mark>`); }
+    const lead = mode === "explain" ? "The examiner wrote:" : mode === "whole" ? "This is all you get in the exam:" : "This part answers the question:";
+    const tail = mode === "explain" ? `What do you write for <b>“${esc(ci >= 0 ? cl[ci] : raw)}”</b>?` : mode === "whole" ? "Rebuild the whole essay from these words alone." : "";
+    return `<div class="qcue${ci >= 0 ? " has-hit" : ""}"><p class="qc-lead">${lead}</p><p class="qc-q">${html}</p>${tail ? `<p class="qc-ask">${tail}</p>` : ""}</div>`;
+  };
   const viewSprint = (e) => {
     const { cl, map, parts } = clauseMap(e);
     let phase = "try", t0 = Date.now(), tick;
