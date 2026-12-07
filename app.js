@@ -1776,6 +1776,7 @@
             <ol class="pp-list">${[...picked].map((id) => E[id]).filter(Boolean).sort(planOrder).map((e) => `<li class="pp-row"><span class="pp-n">${esc(qn(e))}</span><span>${esc(callTitle(e.id))}</span>${callDue(e.id) ? `<span class="tag">review</span>` : ""}</li>`).join("")}</ol>
             <div class="actions"><button class="btn" data-c="open" ${picked.size ? "" : "disabled"}>Start tonight's date (about ${mins} min)</button></div>
             <p class="hint">Send her the room link when it opens. She doesn't need an account.</p>
+            <p class="hint"><button class="btn ghost small" data-c="resetcall">Reset On call progress</button> Clears scores and review dates from calls only (for testing). Your learning path and Learn progress stay.</p>
           </section>
           <details class="fold" id="callPickFold" ${window.__callFoldOpen ? "open" : ""}><summary>Change what we study tonight</summary>
           ${(() => { const st = callStats(), dl = diff(today(), S.exam); return `<div class="kpis call-kpis">
@@ -1816,6 +1817,12 @@
       const a = b.dataset.c;
       if (a === "clean" || a === "spicy") { callStyle = a; return draw(); }
       if (a === "testfirst") { testFirst = b.checked; return; }
+      if (a === "resetcall") {
+        const b = ev.target.closest("[data-c]");
+        if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Tap again to wipe all On call progress"; return; }
+        S.call = {}; try { Object.keys(sessionStorage).filter((k) => /call|room/i.test(k)).forEach((k) => sessionStorage.removeItem(k)); } catch (e) {}
+        window.__mqDone = {}; save(); picked.clear(); return route();
+      }
       if (a === "revall") { picked.clear(); all.filter((e) => callRec(e.id)).forEach((e) => picked.add(e.id)); return draw(); }
       if (a === "revweak") { picked.clear(); all.filter((e) => callRec(e.id) && callLevel(e.id) !== "solid").forEach((e) => picked.add(e.id)); return draw(); }
       if (a === "plan") { pickDefault(); return draw(); }
@@ -2034,16 +2041,7 @@
                  <p class="call-count">She’s heard <b>${tapped.length}</b> of ${terms.length} key words</p>
                  ${hints.length ? `<div class="call-hints"><p class="ch-h">She’s asking 💭:</p>${hints.map((h) => `<p class="hintq">${esc(h)}</p>`).join("")}</div>` : ""}`
               : `${head}${title}<div class="call-timer${left <= 10 ? " low" : ""}">${mmss(left)}</div>
-                 ${(() => {
-                   const mq = H && H.mq && H.mq.k === it.id + ":" + P.i ? H.mq : null;
-                   if (!mq && !warm) return "";
-                   if (mq && mq.t === "done") return tapped.length ? "" : `<div class="xc-sec mq-live"><h2>Warm-up done: ${mq.right} of ${mq.total} first try</h2><p>${mq.right === mq.total ? "You taught him well ♡" : "Listen extra closely for the ones he missed."} Now he tells it: tap each highlighted word he says.</p></div>`;
-                   const head = `<h2>Let's see how well you taught him ♡</h2><p>He's doing a quick warm-up quiz on what you just read. Watch him answer live (no helping!). Then he tells it and you tap.</p>`;
-                   if (!mq) return `<div class="xc-sec mq-live">${head}<p class="hint">Waiting for his first answer…</p></div>`;
-                   const opts = (mq.opts || []).map((o) => { const c = mq.t === "a" ? (o === mq.ans ? " ok" : o === mq.pick ? " no" : "") : ""; return `<span class="mq-o mq-chip${c}">${esc(o)}</span>`; }).join("");
-                   const verdict = mq.t === "a" ? (mq.ok ? `<p class="mq-fb">He picked <b>${esc(mq.pick)}</b>: right ✓</p>` : `<p class="mq-fb">He picked <b>${esc(mq.pick)}</b>: wrong, it's <b>${esc(mq.ans)}</b>. Tease him a little 😏</p>`) : `<p class="mq-fb">He's thinking…</p>`;
-                   return `<div class="xc-sec mq-live">${head}<p class="mq-k">Question ${mq.n} · ${mq.right} right so far</p><p class="mq-stem">${mq.stem}</p><div class="mq-opts">${opts}</div>${verdict}</div>`;
-                 })()}<p class="lede"><b>Your turn to listen ♡</b> He tells it from memory. Tap each highlighted word as he says it (near enough counts). Don't help yet: the struggle is what makes it stick.</p>
+                 <p class="lede"><b>Your turn to listen ♡</b> He tells it from memory. Tap each highlighted word as he says it (near enough counts). Don't help yet: the struggle is what makes it stick.</p>
                  <div class="lf-story spicy chips">${storyHTML(it.id, { chips: true })}</div>
                  <p class="call-count"><b>${tapped.length}</b> of ${terms.length}</p>
                  <div class="actions">${canBack() ? `<button class="btn ghost" data-k="back">← Back</button>` : ""}${it.kind === "review" && H.testFirst ? `<button class="btn ghost" data-k="readfirst">He’s lost: read it first</button>` : ""}<button class="btn ghost" data-k="hint" aria-expanded="${!!hintOpen}">${hintOpen ? "Close hints" : "Give a hint"}</button><button class="btn" data-k="done">He’s finished</button></div>
@@ -2084,6 +2082,7 @@
       ((other && other.msgs) || []).forEach((m) => { if (!seenMsgs.has(m.id)) { seenMsgs.add(m.id); if (last) toastMsg(m.text, false); } });
       saveResults();
       const snap = JSON.stringify([r.h && r.h.essays, host ? r.p : null, !host ? r.h && r.h.name : null]);
+      if (!host) liveMq(r.h && r.h.mq, P);
       if (snap !== last || !last) { last = snap; render(); }
     }).catch(() => {});
 
@@ -3671,6 +3670,29 @@
       if (!ok) b.classList.add("rv-wrong");
       document.getElementById("rvRes").innerHTML = ok ? "Right. Say the question out loud once." : `It's <b>${esc(qn(right))}</b>. Read its question out loud once and notice which words point to this fact.`;
     };
+  };
+  // Her screen: a pop-up that mirrors his warm-up quiz live (same look as his)
+  const mqSeen = {};
+  const liveMq = (mq, P) => {
+    let ov = document.getElementById("mqLive");
+    if (!mq || !document.querySelector(".call-room") || (P && String(mq.k).split(":")[1] !== String(P.i)) || (P && P.phase !== "tell")) { if (ov) ov.remove(); return; }
+    const key = mq.k + ":" + mq.t + ":" + mq.n + ":" + (mq.pick || "");
+    if (mq.t === "done" && mqSeen[mq.k + ":closed"]) { if (ov) ov.remove(); return; }
+    if (ov && ov.dataset.key === key) return;
+    if (!ov) { ov = document.createElement("div"); ov.id = "mqLive"; ov.className = "mq-ov"; document.body.appendChild(ov); }
+    ov.dataset.key = key;
+    if (mq.t === "done") {
+      ov.innerHTML = `<div class="mq-card"><p class="mq-k">His warm-up</p><h2 class="mq-done">${mq.right} of ${mq.total} first try</h2>
+        <p class="mq-hint">${mq.right === mq.total ? "You taught him well ♡" : "Listen extra closely for the ones he missed."} Now he tells it: tap each highlighted word he says.</p>
+        <div class="actions"><button class="btn mq-go">Start listening</button></div></div>`;
+      ov.querySelector(".mq-go").onclick = () => { mqSeen[mq.k + ":closed"] = 1; ov.remove(); };
+      return;
+    }
+    const opts = (mq.opts || []).map((o) => { const c = mq.t === "a" ? (o === mq.ans ? " ok" : o === mq.pick ? " no" : "") : ""; return `<div class="mq-o mq-chip${c}">${esc(o)}${mq.t === "a" && o === mq.pick ? " ← his pick" : ""}</div>`; }).join("");
+    const verdict = mq.t === "a" ? (mq.ok ? `<b>Right ✓</b>` : `<b>Wrong</b>, it's <b>${esc(mq.ans)}</b>. Tease him a little 😏`) : "He's thinking…";
+    ov.innerHTML = `<div class="mq-card"><p class="mq-k">Let's see how well you taught him ♡ · question ${mq.n} · ${mq.right} right so far</p>
+      <p class="mq-hint">He's answering live on his phone. No helping!</p>
+      <p class="mq-stem">${mq.stem}</p><div class="mq-opts">${opts}</div><p class="mq-fb">${verdict}</p></div>`;
   };
   // On-call exam corner (her screen): local ticks that survive re-renders
   const examTicks = {};
