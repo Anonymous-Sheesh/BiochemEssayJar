@@ -1356,9 +1356,9 @@
     });
     const sp = spicyFor(e);
     const storyWords = sp ? sp.join(" ").split(/\s+/).length : (e.hook || "").split(/\s+/).length;
-    // the first step shows the story AND "Start from zero": time it at a careful study pace (~90 words a minute)
+    // the first step shows the story AND "Start from zero": time it at a careful study pace (~70 words a minute, slow enough to actually understand)
     const babyWords = (e.baby || []).reduce((n, b) => n + String(b[0] + " " + b[1]).split(/\s+/).length, 0);
-    const prime = clamp(r5(((storyWords + babyWords) / 90) * 60 + 90), 180, 1500), whole = clamp(r5(links.length * 20), 300, 720), fixes = p.length * 100;
+    const prime = clamp(r5(((storyWords + babyWords) / 70) * 60 + 120), 240, 1800), whole = clamp(r5(links.length * 20), 300, 720), fixes = p.length * 100;
     const core = p.reduce((s, x) => s + x.read + x.explain, 0);
     const room = Math.max(1800, 3600 - prime - whole - fixes);
     if (core > room) {
