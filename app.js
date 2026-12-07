@@ -464,6 +464,8 @@
 
   /* Every exam-needed ("pass") fact must be in the story too: if a story skips one, add it to the matching scene as a "must know" line. */
   C.essays.forEach((e) => {
+    const fix = window.STORY_FIX && window.STORY_FIX[e.id];
+    if (fix) { [window.SPICY, window.CLEAN].forEach((set) => { if (set) set[e.id] = fix.slice(); }); return; }
     [window.SPICY, window.CLEAN].forEach((set) => {
       const st = set && set[e.id]; if (!Array.isArray(st) || !st.length || st.__aug) return;
       const secs = e.sections || [], off = st.length === secs.length ? 0 : 1;

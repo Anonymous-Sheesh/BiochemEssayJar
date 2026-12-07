@@ -1430,3 +1430,6 @@ body.noform .pw-m code{display:none}
 .xc-sec .tb-q{font-size:1.1rem}
 .xc-n{font-size:.95rem}
 @media (max-width:600px){.xc-sec{padding:.9rem .9rem}.xc-sec h2{font-size:1.7rem}.qc-q{font-size:1.1rem}.call-room .hint,.call-room .lede,.call-room p{font-size:1.04rem}}
+.baby summary{font-size:1.15rem}
+.baby-step h3{font-size:1.15rem!important}
+.baby-step p,.lf-story p,.ch-story p{font-size:1.08rem!important;line-height:1.7}
