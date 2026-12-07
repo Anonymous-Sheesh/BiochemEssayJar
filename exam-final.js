@@ -128,7 +128,7 @@
   if (W.PATHWAYS) W.PATHWAYS.items = [];
   (W.ESSAY_PACKS || []).forEach(function (p) { p.pathways = []; });
   W.TOPIC_PACKS = W.TOPIC_PACKS || [];
-  W.TOPIC_PACKS.push({ key: "p", name: "Exam pathways", short: "Pathways", pre: "P", word: "Pathway", ppre: "P", pword: "Pathway", order: 50 });
+  W.TOPIC_PACKS.push({ key: "p", name: "Exam pathways", short: "Pathways", pre: "P", word: "Pathway", ppre: "Pathway ", pword: "Pathway", order: 50 });
   W.ESSAY_PACKS = W.ESSAY_PACKS || [];
   W.ESSAY_PACKS.push({ topic: "p", lectures: { "Exam pathways": "The 16 exam pathways" }, essays: newE, pathways: newP });
   W.EXAM_FORMAT = "MCQ stop-test, then 2 essays + 1 pathway";

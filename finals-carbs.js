@@ -19,7 +19,7 @@
   var X = function (o, ch) { for (var k in ch) o[k] = ch[k]; return o; };
   var essays = [], pathways = [];
   window.TOPIC_PACKS = window.TOPIC_PACKS || [];
-  window.TOPIC_PACKS.push({ key: "c", name: "Carbohydrate metabolism", short: "Carbs", pre: "C", word: "Topic", ppre: "CP", pword: "Carb pathway", order: 12 });
+  window.TOPIC_PACKS.push({ key: "c", name: "Carbohydrate metabolism", short: "Carbs", pre: "T", word: "Topic", ppre: "CP", pword: "Carb pathway", order: 12 });
 
   /* ============================================================ C17 */
   essays.push(X({

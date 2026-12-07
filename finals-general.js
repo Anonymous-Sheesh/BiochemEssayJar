@@ -18,8 +18,8 @@
   var X = function (o, ch) { for (var k in ch) o[k] = ch[k]; return o; };
   var essays = [];
   window.TOPIC_PACKS = window.TOPIC_PACKS || [];
-  window.TOPIC_PACKS.push({ key: "pe", name: "Proteins, enzymes & vitamins", short: "Proteins", pre: "PE", word: "Topic", order: 10 });
-  window.TOPIC_PACKS.push({ key: "be", name: "Bioenergetics", short: "Energy", pre: "BE", word: "Topic", order: 11 });
+  window.TOPIC_PACKS.push({ key: "pe", name: "Proteins, enzymes & vitamins", short: "Proteins", pre: "T", word: "Topic", order: 10 });
+  window.TOPIC_PACKS.push({ key: "be", name: "Bioenergetics", short: "Energy", pre: "T", word: "Topic", order: 11 });
 
   /* ---------------------------------------------------------------- PE1 */
   essays.push(X({

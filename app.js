@@ -484,14 +484,14 @@
      Every essay and pathway has a topic ("n" by default, "l" for the lipids pack).
      S.topic picks what the lists, plan, jar, games and On call show; progress is shared. */
   // Topic packs register themselves in window.TOPIC_PACKS ({ key, name, short, essayPrefix, essayName, order }).
-  const PACKS = [{ key: "n", name: "N-compounds", short: "N-compounds", pre: "Q", word: "Essay", order: 40 },
-    { key: "l", name: "Lipids", short: "Lipids", pre: "L", word: "Lipid essay", ppre: "LP", pword: "Lipid pathway", order: 30 }]
+  const PACKS = [{ key: "n", name: "N-compounds", short: "N-compounds", pre: "T", word: "Topic", order: 40 },
+    { key: "l", name: "Lipids", short: "Lipids", pre: "T", word: "Topic", ppre: "LP", pword: "Lipid pathway", order: 30 }]
     .concat(window.TOPIC_PACKS || []).sort((a, b) => a.order - b.order);
   const PACK = {}; PACKS.forEach((p) => { PACK[p.key] = p; });
   const TOPIC_KEYS = PACKS.map((p) => p.key).filter((k) => C.essays.some((e) => ((e.topic || "n") === k)));
   const TOPICS = [["all", "All"]].concat(TOPIC_KEYS.map((k) => [k, PACK[k].short]));
   const topicOf = (e) => (e && e.topic) || "n";
-  const isL = (e) => topicOf(e) !== "n";
+  const isL = (e) => topicOf(e) !== "n" || !!(e && e.num && e.id >= 800);
   const TOPIC_NAME = Object.assign({ all: "all topics" }, ...PACKS.map((p) => ({ [p.key]: p.name })));
   const curTopic = () => (S && TOPIC_KEYS.includes(S.topic) ? S.topic : "all");
   const inTopic = (e) => curTopic() === "all" || topicOf(e) === curTopic();
