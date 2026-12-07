@@ -1446,3 +1446,6 @@ body.noform .pw-m code{display:none}
 .mq-fb{min-height:1.5em;margin:.7rem 0 0;font-size:1.05rem}
 .mq-done{font-family:"Caveat",cursive;font-size:2.2rem;color:#a4532e;margin:.3rem 0}
 .mq-chip{display:block;cursor:default}.mq-live h2{font-size:1.8rem}
+/* readable font for tap-to-open questions (the handwriting font looked tiny) */
+.oral-q summary,.qc-peek summary,.xc-sec summary{font-family:"Nunito",system-ui,sans-serif!important;font-size:1.1rem!important;font-weight:700;line-height:1.45}
+.oral-a,.oral-a *{font-family:"Nunito",system-ui,sans-serif;font-size:1.05rem}

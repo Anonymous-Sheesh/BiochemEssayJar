@@ -925,9 +925,9 @@
     const t = today(), items = [...ES(), ...PWT()];
     const todo = items.filter((e) => !isLearned(e.id)).sort(planOrder);
     const doneToday = items.filter((e) => learnedOn(e.id) === t).length;
-    const left = daysLeft(), days = left > 10 ? Math.floor(left * 0.85) : left > 1 ? left - 1 : left < 0 ? 7 : 1; // last ~15% of days kept for review and mock exams
+    const base = S.start && diff(today(), S.start) > 0 ? S.start : today(), left = diff(base, S.exam), days = left > 10 ? Math.floor(left * 0.85) : left > 1 ? left - 1 : left < 0 ? 7 : 1; // last ~15% of days kept for review and mock exams
     const quota = todo.length ? Math.max(1, Math.ceil((todo.length + doneToday) / days)) : 0;
-    return { todo, doneToday, days, quota, perDay: quota, newToday: todo.slice(0, Math.max(0, quota - doneToday)) };
+    return { base, todo, doneToday, days, quota, perDay: quota, newToday: todo.slice(0, Math.max(0, quota - doneToday)) };
   };
   // Learning path: every exam item in basics-first order, split into days until the exam.
   const viewPath = () => {
@@ -944,7 +944,7 @@
         ${guestNotice()}${topicTabs()}
         <h1>Your learning path</h1>
         <p class="lede">Everything the final can ask, in the order to learn it: basics first, and each pathway right after the essay that explains it. ${done} of ${items.length} done (78 essay questions, with topics 2 and 9 split in two = 80, plus 16 pathways). ${todo.length ? `About <b>${per}</b> a day keeps you on track for your exam date.` : "All learned: now review and do mock exams."}</p>
-        ${days.map((d, i) => `<section class="block"><h2>${i === 0 ? "Today" : i === 1 ? "Tomorrow" : "Day " + (i + 1)}</h2><ol class="pp-list">${d.map(row).join("")}</ol></section>`).join("")}
+        ${days.map((d, i) => `<section class="block"><h2>${(() => { const d = addDays(plan.base, i), rel = diff(today(), d); const nice = new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }); return (rel === 0 ? "Today · " : rel === 1 ? "Tomorrow · " : "") + nice; })()}</h2><ol class="pp-list">${d.map(row).join("")}</ol></section>`).join("")}
         ${done ? `<details class="fold"><summary>Already learned (${done})</summary><ol class="pp-list">${items.filter((e) => isLearned(e.id)).map(row).join("")}</ol></details>` : ""}
       </main>${footer()}`;
   };
