@@ -916,7 +916,7 @@
       <main class="wrap path">
         ${guestNotice()}${topicTabs()}
         <h1>Your learning path</h1>
-        <p class="lede">Everything the final can ask, in the order to learn it: basics first, and each pathway right after the essay that explains it. ${done} of ${items.length} done. ${todo.length ? `About <b>${per}</b> a day keeps you on track for your exam date.` : "All learned: now review and do mock exams."}</p>
+        <p class="lede">Everything the final can ask, in the order to learn it: basics first, and each pathway right after the essay that explains it. ${done} of ${items.length} done (78 essay questions, with topics 2 and 9 split in two = 80, plus 16 pathways). ${todo.length ? `About <b>${per}</b> a day keeps you on track for your exam date.` : "All learned: now review and do mock exams."}</p>
         ${days.map((d, i) => `<section class="block"><h2>${i === 0 ? "Today" : i === 1 ? "Tomorrow" : "Day " + (i + 1)}</h2><ol class="pp-list">${d.map(row).join("")}</ol></section>`).join("")}
         ${done ? `<details class="fold"><summary>Already learned (${done})</summary><ol class="pp-list">${items.filter((e) => isLearned(e.id)).map(row).join("")}</ol></details>` : ""}
       </main>${footer()}`;
