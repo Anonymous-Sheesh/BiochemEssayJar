@@ -1367,3 +1367,4 @@ body::after{content:"🕯️ 📚 🧸";position:fixed;right:14px;bottom:10px;fo
 .btn:not(.ghost),.btn:not(.ghost) *{color:#fffdf7!important}
 .toughlove b{color:#a4532e!important}
 .topic-tabs [aria-pressed="true"] *,.topic-tabs .on *{color:#fffdf7!important}
+.rp-why{background:#f3eee4;border-radius:8px;padding:.5rem .7rem;line-height:1.55;margin:.4rem 0}
