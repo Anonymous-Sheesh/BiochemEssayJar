@@ -1820,7 +1820,7 @@
       if (a === "resetcall") {
         const b = ev.target.closest("[data-c]");
         if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Tap again to wipe all On call progress"; return; }
-        S.call = {}; try { Object.keys(sessionStorage).filter((k) => /call|room/i.test(k)).forEach((k) => sessionStorage.removeItem(k)); } catch (e) {}
+        S.call = {}; try { Object.keys(sessionStorage).filter((k) => /callsaved/i.test(k)).forEach((k) => sessionStorage.removeItem(k)); } catch (e) {}
         window.__mqDone = {}; save(); picked.clear(); return route();
       }
       if (a === "revall") { picked.clear(); all.filter((e) => callRec(e.id)).forEach((e) => picked.add(e.id)); return draw(); }
