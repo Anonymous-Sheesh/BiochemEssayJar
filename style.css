@@ -1384,3 +1384,9 @@ body.noform .pw-m code{display:none}
 .call-room .call-score b{color:#b5615a}
 .call-room .call-react button{border-radius:999px;border:1px solid #ecd3d0;background:#fff;padding:.3rem .7rem}
 .call-room::before{content:"♡  ♡  ♡";display:block;text-align:center;color:#d9a5a0;letter-spacing:.6rem;margin-bottom:.4rem}
+/* learned items: crossed out like a notebook to-do */
+.pp-row.done a:not(.btn){text-decoration:none!important;color:#9a8c7b!important;position:relative;
+ background:linear-gradient(transparent 52%,rgba(164,83,46,.65) 52%,rgba(164,83,46,.65) 60%,transparent 60%) no-repeat 0 0/100% 100%}
+.pp-row.done .pp-n{color:#b9ab98}
+.pp-tick{font-family:"Caveat",cursive;font-size:1.7rem;color:#6f8f5a!important;transform:rotate(-8deg);display:inline-block;line-height:1}
+.pp-row.next .pp-n::before{content:"→ ";color:#c98b6b}
