@@ -1415,8 +1415,7 @@
       const where = inPart ? `Part ${L.part + 1} of ${parts.length}: ${parts[L.part].label}` : L.phase === "whole" ? "Final: the whole essay" : "Before you read";
       return `
         <main class="wrap learn lf">
-          ${titleBar(e)}
-          <div class="lf-bar">
+          <div class="lf-bar">${titleBar(e)}
             <div class="lf-top">
               <span class="lf-where"><b>${qn(e)}</b> ${esc(where)} · ${esc(stepLabel())}</span>
               <span class="lf-total"></span>

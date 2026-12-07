@@ -1409,3 +1409,4 @@ body.noform .pw-m code{display:none}
 .xc-tick{display:flex;gap:.6rem;align-items:center;padding:.45rem .6rem;margin:.3rem 0;border:1px solid #ecd3d0;border-radius:10px;background:#fff;font-size:1.02rem}
 .xc-tick input{width:1.3rem;height:1.3rem;accent-color:#b5615a}
 .call-room .titlebar{position:static}
+.lf-bar .titlebar{position:static;margin:0 0 .5rem;box-shadow:none}
