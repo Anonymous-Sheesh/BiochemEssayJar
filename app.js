@@ -2023,7 +2023,7 @@
               ${host ? "" : `<p class="love-tip">${loveTip(s >= 0.8 ? "win" : "miss", it.id + P.i)}</p>`}
               ${missed.length ? `<p class="hint">Missed:</p><div class="call-missed">${missed.map((m) => `<span>${esc(m.w)}</span>`).join("")}</div>` : ""}
               ${host ? "" : `<div class="actions"><button class="btn ghost" data-k="back">← Back</button>${E[it.id] && E[it.id].rapid ? `<button class="btn ghost" data-k="rapid" aria-expanded="${rapidOpen}">${rapidOpen ? "Close rapid-fire" : "Rapid-fire round"}</button>` : ""}${E[it.id] && (E[it.id].oral || E[it.id].rapport) ? `<button class="btn ghost" data-k="oral" aria-expanded="${oralOpen}">${oralOpen ? "Close oral round" : "Oral exam + rapport"}</button>` : ""}<button class="btn" data-k="next">${P.i + 1 >= P.queue.length ? "Finish" : "Next story"}</button></div>${rapidOpen ? rapidPanel(it.id) : ""}${oralOpen ? `<div class="call-rapid"><p class="hp-h">You're the examiner now. Ask, let him answer fully, then check against the answer.</p>${oralHTML(E[it.id])}${E[it.id].rapport ? `<p class="hp-h">Professional rapport (which teacher, which topic)</p>${rapportHTML(E[it.id])}` : ""}${E[it.id].fun ? `<p class="hp-h">Couple challenge</p>${funHTML(E[it.id])}` : ""}</div>` : ""}`}`;
-            inner += examPanel(it.id, host);
+            inner += examPanel(it.id, host, storyHTML(it.id));
           }
         }
       }
@@ -3557,18 +3557,29 @@
   // On-call exam corner (her screen): local ticks that survive re-renders
   const examTicks = {};
   document.addEventListener("change", (ev) => { const c = ev.target.closest && ev.target.closest("[data-xt]"); if (c) examTicks[c.dataset.xt] = c.checked; });
-  const examPanel = (id, host) => {
+  const examPanel = (id, host, story = "") => {
     const e = E[id]; if (!e) return "";
     const rap = e.rapport ? `<section class="xc-sec xc-rap"><h2>Professional rapport (one line to impress the examiner)</h2>${rapportHTML(e)}</section>` : "";
     if (host) return `${rap}<section class="xc-sec"><h2>Exam time</h2><p class="lede">She's the examiner now. She'll read you the question: say the parts first, then answer her questions out loud.</p>${titleBar(e)}</section>`;
     const { parts } = clauseMap(e), cb = (k, label) => `<label class="xc-tick"><input type="checkbox" data-xt="${id}:${k}" ${examTicks[id + ":" + k] ? "checked" : ""}> ${label}</label>`;
-    const links = String(e.chain || "").split(" → "), fact = links[(id * 7) % Math.max(1, links.length)] || "";
+    // Only quiz a fact he actually heard tonight: a chain step whose words are mostly in the story she just read
+    const told = new Set(wordsOf(String(story || "").replace(/<[^>]+>/g, " ")).map((w) => w.slice(0, 5)));
+    const heard = String(e.chain || "").split(" → ").filter((l) => { const ws = wordsOf(l).map((w) => w.slice(0, 5)); return ws.length >= 2 && ws.filter((w) => told.has(w)).length / ws.length >= 0.85 && (l.match(/\d+/g) || []).every((n) => story.includes(n)); });
+    const sents = String(story || "").replace(/<[^>]+>/g, " ").split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter((x) => x.length > 40 && x.length < 220);
+    const pool = heard.length ? heard : sents, fact = pool.length ? pool[(id * 7) % pool.length] : "";
     return `${rap}<section class="xc-sec xc-exam">
       <h2>Exam time: you're the examiner ♡</h2>
       <div class="xc-step"><p class="xc-n">Step 1</p><p><b>Read him this question out loud, twice, slowly:</b></p>${titleBar(e)}
         <p><b>Ask: “Which parts will your essay have?”</b> Tick each one he says:</p>${parts.map((p, k) => cb("p" + k, esc(p))).join("")}</div>
-      ${(e.oral || []).length ? `<div class="xc-step"><p class="xc-n">Step 2</p><p><b>Ask him these like a strict professor.</b> Tap a question to see what he should say.</p>
-        ${(e.oral || []).map(([q, a], k) => `<details class="oral-q"><summary>${esc(q)}</summary><p class="oral-a"><b>He should mention:</b> ${spicyHTML(a)}</p>${cb("o" + k, "He got it")}</details>`).join("")}</div>` : ""}
+      ${(() => {
+        const oq = (e.oral || []).map(([q, a], k) => ({ q, a, k, ok: (() => { const ws = wordsOf(a).map((w) => w.slice(0, 5)); return ws.length && ws.filter((w) => told.has(w)).length / ws.length >= 0.6; })() }));
+        const row = (o) => `<details class="oral-q"><summary>${esc(o.q)}</summary><p class="oral-a"><b>He should mention:</b> ${spicyHTML(o.a)}</p>${cb("o" + o.k, "He got it")}</details>`;
+        const inS = oq.filter((o) => o.ok), extra = oq.filter((o) => !o.ok);
+        if (!oq.length) return "";
+        return `<div class="xc-step"><p class="xc-n">Step 2</p><p><b>Ask him these like a strict professor.</b> Tap a question to see what he should say.</p>
+          ${inS.length ? inS.map(row).join("") : `<p class="hint">Tonight's story doesn't cover the oral questions for this one, so skip to Step 3.</p>`}
+          ${extra.length ? `<details class="qc-peek"><summary>Harder questions (only if he has already done this essay in Learn: they use details that aren't in tonight's story)</summary>${extra.map(row).join("")}</details>` : ""}</div>`;
+      })()}
       ${fact ? `<div class="xc-step"><p class="xc-n">Step 3</p><p><b>Read him this fact and ask: “Which exam question is this from?”</b></p><blockquote class="rv-fact">${esc(fact)}</blockquote><p class="hint">Answer: ${esc(qn(e))}, the question above.</p></div>` : ""}
       <p class="hint">Then tap Next. Anything he missed comes back on another day.</p>
     </section>`;
