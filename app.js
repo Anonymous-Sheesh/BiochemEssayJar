@@ -501,7 +501,12 @@
   const qn = (e) => !e ? "" : isPW(e) ? (pk(e).ppre || "P") + e.num : isL(e) ? pk(e).pre + e.num : "Q" + e.id;
   const en = (e) => isPW(e) ? (pk(e).pword || "Pathway") + " " + e.num : isL(e) ? pk(e).word + " " + e.num : "Essay " + e.id;
   const numOf = (e) => isPW(e) ? qn(e) : isL(e) ? pk(e).pre + e.num : String(e.id);
-  const BOSS_TOTAL = () => C.essays.length + PWS.length;
+  // Count by official exam question: a split topic (several cards) counts once, done only when all its cards are.
+  const uKey = (e) => (isPW(e) ? "p" + e.id : e.num ? "n" + parseInt(e.num, 10) : "i" + e.id);
+  const uGroups = (xs) => { const g = {}; xs.forEach((e) => (g[uKey(e)] = g[uKey(e)] || []).push(e)); return Object.values(g); };
+  const uT = (xs) => uGroups(xs).length;
+  const uN = (xs, f) => uGroups(xs).filter((g) => g.every((e) => f(e.id))).length;
+  const BOSS_TOTAL = () => uT(C.essays) + PWS.length;
   const lectureName = (l) => (C.lectures && C.lectures[l]) || l;
 
   /* ---------- EssayType: monkeytype-style typing rounds ----------
@@ -1092,12 +1097,12 @@
   /* ---------- sections: essays | pathways ---------- */
   const sectionTabs = (on) => `
     <nav class="sect-tabs" aria-label="Sections">
-      <a href="#/" class="${on === "essays" ? "on" : ""}">Essays <span>${ES().filter((e) => isDown(e.id)).length}/${ES().length}</span></a>
+      <a href="#/" class="${on === "essays" ? "on" : ""}">Essays <span>${uN(ES(), isDown)}/${uT(ES())}</span></a>
       <a href="#/pathways" class="${on === "pw" ? "on" : ""}">Pathways <span>${PWT().filter((e) => isDown(e.id)).length}/${PWT().length}</span></a>
     </nav>`;
   // Which topic you're studying. Shown on Today, Pathways and On call; one tap switches everything.
   const topicTabs = () => {
-    const cnt = (t) => { const xs = [...C.essays, ...PWS].filter((e) => t === "all" || topicOf(e) === t); return `${xs.filter((e) => isLearned(e.id)).length}/${xs.length}`; };
+    const cnt = (t) => { const xs = [...C.essays, ...PWS].filter((e) => t === "all" || topicOf(e) === t); return `${uN(xs, isLearned)}/${uT(xs)}`; };
     return `
     <nav class="topic-tabs" aria-label="Topic">
       ${TOPICS.map(([t, l]) => `<button type="button" data-topic="${t}" class="tt-${t}" aria-pressed="${curTopic() === t}">${l}<span>${cnt(t)} learned</span></button>`).join("")}
@@ -1198,9 +1203,9 @@
             <h1>${esc(C.title)}</h1>
             <p class="sub">Biochemistry: ${esc(curTopic() === "all" ? "all topics" : TOPIC_NAME[curTopic()])}</p>
             <p class="lede">${esc(when)} ${esc(phase)}</p>
-            <p class="counts">In the jar: ${esc(countText)}.</p>
+            <p class="counts">Cards in the jar: ${esc(countText)}. <span class="hint">(78 exam questions; the two biggest are split into smaller cards, so there are a few extra cards.)</span></p>
             ${(() => { const L = levelOf(S.xp); return `<p class="xp"><span class="xp-lvl">Level ${L.lvl}</span><span class="xp-bar" aria-hidden="true"><i style="width:${Math.round((100 * L.into) / L.need)}%"></i></span><span class="xp-n">${L.into} / ${L.need} XP</span></p>`; })()}
-            <p class="hero-stats"><span><b>${ES().filter((e) => isDown(e.id)).length}</b> of ${ES().length} bosses defeated</span><span><b>${mins((S.log && S.log[today()] && S.log[today()].secs) || 0)}</b> studied today</span></p>
+            <p class="hero-stats"><span><b>${uN(ES(), isDown)}</b> of ${uT(ES())} exam-question bosses defeated</span><span><b>${mins((S.log && S.log[today()] && S.log[today()].secs) || 0)}</b> studied today</span></p>
             <div class="actions">
               <button class="btn" data-act="draw">Draw from the jar</button>
               <a class="btn ghost" href="#/exam">Final boss: mock exam</a>
@@ -1222,8 +1227,8 @@
         <section class="roster">
           ${sectionTabs("essays")}
           <div class="roster-head">
-            <h2>The ${ES().length} essay bosses</h2>
-            <p>${ES().filter((e) => isDown(e.id)).length} of ${ES().length} defeated</p>
+            <h2>The ${uT(ES())} exam questions</h2>
+            <p>${uN(ES(), isDown)} of ${uT(ES())} defeated</p>
           </div>
           ${byTopic(ES(), lectureGroups)}
         </section>
