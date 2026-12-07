@@ -1419,3 +1419,14 @@ body.noform .pw-m code{display:none}
 .qc-hit{background:linear-gradient(transparent 55%,#f6d8a8 55%);color:#2f261d;font-weight:700;padding:0 .1rem}
 .qc-ask{margin:.7rem 0 0;font-size:1.05rem;color:#3b3228}
 .qc-peek{margin:.4rem 0 1rem;color:#8b5e4a}.qc-peek summary{cursor:pointer;font-size:.92rem}
+/* phone-friendly exam corner: nothing under ~16px */
+.xc-sec,.xc-sec p,.xc-sec .hint,.xc-sec .lede{font-size:1.05rem;line-height:1.55}
+.xc-sec .oral-q{margin:.5rem 0;border:1px solid #ecd3d0;border-radius:12px;background:#fff;padding:.2rem .8rem}
+.xc-sec .oral-q summary{font-size:1.08rem;font-weight:700;padding:.7rem 0;cursor:pointer;color:#3b3228}
+.xc-sec .oral-a{font-size:1.05rem}
+.xc-sec .qc-peek summary,.qc-peek summary{font-size:1.02rem;padding:.5rem 0}
+.xc-tick{font-size:1.08rem;padding:.7rem .8rem;min-height:48px}
+.xc-sec .rv-fact{font-size:1.12rem}
+.xc-sec .tb-q{font-size:1.1rem}
+.xc-n{font-size:.95rem}
+@media (max-width:600px){.xc-sec{padding:.9rem .9rem}.xc-sec h2{font-size:1.7rem}.qc-q{font-size:1.1rem}.call-room .hint,.call-room .lede,.call-room p{font-size:1.04rem}}

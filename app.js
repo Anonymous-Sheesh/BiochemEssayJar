@@ -462,6 +462,26 @@
     return out + esc(text.slice(last));
   };
 
+  /* Every exam-needed ("pass") fact must be in the story too: if a story skips one, add it to the matching scene as a "must know" line. */
+  C.essays.forEach((e) => {
+    [window.SPICY, window.CLEAN].forEach((set) => {
+      const st = set && set[e.id]; if (!Array.isArray(st) || !st.length || st.__aug) return;
+      const secs = e.sections || [], off = st.length === secs.length ? 0 : 1;
+      const add = st.map(() => []);
+      secs.forEach((sec, si) => (sec.atoms || []).forEach((a) => {
+        if (a.tier !== "pass") return;
+        const all = st.join(" ").toLowerCase(), ks = String(a.k || "").split("|").map((k) => k.trim()).filter(Boolean);
+        if (!ks.length || ks.some((k) => all.includes(k.toLowerCase()))) return;
+        let txt = String(a.s).trim();
+        const hit = ks.find((k) => txt.toLowerCase().includes(k.toLowerCase()));
+        if (hit) { const i = txt.toLowerCase().indexOf(hit.toLowerCase()); txt = txt.slice(0, i) + "**" + txt.slice(i, i + hit.length) + "**" + txt.slice(i + hit.length); }
+        else txt = "**" + ks[0] + "**: " + txt;
+        add[Math.min(st.length - 1, Math.max(0, si - off))].push(txt);
+      }));
+      add.forEach((xs, i) => { if (xs.length) st[i] = st[i] + " Must know: " + xs.join(" "); });
+      Object.defineProperty(st, "__aug", { value: true });
+    });
+  });
   /* ---------- essays ---------- */
   const E = {};
   C.essays.forEach((e) => {
@@ -3567,7 +3587,8 @@
     const told = new Set(wordsOf(String(story || "").replace(/<[^>]+>/g, " ")).map((w) => w.slice(0, 5)));
     const heard = String(e.chain || "").split(" → ").filter((l) => { const ws = wordsOf(l).map((w) => w.slice(0, 5)); return ws.length >= 2 && ws.filter((w) => told.has(w)).length / ws.length >= 0.85 && (l.match(/\d+/g) || []).every((n) => story.includes(n)); });
     const sents = String(story || "").replace(/<[^>]+>/g, " ").split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter((x) => x.length > 40 && x.length < 220);
-    const pool = heard.length ? heard : sents, fact = pool.length ? pool[(id * 7) % pool.length] : "";
+    const passS = (e.sections || []).flatMap((x) => x.atoms || []).filter((a) => a.tier === "pass" && String(a.s).length > 40).map((a) => a.s);
+    const pool = passS.length ? passS : heard.length ? heard : sents, fact = pool.length ? pool[(id * 7) % pool.length] : "";
     return `${rap}<section class="xc-sec xc-exam">
       <h2>Exam time: you're the examiner ♡</h2>
       <div class="xc-step"><p class="xc-n">Step 1</p><p><b>Read him this question out loud, twice, slowly:</b></p>${titleBar(e)}
@@ -3575,7 +3596,7 @@
       ${(() => {
         const oq = (e.oral || []).map(([q, a], k) => ({ q, a, k, ok: (() => { const ws = wordsOf(a).map((w) => w.slice(0, 5)); return ws.length && ws.filter((w) => told.has(w)).length / ws.length >= 0.6; })() }));
         const row = (o) => `<details class="oral-q"><summary>${esc(o.q)}</summary><p class="oral-a"><b>He should mention:</b> ${spicyHTML(o.a)}</p>${cb("o" + o.k, "He got it")}</details>`;
-        const inS = oq.filter((o) => o.ok), extra = oq.filter((o) => !o.ok);
+        const inS = oq, extra = [];
         if (!oq.length) return "";
         return `<div class="xc-step"><p class="xc-n">Step 2</p><p><b>Ask him these like a strict professor.</b> Tap a question to see what he should say.</p>
           ${inS.length ? inS.map(row).join("") : `<p class="hint">Tonight's story doesn't cover the oral questions for this one, so skip to Step 3.</p>`}
