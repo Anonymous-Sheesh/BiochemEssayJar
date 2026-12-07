@@ -1754,7 +1754,7 @@
             <div class="actions"><button class="btn" data-c="open" ${picked.size ? "" : "disabled"}>Start tonight's date (about ${mins} min)</button></div>
             <p class="hint">Send her the room link when it opens. She doesn't need an account.</p>
           </section>
-          <details class="fold"><summary>Change what we study tonight</summary>
+          <details class="fold" id="callPickFold" ${window.__callFoldOpen ? "open" : ""}><summary>Change what we study tonight</summary>
           ${(() => { const st = callStats(), dl = diff(today(), S.exam); return `<div class="kpis call-kpis">
             <div><b>${st.solid}/${st.total}</b><span>solid (exam-ready)</span></div>
             <div><b>${st.started}/${st.total}</b><span>started</span></div>
@@ -3556,6 +3556,7 @@
   };
   // On-call exam corner (her screen): local ticks that survive re-renders
   const examTicks = {};
+  document.addEventListener("toggle", (ev) => { if (ev.target && ev.target.id === "callPickFold") window.__callFoldOpen = ev.target.open; }, true);
   document.addEventListener("change", (ev) => { const c = ev.target.closest && ev.target.closest("[data-xt]"); if (c) examTicks[c.dataset.xt] = c.checked; });
   const examPanel = (id, host, story = "") => {
     const e = E[id]; if (!e) return "";
