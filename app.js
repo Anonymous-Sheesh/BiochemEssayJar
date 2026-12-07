@@ -886,7 +886,14 @@
 
   // The plan: everything not learned yet in this topic, spread evenly over the days left
   // (the last day before the exam is kept for review). Order: each item's planned day, essays before pathways.
-  const planOrder = (a, b) => ((a.day || 99) - (b.day || 99)) || (isPW(a) - isPW(b)) || (a.id - b.id);
+  // Learning order = basics first: syllabus order (1 → 78), each exam pathway right after the essay that explains it.
+  const PW_AFTER = { 1: 18, 2: 20, 3: 20, 4: 23, 5: 24, 6: 21, 7: 22, 8: 22, 9: 28, 10: 30, 11: 33, 12: 41, 13: 40, 14: 50, 15: 49, 16: 47 };
+  const ordOf = (e) => {
+    if (isPW(e)) return (PW_AFTER[e.num] || 99) + 0.5 + e.num / 100;
+    const n = parseFloat(e.num) || 99; const sub = /b$/.test(String(e.num)) ? 0.05 : 0;
+    return n === 46 ? 45.6 : n + sub;   // diabetes after integration of metabolism
+  };
+  const planOrder = (a, b) => (ordOf(a) - ordOf(b)) || (a.id - b.id);
   const planInfo = () => {
     const t = today(), items = [...ES(), ...PWT()];
     const todo = items.filter((e) => !isLearned(e.id)).sort(planOrder);
@@ -894,6 +901,25 @@
     const left = daysLeft(), days = left > 10 ? Math.floor(left * 0.85) : left > 1 ? left - 1 : left < 0 ? 7 : 1; // last ~15% of days kept for review and mock exams
     const quota = todo.length ? Math.max(1, Math.ceil((todo.length + doneToday) / days)) : 0;
     return { todo, doneToday, days, quota, perDay: quota, newToday: todo.slice(0, Math.max(0, quota - doneToday)) };
+  };
+  // Learning path: every exam item in basics-first order, split into days until the exam.
+  const viewPath = () => {
+    const items = [...ES(), ...PWT()].sort(planOrder), plan = planInfo(), per = Math.max(1, plan.perDay || 1);
+    const todo = items.filter((e) => !isLearned(e.id)), done = items.length - todo.length;
+    const nextId = todo[0] && todo[0].id;
+    const days = []; todo.forEach((e, i) => { const d = Math.floor(i / per); (days[d] = days[d] || []).push(e); });
+    const row = (e) => `<li class="pp-row${isLearned(e.id) ? " done" : ""}${e.id === nextId ? " next" : ""}">
+        <span class="pp-n">${esc(qn(e))}</span>
+        <a href="#/${!isPW(e) && (e.baby || e.cast) ? "chapter" : "study"}/${e.id}">${esc(e.q)}</a>
+        ${e.id === nextId ? `<a class="btn small" href="#/learn/${e.id}">Start here</a>` : isLearned(e.id) ? "<span class=\"pp-tick\">✓</span>" : ""}</li>`;
+    app.innerHTML = `${topbar()}
+      <main class="wrap path">
+        ${guestNotice()}${topicTabs()}
+        <h1>Your learning path</h1>
+        <p class="lede">Everything the final can ask, in the order to learn it: basics first, and each pathway right after the essay that explains it. ${done} of ${items.length} done. ${todo.length ? `About <b>${per}</b> a day keeps you on track for your exam date.` : "All learned: now review and do mock exams."}</p>
+        ${days.map((d, i) => `<section class="block"><h2>${i === 0 ? "Today" : i === 1 ? "Tomorrow" : "Day " + (i + 1)}</h2><ol class="pp-list">${d.map(row).join("")}</ol></section>`).join("")}
+        ${done ? `<details class="fold"><summary>Already learned (${done})</summary><ol class="pp-list">${items.filter((e) => isLearned(e.id)).map(row).join("")}</ol></details>` : ""}
+      </main>${footer()}`;
   };
   const todayList = () => {
     const t = today();
@@ -1166,6 +1192,7 @@
         </form>` : ""}
         ${topicTabs()}
         ${toughLove()}
+        <p><a class="btn" href="#/path">Your learning path: what to learn today, in order →</a></p>
         <section class="hero">
           <div class="hero-text">
             <h1>${esc(C.title)}</h1>
@@ -1669,8 +1696,15 @@
   const mask = (w) => w.split(/(\s+)/).map((p) => /\s/.test(p) ? p : p.length <= 2 ? p[0] + "_".repeat(p.length - 1) : p[0] + "_".repeat(p.length - 1)).join("");
   const hearts = (s) => "❤️".repeat(Math.round(s * 5)) + "🤍".repeat(5 - Math.round(s * 5));
   const tellSecs = (id) => Math.max(60, Math.min(180, callTerms(id).length * 7));
-  const callEssays = () => ES().filter((e) => window.CLEAN && window.CLEAN[e.id]);
+  const callEssays = () => ES().filter((e) => window.CLEAN && window.CLEAN[e.id]).sort(planOrder);
 
+  // Partner-study prompts: elaboration ("why?"), retrieval, spaced feedback, affect. One line each, no extra steps.
+  const LOVE = {
+    read: ["Pause once in the middle and ask him: “why does that happen?” Explaining the why glues it in.", "Make one step sound dramatic or silly. Weird = memorable.", "Point at the picture while you read that part: words + picture stick twice as well.", "Read the bold words a little slower and louder."],
+    win: ["He earned a reward: a voice note, a cute name, or 30 seconds of compliments ♡", "Ask him one 'what if it breaks?' question (the disease) before you press Next.", "Tell him which part he explained best. Specific praise sticks.", "Kiss emoji, then Next. Momentum matters."],
+    miss: ["Read only the missed words back to him and let him say each one in a sentence.", "No pressure: it comes back later. Give him one hint and a hug emoji.", "Ask him to explain the missed step to you like you're 5.", "Turn one missed word into a silly sentence about the two of you."]
+  };
+  const loveTip = (k, n) => { const xs = LOVE[k]; return "♡ " + xs[Math.abs(Number(n) || 0) % xs.length]; };
   const viewCallSetup = () => {
     if (!ONLINE) {
       app.innerHTML = `${topbar()}<main class="wrap"><h1 class="page-title">On call</h1><p class="callout">On call needs accounts switched on (the owner sets up the online part). Until then it can’t link two phones.</p></main>${footer()}`;
@@ -1684,7 +1718,7 @@
     const all = callEssays();
     const due = all.filter((e) => callDue(e.id));
     const fresh = all.filter((e) => !callRec(e.id));
-    let nNew = Math.min(4, fresh.length), testFirst = false;
+    let nNew = Math.min(Math.max(2, planInfo().perDay || 3), 8, fresh.length), testFirst = false;
     const picked = new Set();
     const pickDefault = () => { picked.clear(); due.forEach((e) => picked.add(e.id)); fresh.slice(0, nNew).forEach((e) => picked.add(e.id)); };
     pickDefault();
@@ -1698,8 +1732,16 @@
             <button type="button" data-c="clean" aria-selected="${callStyle === "clean"}">Clean stories</button>
             <button type="button" data-c="spicy" aria-selected="${callStyle === "spicy"}">Spicy stories 18+</button>
           </div>
-          <h1 class="page-title">Learn the stories together</h1>
+          <h1 class="page-title">Date night: learn it together ♡</h1>
           ${topicTabs()}
+          <section class="tonight">
+            <h2>Tonight's date</h2>
+            <p>${due.length ? `<b>${due.length}</b> to review first, then ` : ""}the next <b>${Math.min(nNew, fresh.length)}</b> in your learning path:</p>
+            <ol class="pp-list">${[...picked].map((id) => E[id]).filter(Boolean).sort(planOrder).map((e) => `<li class="pp-row"><span class="pp-n">${esc(qn(e))}</span><span>${esc(callTitle(e.id))}</span>${callDue(e.id) ? `<span class="tag">review</span>` : ""}</li>`).join("")}</ol>
+            <div class="actions"><button class="btn" data-c="open" ${picked.size ? "" : "disabled"}>Start tonight's date (about ${mins} min)</button></div>
+            <p class="hint">Send her the room link when it opens. She doesn't need an account.</p>
+          </section>
+          <details class="fold"><summary>Change what we study tonight</summary>
           ${(() => { const st = callStats(), dl = diff(today(), S.exam); return `<div class="kpis call-kpis">
             <div><b>${st.solid}/${st.total}</b><span>solid (exam-ready)</span></div>
             <div><b>${st.started}/${st.total}</b><span>started</span></div>
@@ -1728,8 +1770,7 @@
           }).join("")}</div>`)}
           <div class="actions">
             <button class="btn" data-c="open" ${picked.size ? "" : "disabled"}>Open the room (${picked.size} ${picked.size === 1 ? "story" : "stories"}, about ${mins} min)</button>
-          </div>
-          <p class="hint">She doesn’t need an account: she just opens the link you send her.</p>
+          </div></details>
         </main>
         ${footer()}`;
     };
@@ -1942,7 +1983,7 @@
           const title = `<p class="meta">${qn(e)} · ${esc(tag)}</p><h1 class="call-title">${esc(callTitle(it.id))}</h1><p class="call-q">${esc(e.q)}</p>`;
           if (P.phase === "read") inner = host
             ? `${head}${title}<p class="lede">Listen while she reads it. Picture each scene: every bit of the story is a real step.</p><div class="lf-story spicy">${storyHTML(it.id)}</div>${picsHTML(E[it.id])}`
-            : `${head}${title}<p class="lede"><b>Read this to him out loud.</b> Slowly, with feeling. The highlighted words are the ones he has to say back.</p><div class="lf-story spicy">${storyHTML(it.id)}</div>${picsHTML(E[it.id])}${teaseHTML(it.id)}
+            : `${head}${title}<p class="lede"><b>Read this to him out loud</b>, slowly, like a bedtime story ♡ The highlighted words are the ones he has to say back.</p><p class="love-tip">${loveTip("read", it.id + P.i)}</p><div class="lf-story spicy">${storyHTML(it.id)}</div>${picsHTML(E[it.id])}${teaseHTML(it.id)}
                <div class="actions">${canBack() ? `<button class="btn ghost" data-k="back">← Back</button>` : ""}<button class="btn" data-k="tell">Done reading: now he tells it</button></div>`;
           if (P.phase === "tell") {
             const secs = tellSecs(it.id), left = Math.max(0, secs - Math.floor((Date.now() - startOf(P.i + ":tell")) / 1000));
@@ -1954,7 +1995,7 @@
                  <p class="call-count">She’s heard <b>${tapped.length}</b> of ${terms.length} key words</p>
                  ${hints.length ? `<div class="call-hints"><p class="ch-h">She’s asking 💭:</p>${hints.map((h) => `<p class="hintq">${esc(h)}</p>`).join("")}</div>` : ""}`
               : `${head}${title}<div class="call-timer${left <= 10 ? " low" : ""}">${mmss(left)}</div>
-                 <p class="lede"><b>He tells it now.</b> Tap each highlighted word as he says it (near enough counts). Tap again to undo.</p>
+                 <p class="lede"><b>Your turn to listen ♡</b> He tells it from memory. Tap each highlighted word as he says it (near enough counts). Don't help yet: the struggle is what makes it stick.</p>
                  <div class="lf-story spicy chips">${storyHTML(it.id, { chips: true })}</div>
                  <p class="call-count"><b>${tapped.length}</b> of ${terms.length}</p>
                  <div class="actions">${canBack() ? `<button class="btn ghost" data-k="back">← Back</button>` : ""}${it.kind === "review" && H.testFirst ? `<button class="btn ghost" data-k="readfirst">He’s lost: read it first</button>` : ""}<button class="btn ghost" data-k="hint" aria-expanded="${!!hintOpen}">${hintOpen ? "Close hints" : "Give a hint"}</button><button class="btn" data-k="done">He’s finished</button></div>
@@ -1965,6 +2006,7 @@
             const back = s < 0.8 && it.kind !== "again";
             inner = `${head}${title}<div class="call-score">${hearts(s)}<b>${Math.round(s * 100)}%</b></div>
               <p class="lede">${s >= 0.95 ? "Perfect. He knows this one." : s >= 0.8 ? "Good enough to pass. It comes back in a couple of days." : back ? "Not yet. This one comes back later tonight." : "Still shaky. It comes back tomorrow."}</p>
+              ${host ? "" : `<p class="love-tip">${loveTip(s >= 0.8 ? "win" : "miss", it.id + P.i)}</p>`}
               ${missed.length ? `<p class="hint">Missed:</p><div class="call-missed">${missed.map((m) => `<span>${esc(m.w)}</span>`).join("")}</div>` : ""}
               ${host ? "" : `<div class="actions"><button class="btn ghost" data-k="back">← Back</button>${E[it.id] && E[it.id].rapid ? `<button class="btn ghost" data-k="rapid" aria-expanded="${rapidOpen}">${rapidOpen ? "Close rapid-fire" : "Rapid-fire round"}</button>` : ""}${E[it.id] && (E[it.id].oral || E[it.id].rapport) ? `<button class="btn ghost" data-k="oral" aria-expanded="${oralOpen}">${oralOpen ? "Close oral round" : "Oral exam + rapport"}</button>` : ""}<button class="btn" data-k="next">${P.i + 1 >= P.queue.length ? "Finish" : "Next story"}</button></div>${rapidOpen ? rapidPanel(it.id) : ""}${oralOpen ? `<div class="call-rapid"><p class="hp-h">You're the examiner now. Ask, let him answer fully, then check against the answer.</p>${oralHTML(E[it.id])}${E[it.id].rapport ? `<p class="hp-h">Professional rapport (which teacher, which topic)</p>${rapportHTML(E[it.id])}` : ""}${E[it.id].fun ? `<p class="hp-h">Couple challenge</p>${funHTML(E[it.id])}` : ""}</div>` : ""}`}`;
           }
@@ -4162,6 +4204,7 @@
     if (view === "chapter" && e) return viewChapter(e);
     if (view === "rapid") return viewRapid(arg);
     if (view === "strategy") return viewStrategy();
+    if (view === "path") return viewPath();
     if (view === "users") return viewUsers();
     if (view === "login") return viewLogin();
     if (view === "account") return viewAccount();
