@@ -313,7 +313,7 @@
     ],
     baby: [["Neutrophils: chemical warriors", "They swallow bacteria and then flood them with toxic oxygen: NADPH oxidase makes superoxide, which becomes H₂O₂ and then bleach (HOCl) via myeloperoxidase. That's the 'respiratory burst'."], ["Collateral damage", "Neutrophil enzymes (elastase, MMPs) and their ROS can damage our own tissues — that's part of why smokers' lungs get emphysema."], ["Lymphocytes", "B cells make antibodies, T cells kill infected cells or give orders. They need lots of glucose and glutamine when activated."], ["Platelets", "Tiny cell pieces that stick, clump and release signals. They make thromboxane A₂; aspirin blocks it for the platelet's whole life."]],
     oral: [["Metabolism of leukocytes.", "Neutrophil respiratory burst (NADPH oxidase, SOD, MPO, HOCl, PPP), granule enzymes, CGD; eosinophils, basophils, monocytes/macrophages; lymphocyte metabolism and ADA-SCID."], ["Biochemistry of platelets.", "Structure, granules, adhesion and aggregation receptors, activation signals, TXA₂ vs PGI₂, antiplatelet drugs."]],
-    fun: ["Weapons check: she names a leukocyte, you name its main chemical weapon."], rapport: [["Prof. Tatyana Vlaykova & Asst. Prof. Elina Aleksandrova", "Neutrophil proteases", "Neutrophil elastase and MMP-8 break down lung matrix; serum MMP-8 has been studied as a marker of non-eosinophilic (neutrophilic) asthma."]]
+    fun: ["Weapons check: she names a leukocyte, you name its main chemical weapon."], rapport: [["Prof. Tatyana Vlaykova & Assoc. Prof. Tanya Tacheva", "Neutrophil proteases", "Neutrophil elastase and MMP-8 break down lung matrix; serum MMP-8 has been studied as a marker of non-eosinophilic (neutrophilic) asthma."]]
   }));
 
   E.push(T({ id: 721, num: "71", lecture: "F71", day: 11,

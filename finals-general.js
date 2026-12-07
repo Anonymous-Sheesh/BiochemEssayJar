@@ -1475,7 +1475,7 @@
   // Exam technique page (#/strategy)
   window.STRATEGY = [
     { h: "Professional rapport: the honest version", li: [
-      "**Know who's in front of you.** Prof. Vlaykova's research: COPD and asthma genetics, proteases and antiproteases (MMPs, α1-antitrypsin), oxidative stress, xenobiotic-metabolising enzymes (GST, P450), cancer markers, MTHFR/folate. Assoc. Prof. Tacheva works with her on the same COPD/asthma, MMP and inflammation markers, plus metabolic topics (leptin, obesity, fructose loading). Asst. Prof. Aleksandrova runs your practicals: for every pathway she expects **formulas, cofactors, metabolite and enzyme names**.",
+      "**Know who's in front of you.** Prof. Vlaykova's research: COPD and asthma genetics, proteases and antiproteases (MMPs, α1-antitrypsin), oxidative stress, xenobiotic-metabolising enzymes (GST, P450), cancer markers, MTHFR/folate. Assoc. Prof. Tacheva works with her on the same COPD/asthma, MMP and inflammation markers, plus metabolic topics (leptin, obesity, fructose loading).",
       "**Academic alignment (the strongest move).** When it fits, end an answer with one clinical line in their field: PPP → NADPH keeps glutathione reduced, the defence against oxidants in smokers' lungs and in tumours; α1-antitrypsin → emphysema; folate → MTHFR and homocysteine; P450 → GST phase II. Each chapter's **Exam angle** and **Oral exam drill** give you the line. It shows you understood why the pathway matters, which is what examiners reward.",
       "**Talk like a story, then add detail.** Open with the big picture in two sentences, then go step by step while drawing. It's clear, it's calm, and it keeps you on track.",
       "**Pace.** Speak at a calm pace that matches the examiner's: if they're brisk, be concise; if they're slow and detailed, take your time. Don't copy gestures on purpose; examiners notice and it looks odd. Normal eye contact and a steady voice do the job.",
@@ -1483,7 +1483,7 @@
       "**Afterwards.** Once grades are final, a short thank-you to the department for a lecture that genuinely helped is polite. Don't mention or ask about your grade. If it isn't sincere, skip it."
     ] },
     { h: "Your exam format (from the course posts)", li: [
-      "The final has a **stop-test** (MCQ) first. You normally need **10 correct** to pass it; students who failed or missed colloquia and then scored under half on the summary test need **13** (and **15** if it happens again next semester). Check with Asst. Prof. Aleksandrova which number applies to you.",
+      "The final has a **stop-test** (MCQ) first. You normally need **10 correct** to pass it; students who failed or missed colloquia and then scored under half on the summary test need **13** (and **15** if it happens again next semester). Check with your practical-class teacher which number applies to you.",
       "Only after passing the written part do you go to the oral. Grades follow the syllabus numbering, which this app now uses (PE1–BE16, with PE2a/b and PE9a/b where one syllabus topic has two chapters).",
       "Colloquium 1 was MCQ on topics 1–11 and colloquium 2 MCQ on 12–16, so Section I is mostly tested by precise facts: drill the **Rapid-fire** tables.",
       "For vitamins the seminar asked for the **formula of the free and the cofactor form** of each one; the Draw box of PE10 lists them."
