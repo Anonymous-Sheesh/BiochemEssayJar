@@ -1604,7 +1604,7 @@
     };
 
     const go = (phase) => { L.phase = phase; backNote = ""; render(); persist(); };
-    const quizThenExplain = () => { const sp = spicyFor(e); mcqGate(sp && sp[L.part] ? [sp[L.part]] : [], 3, "Warm-up: " + (parts[L.part].label || "this part"), () => toExplain()); };
+    const quizThenExplain = () => { const sp = spicyFor(e), au = ((window.MCQ || {})[e.id] || []).filter((x) => x.part === L.part); mcqGate(au.length ? { authored: au } : sp && sp[L.part] ? [sp[L.part]] : [], 3, "Warm-up: " + (parts[L.part].label || "this part"), () => toExplain()); };
     const toRead = () => { go("read"); runStep(parts[L.part].read, () => quizThenExplain()); };
     const toExplain = () => { go("explain"); runStep(parts[L.part].explain, () => check()); };
     const text = () => { const t = app.querySelector("#lfBox"); return t ? t.value : ""; };
@@ -2022,10 +2022,10 @@
             : `${head}${title}<p class="lede"><b>First read him the exam question above, word for word.</b> Then read this story to him out loud, slowly, like a bedtime story ♡ The highlighted words are the ones he has to say back.</p><p class="love-tip">${loveTip("read", it.id + P.i)}</p><div class="lf-story spicy">${storyHTML(it.id)}</div>${picsHTML(E[it.id])}${teaseHTML(it.id)}
                <div class="actions">${canBack() ? `<button class="btn ghost" data-k="back">← Back</button>` : ""}<button class="btn" data-k="tell">Done reading: now he tells it</button></div>`;
           if (P.phase === "tell") {
-            const secs = tellSecs(it.id), left = Math.max(0, secs - Math.floor((Date.now() - startOf(P.i + ":tell")) / 1000));
+            const secs = tellSecs(it.id) + 60, el = Math.floor((Date.now() - startOf(P.i + ":tell")) / 1000), warm = el < 60 && !tapped.length, left = Math.max(0, secs - Math.floor((Date.now() - startOf(P.i + ":tell")) / 1000));
             const hints = (P.hints[P.i] || []).filter((h) => typeof h === "string");
             const qk = it.id + ":" + P.i;
-            if (host && !window.__mqDone[qk]) { window.__mqDone[qk] = 1; setTimeout(() => mcqGate((storySet(callStyle) || {})[it.id] || [], 5, "Warm-up: " + callTitle(it.id), () => {}), 0); }
+            if (host && !window.__mqDone[qk]) { window.__mqDone[qk] = 1; setTimeout(() => mcqGate((window.MCQ || {})[it.id] ? { authored: window.MCQ[it.id] } : (storySet(callStyle) || {})[it.id] || [], 5, "Warm-up: " + callTitle(it.id), () => {}, (ev) => { H.mq = { k: qk, ...ev }; putMine(); }), 0); }
             inner = host
               ? `${head}${title}<div class="call-timer${left <= 10 ? " low" : ""}">${mmss(left)}</div>
                  <p class="lede"><b>Tell her the story</b>, from the start, in your own words. Say the key words out loud.</p>
@@ -2034,7 +2034,16 @@
                  <p class="call-count">She’s heard <b>${tapped.length}</b> of ${terms.length} key words</p>
                  ${hints.length ? `<div class="call-hints"><p class="ch-h">She’s asking 💭:</p>${hints.map((h) => `<p class="hintq">${esc(h)}</p>`).join("")}</div>` : ""}`
               : `${head}${title}<div class="call-timer${left <= 10 ? " low" : ""}">${mmss(left)}</div>
-                 <p class="lede"><b>Your turn to listen ♡</b> He tells it from memory. Tap each highlighted word as he says it (near enough counts). Don't help yet: the struggle is what makes it stick.</p>
+                 ${(() => {
+                   const mq = H && H.mq && H.mq.k === it.id + ":" + P.i ? H.mq : null;
+                   if (!mq && !warm) return "";
+                   if (mq && mq.t === "done") return tapped.length ? "" : `<div class="xc-sec mq-live"><h2>Warm-up done: ${mq.right} of ${mq.total} first try</h2><p>${mq.right === mq.total ? "You taught him well ♡" : "Listen extra closely for the ones he missed."} Now he tells it: tap each highlighted word he says.</p></div>`;
+                   const head = `<h2>Let's see how well you taught him ♡</h2><p>He's doing a quick warm-up quiz on what you just read. Watch him answer live (no helping!). Then he tells it and you tap.</p>`;
+                   if (!mq) return `<div class="xc-sec mq-live">${head}<p class="hint">Waiting for his first answer…</p></div>`;
+                   const opts = (mq.opts || []).map((o) => { const c = mq.t === "a" ? (o === mq.ans ? " ok" : o === mq.pick ? " no" : "") : ""; return `<span class="mq-o mq-chip${c}">${esc(o)}</span>`; }).join("");
+                   const verdict = mq.t === "a" ? (mq.ok ? `<p class="mq-fb">He picked <b>${esc(mq.pick)}</b>: right ✓</p>` : `<p class="mq-fb">He picked <b>${esc(mq.pick)}</b>: wrong, it's <b>${esc(mq.ans)}</b>. Tease him a little 😏</p>`) : `<p class="mq-fb">He's thinking…</p>`;
+                   return `<div class="xc-sec mq-live">${head}<p class="mq-k">Question ${mq.n} · ${mq.right} right so far</p><p class="mq-stem">${mq.stem}</p><div class="mq-opts">${opts}</div>${verdict}</div>`;
+                 })()}<p class="lede"><b>Your turn to listen ♡</b> He tells it from memory. Tap each highlighted word as he says it (near enough counts). Don't help yet: the struggle is what makes it stick.</p>
                  <div class="lf-story spicy chips">${storyHTML(it.id, { chips: true })}</div>
                  <p class="call-count"><b>${tapped.length}</b> of ${terms.length}</p>
                  <div class="actions">${canBack() ? `<button class="btn ghost" data-k="back">← Back</button>` : ""}${it.kind === "review" && H.testFirst ? `<button class="btn ghost" data-k="readfirst">He’s lost: read it first</button>` : ""}<button class="btn ghost" data-k="hint" aria-expanded="${!!hintOpen}">${hintOpen ? "Close hints" : "Give a hint"}</button><button class="btn" data-k="done">He’s finished</button></div>
@@ -3475,7 +3484,8 @@
   /* ===== Warm-up MCQ (retrieval practice with feedback, right after reading, before free recall).
      Questions are cloze sentences from the story you just read; the blank is a bold key word and the
      wrong options are other key words from the same essay (plausible lures). Wrong answers come back once. */
-  const mcqGate = (texts, n, title, onDone) => {
+  const mcqGate = (texts, n, title, onDone, onEvt = () => {}) => {
+    if (texts && texts.authored) return mcqAuthored(texts.authored, n, title, onDone, onEvt);
     const all = (Array.isArray(texts) ? texts : [texts]).filter(Boolean).join(" ");
     const keys = [...new Set((all.match(/\*\*([^*]+)\*\*/g) || []).map((x) => x.slice(2, -2).trim()).filter((x) => x.length > 1 && x.length < 40))];
     const sents = (Array.isArray(texts) ? texts : [texts]).filter(Boolean).join(" ").split(/(?<=[.!?])\s+(?=[A-Z*(])/).filter((x) => /\*\*[^*]+\*\*/.test(x) && x.length > 30);
@@ -3500,6 +3510,7 @@
     const show = () => {
       const q = queue.shift(); if (!q) return finish();
       asked++;
+      onEvt({ t: "q", stem: q.stem, opts: q.opts, n: asked, right });
       ov.innerHTML = `<div class="mq-card"><p class="mq-k">${esc(title)} · question ${Math.min(asked, qs.length + wrongOnce.size)}</p>
         <p class="mq-hint">Quick check before you say it: pick the missing word.</p>
         <p class="mq-stem">${q.stem}</p>
@@ -3509,15 +3520,47 @@
         const ok = b.dataset.o === q.ans;
         ov.querySelectorAll(".mq-o").forEach((x) => { x.disabled = true; if (x.dataset.o === q.ans) x.classList.add("ok"); });
         if (!ok) { b.classList.add("no"); if (!wrongOnce.has(q)) { wrongOnce.add(q); queue.push(q); } } else if (!wrongOnce.has(q)) right++;
+        onEvt({ t: "a", stem: q.stem, opts: q.opts, pick: b.dataset.o, ans: q.ans, ok, n: asked, right });
         ov.querySelector(".mq-fb").innerHTML = ok ? "Yes ✓" : `It's <b>${esc(q.ans)}</b>. Read the sentence once more; it comes back at the end.`;
         setTimeout(show, ok ? 700 : 2200);
       });
     };
     const finish = () => {
+      onEvt({ t: "done", right, total: qs.length });
       ov.innerHTML = `<div class="mq-card"><p class="mq-k">${esc(title)}</p><h2 class="mq-done">${right} of ${qs.length} first try</h2>
         <p class="mq-hint">${right === qs.length ? "Sharp. Now say it all, in order." : "The ones you missed are the words to say carefully now."}</p>
         <div class="actions"><button class="btn mq-go">Now say it</button></div></div>`;
       ov.querySelector(".mq-go").onclick = close;
+    };
+    show();
+  };
+  const mcqAuthored = (list, n, title, onDone, onEvt) => {
+    const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const qs = shuffle(list.slice()).slice(0, n).map((x) => { const opts = shuffle(x.o.slice()); return { stem: esc(x.q), ans: x.o[x.a], opts, why: x.why || "" }; });
+    if (!qs.length) return onDone();
+    const queue = qs.slice(), wrongOnce = new Set(); let right = 0, asked = 0;
+    const ov = document.createElement("div"); ov.className = "mq-ov"; document.body.appendChild(ov);
+    const show = () => {
+      const q = queue.shift(); if (!q) return finish();
+      asked++; onEvt({ t: "q", stem: q.stem, opts: q.opts, n: asked, right });
+      ov.innerHTML = `<div class="mq-card"><p class="mq-k">${esc(title)} · question ${asked}</p><p class="mq-hint">Think it through, then pick.</p>
+        <p class="mq-stem">${q.stem}</p><div class="mq-opts">${q.opts.map((o, i) => `<button class="mq-o" data-i="${i}">${esc(o)}</button>`).join("")}</div>
+        <p class="mq-fb" aria-live="polite"></p><div class="actions mq-nextw" hidden><button class="btn mq-next">Next</button></div></div>`;
+      ov.querySelectorAll(".mq-o").forEach((b) => b.onclick = () => {
+        const pick = q.opts[+b.dataset.i], ok = pick === q.ans;
+        ov.querySelectorAll(".mq-o").forEach((x) => { x.disabled = true; if (q.opts[+x.dataset.i] === q.ans) x.classList.add("ok"); });
+        if (!ok) { b.classList.add("no"); if (!wrongOnce.has(q)) { wrongOnce.add(q); queue.push(q); } } else if (!wrongOnce.has(q)) right++;
+        onEvt({ t: "a", stem: q.stem, opts: q.opts, pick, ans: q.ans, ok, n: asked, right });
+        ov.querySelector(".mq-fb").innerHTML = (ok ? "<b>Yes ✓</b> " : "<b>Not quite.</b> ") + esc(q.why) + (ok ? "" : " (It comes back at the end.)");
+        ov.querySelector(".mq-nextw").hidden = false; ov.querySelector(".mq-next").onclick = show;
+      });
+    };
+    const finish = () => {
+      onEvt({ t: "done", right, total: qs.length });
+      ov.innerHTML = `<div class="mq-card"><p class="mq-k">${esc(title)}</p><h2 class="mq-done">${right} of ${qs.length} first try</h2>
+        <p class="mq-hint">${right === qs.length ? "You understand it. Now say it in order." : "Use those explanations when you say it now."}</p>
+        <div class="actions"><button class="btn mq-go">Now say it</button></div></div>`;
+      ov.querySelector(".mq-go").onclick = () => { ov.remove(); onDone(); };
     };
     show();
   };
