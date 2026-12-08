@@ -1527,6 +1527,7 @@
         <p class="hint">Teach it to a friend, in order, in your own words: what happens and why. Short phrases and arrows (Tab) are fine. ${idxOf(L.part).length} steps to cover.</p>
         ${L.part ? `<p class="lf-from">Start from: ${esc(links[P.from - 1])}</p>` : ""}
         ${box("Start talking…")}
+        <details class="qc-peek lf-hints"><summary>Mind blank? Show the first words of each step</summary><ol>${idxOf(L.part).map((i) => `<li>${esc(String(links[i]).split(/\s+/).slice(0, 3).join(" "))}…</li>`).join("")}</ol><p class="hint">Use them as a ladder: say the full step and why it leads to the next.</p></details>
         <div class="actions"><button class="btn" data-l="check">Check <kbd>ctrl ↵</kbd></button></div>`;
       if (L.phase === "result" || L.phase === "fixresult") {
         const idx = L.phase === "result" ? idxOf(L.part) : L.fixIdx;
@@ -1604,7 +1605,7 @@
     };
 
     const go = (phase) => { L.phase = phase; backNote = ""; render(); persist(); };
-    const quizThenExplain = () => { const sp = spicyFor(e), au = ((window.MCQ || {})[e.id] || []).filter((x) => x.part === L.part); mcqGate(au.length ? { authored: au } : sp && sp[L.part] ? [sp[L.part]] : [], 3, "Warm-up: " + (parts[L.part].label || "this part"), () => toExplain()); };
+    const quizThenExplain = () => { const sp = spicyFor(e), au = ((window.MCQ || {})[e.id] || []).filter((x) => x.part === L.part); mcqGate(au.length ? { authored: au } : sp && sp[L.part] ? [sp[L.part]] : [], 3, "Warm-up: " + (parts[L.part].label || "this part"), () => orderGame(idxOf(L.part).map((i) => links[i]), parts[L.part].label || "This part", () => toExplain())); };
     const toRead = () => { go("read"); runStep(parts[L.part].read, () => quizThenExplain()); };
     const toExplain = () => { go("explain"); runStep(parts[L.part].explain, () => check()); };
     const text = () => { const t = app.querySelector("#lfBox"); return t ? t.value : ""; };
@@ -3562,6 +3563,31 @@
       ov.querySelector(".mq-go").onclick = () => { ov.remove(); onDone(); };
     };
     show();
+  };
+  /* ===== Build-it step between the quiz and writing (scaffolded retrieval):
+     rebuild the chain of steps in the right order (each step causes the next), with a "why" nudge on mistakes.
+     Ordering forces you to understand cause → effect, not recite words, and makes free writing much easier. */
+  const orderGame = (steps, title, onDone) => {
+    let all = steps.filter(Boolean).map((t, i) => ({ t: String(t), i }));
+    if (all.length < 3) return onDone();
+    if (all.length > 7) { const k = all.length / 7; all = Array.from({ length: 7 }, (_, j) => all[Math.floor(j * k)]); all.forEach((x, j) => (x.i = j)); }
+    const left = all.slice().sort(() => Math.random() - 0.5); let next = 0, slips = 0;
+    const ov = document.createElement("div"); ov.className = "mq-ov"; document.body.appendChild(ov);
+    const draw = (msg = "") => {
+      ov.innerHTML = `<div class="mq-card"><p class="mq-k">${esc(title)} · build the story</p>
+        <p class="mq-hint">Tap the steps <b>in the order they happen</b>. Each step causes the next, so ask: what has to happen first?</p>
+        <ol class="og-done">${all.slice(0, next).map((x) => `<li>${esc(x.t)}</li>`).join("")}${next < all.length ? `<li class="og-slot">step ${next + 1}?</li>` : ""}</ol>
+        <div class="mq-opts">${left.filter((x) => x.i >= next).map((x) => `<button class="mq-o" data-og="${x.i}">${esc(x.t)}</button>`).join("")}</div>
+        <p class="mq-fb">${msg}</p>
+        ${next >= all.length ? `<div class="actions"><button class="btn mq-go">${slips ? "Got the order. Now write it" : "Perfect order. Now write it"}</button></div>` : ""}</div>`;
+      ov.querySelectorAll("[data-og]").forEach((b) => b.onclick = () => {
+        const i = +b.dataset.og;
+        if (i === next) { next++; draw(next >= all.length ? "That's the whole chain ✓" : "Yes ✓ What does that lead to?"); }
+        else { slips++; b.classList.add("no"); setTimeout(() => b.classList.remove("no"), 600); ov.querySelector(".mq-fb").innerHTML = `Not yet. It comes after <b>${esc((all[next - 1] || { t: "the start" }).t.slice(0, 60))}</b>…, so what must happen right after that?`; }
+      });
+      const go = ov.querySelector(".mq-go"); if (go) go.onclick = () => { ov.remove(); onDone(); };
+    };
+    draw();
   };
   window.__mqDone = window.__mqDone || {};
   /* ===== Title-as-cue system (encoding specificity + successive relearning) =====
