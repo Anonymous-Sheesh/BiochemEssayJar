@@ -1237,7 +1237,7 @@
           <button class="jar-btn" data-act="draw" aria-label="Draw an essay from the jar">${jarSVG()}</button>
         </section>
 
-        ${dailyPanel()}
+        ${relearnPanel()}${dailyPanel()}
 
         <section class="panel today">
           <h2>Today</h2>
@@ -1605,7 +1605,12 @@
     };
 
     const go = (phase) => { L.phase = phase; backNote = ""; render(); persist(); };
-    const quizThenExplain = () => { const sp = spicyFor(e), au = ((window.MCQ || {})[e.id] || []).filter((x) => x.part === L.part); mcqGate(au.length ? { authored: au } : sp && sp[L.part] ? [sp[L.part]] : [], 3, "Warm-up: " + (parts[L.part].label || "this part"), () => orderGame(idxOf(L.part).map((i) => links[i]), parts[L.part].label || "This part", () => toExplain())); };
+    const quizThenExplain = () => {
+      const sp = spicyFor(e) || [], au = ((window.MCQ || {})[e.id] || []).filter((x) => x.part === L.part);
+      const allKeys = [...new Set(sp.join(" ").match(/\*\*([^*]+)\*\*/g) || [])].map((x) => x.slice(2, -2).trim());
+      practiceRound({ steps: idxOf(L.part).map((i) => links[i]), story: sp[L.part] || "", allKeys, authored: au, title: parts[L.part].label || "This part" },
+        () => orderGame(idxOf(L.part).map((i) => links[i]), parts[L.part].label || "This part", () => toExplain()));
+    };
     const toRead = () => { go("read"); runStep(parts[L.part].read, () => quizThenExplain()); };
     const toExplain = () => { go("explain"); runStep(parts[L.part].explain, () => check()); };
     const text = () => { const t = app.querySelector("#lfBox"); return t ? t.value : ""; };
@@ -2030,10 +2035,10 @@
             : `${head}${title}<p class="lede"><b>First read him the exam question above, word for word.</b> Then read this story to him out loud, slowly, like a bedtime story ♡ The highlighted words are the ones he has to say back.</p><p class="love-tip">${loveTip("read", it.id + P.i)}</p><div class="lf-story spicy">${storyHTML(it.id)}</div>${picsHTML(E[it.id])}${teaseHTML(it.id)}
                <div class="actions">${canBack() ? `<button class="btn ghost" data-k="back">← Back</button>` : ""}<button class="btn" data-k="tell">Done reading: now he tells it</button></div>`;
           if (P.phase === "tell") {
-            const secs = tellSecs(it.id) + 60, el = Math.floor((Date.now() - startOf(P.i + ":tell")) / 1000), warm = el < 60 && !tapped.length, left = Math.max(0, secs - Math.floor((Date.now() - startOf(P.i + ":tell")) / 1000));
+            const secs = tellSecs(it.id) + 300, el = Math.floor((Date.now() - startOf(P.i + ":tell")) / 1000), warm = el < 300 && !tapped.length, left = Math.max(0, secs - Math.floor((Date.now() - startOf(P.i + ":tell")) / 1000));
             const hints = (P.hints[P.i] || []).filter((h) => typeof h === "string");
             const qk = it.id + ":" + P.i;
-            if (host && !window.__mqDone[qk]) { window.__mqDone[qk] = 1; setTimeout(() => mcqGate((window.MCQ || {})[it.id] ? { authored: window.MCQ[it.id] } : (storySet(callStyle) || {})[it.id] || [], 5, "Warm-up: " + callTitle(it.id), () => {}, (ev) => { H.mq = { k: qk, ...ev }; putMine(); }), 0); }
+            if (host && !window.__mqDone[qk]) { window.__mqDone[qk] = 1; setTimeout(() => { const st = (storySet(callStyle) || {})[it.id] || []; practiceRound({ steps: String(E[it.id].chain || "").split(" → "), story: st.join(" "), allKeys: [...new Set(st.join(" ").match(/\*\*([^*]+)\*\*/g) || [])].map((x) => x.slice(2, -2).trim()), authored: (window.MCQ || {})[it.id] || [], title: "Warm-up: " + callTitle(it.id) }, () => orderGame(String(E[it.id].chain || "").split(" → "), callTitle(it.id), () => { H.mq = { k: qk, t: "ogdone" }; putMine(); }, (ev) => { H.mq = { k: qk, ...ev }; putMine(); }), (ev) => { H.mq = { k: qk, ...ev }; putMine(); }); }, 0); }
             inner = host
               ? `${head}${title}<div class="call-timer${left <= 10 ? " low" : ""}">${mmss(left)}</div>
                  <p class="lede"><b>Tell her the story</b>, from the start, in your own words. Say the key words out loud.</p>
@@ -2166,6 +2171,37 @@
     render(); poll();
   };
 
+  /* ===== Successive relearning: each learned essay comes back 1, 3 and 7 days after you learned it for a
+     "practice till perfect" round on the whole essay. 3 passed days = solid. */
+  const relDays = (id) => [...new Set(((S.relearn || {})[id] || []))];
+  const relDue = () => ES().filter((e) => !isPW(e) && isLearned(e.id)).filter((e) => {
+    const d = relDays(e.id); if (d.length >= 3 || d.includes(today())) return false;
+    const gap = [1, 3, 7][d.length], from = d.length ? d[d.length - 1] : learnedOn(e.id);
+    return diff(addDays(from, gap), today()) >= 0;
+  }).sort(planOrder);
+  const relearnPanel = () => {
+    const due = relDue(); if (!due.length) return "";
+    return `<section class="panel daily"><div class="daily-head"><h2>Make it stick today</h2></div>
+      <p>${due.length} essay${due.length === 1 ? " is" : "s are"} due for a practice-till-perfect round (about 8–10 min each). Coming back on day 1, 3 and 7 is what locks it in.</p>
+      <ol class="pp-list">${due.map((e) => `<li class="pp-row"><span class="pp-n">${esc(qn(e))}</span><span>${esc(cleanQ(e.q)).slice(0, 90)}…</span> <span class="tag">round ${relDays(e.id).length + 1} of 3</span> <a class="btn small" href="#/relearn/${e.id}">Start</a></li>`).join("")}</ol></section>`;
+  };
+  const viewRelearn = (e) => {
+    const links = String(e.chain || "").split(" → ").filter(Boolean), sp = spicyFor(e) || [];
+    const allKeys = [...new Set(sp.join(" ").match(/\*\*([^*]+)\*\*/g) || [])].map((x) => x.slice(2, -2).trim());
+    app.innerHTML = `${topbar()}<main class="wrap narrow">${titleBar(e)}<h1 class="page-title">Make it stick: ${esc(qn(e))}</h1>
+      <p class="lede">Round ${relDays(e.id).length + 1} of 3. First, from the question alone: say the parts out loud. Then practise till perfect, rebuild the chain, done.</p>
+      <ol class="hint">${startsOf(e).map(([, l]) => `<li class="rl-hide">${esc(l)}</li>`).join("")}</ol>
+      <div class="actions"><button class="btn ghost" id="rlShow">Show the parts</button><button class="btn" id="rlGo">Start practice</button></div></main>${footer()}`;
+    document.getElementById("rlShow").onclick = () => document.querySelectorAll(".rl-hide").forEach((x) => x.classList.remove("rl-hide"));
+    document.getElementById("rlGo").onclick = () => practiceRound({ steps: links, story: sp.join(" "), allKeys, authored: (window.MCQ || {})[e.id] || [], title: qn(e) + " review" },
+      () => orderGame(links, qn(e) + " whole essay", () => {
+        S.relearn = S.relearn || {}; (S.relearn[e.id] = S.relearn[e.id] || []).push(today()); save();
+        const n = relDays(e.id).length;
+        app.innerHTML = `${topbar()}<main class="wrap narrow"><h1 class="page-title">${n >= 3 ? "Solid ✓" : "Round done ✓"}</h1>
+          <p class="lede">${n >= 3 ? "Three spaced rounds passed. This one is locked in for the exam." : `Passed ${n} of 3 days. It comes back in ${[1, 3, 7][n]} day${[1, 3, 7][n] === 1 ? "" : "s"}.`}</p>
+          <div class="actions"><a class="btn" href="#/">Back to today</a></div></main>${footer()}`;
+      }));
+  };
   /* ---------- daily review ----------
      Every day: short free-recall questions on every essay you have learned (no multiple choice).
      All questions are cut from the essay's own chain, section headings and points.
@@ -3567,7 +3603,16 @@
   /* ===== Build-it step between the quiz and writing (scaffolded retrieval):
      rebuild the chain of steps in the right order (each step causes the next), with a "why" nudge on mistakes.
      Ordering forces you to understand cause → effect, not recite words, and makes free writing much easier. */
-  const orderGame = (steps, title, onDone) => {
+  const orderGame = (steps, title, onDone, onEvt = () => {}) => {
+    if (!onEvt.__inner && steps.filter(Boolean).length > 4) {
+      const st = steps.filter(Boolean), chunks = [];
+      for (let i = 0; i < st.length - 1; i += 2) chunks.push(st.slice(i, i + 3));
+      const run = (k) => k < chunks.length ? orderGameOne(chunks[k], `${title} · chunk ${k + 1} of ${chunks.length}`, () => run(k + 1), onEvt) : orderGameOne(st, `${title} · now the whole chain`, onDone, onEvt);
+      return run(0);
+    }
+    return orderGameOne(steps, title, onDone, onEvt);
+  };
+  const orderGameOne = (steps, title, onDone, onEvt = () => {}) => {
     let all = steps.filter(Boolean).map((t, i) => ({ t: String(t), i }));
     if (all.length < 3) return onDone();
     if (all.length > 7) { const k = all.length / 7; all = Array.from({ length: 7 }, (_, j) => all[Math.floor(j * k)]); all.forEach((x, j) => (x.i = j)); }
@@ -3582,12 +3627,91 @@
         ${next >= all.length ? `<div class="actions"><button class="btn mq-go">${slips ? "Got the order. Now write it" : "Perfect order. Now write it"}</button></div>` : ""}</div>`;
       ov.querySelectorAll("[data-og]").forEach((b) => b.onclick = () => {
         const i = +b.dataset.og;
-        if (i === next) { next++; draw(next >= all.length ? "That's the whole chain ✓" : "Yes ✓ What does that lead to?"); }
-        else { slips++; b.classList.add("no"); setTimeout(() => b.classList.remove("no"), 600); ov.querySelector(".mq-fb").innerHTML = `Not yet. It comes after <b>${esc((all[next - 1] || { t: "the start" }).t.slice(0, 60))}</b>…, so what must happen right after that?`; }
+        if (i === next) { next++; onEvt({ t: "og", n: next, total: all.length, slips, done: all.slice(0, next).map((x) => x.t) }); draw(next >= all.length ? "That's the whole chain ✓" : "Yes ✓ What does that lead to?"); }
+        else { slips++; onEvt({ t: "og", n: next, total: all.length, slips, done: all.slice(0, next).map((x) => x.t), miss: all[i].t }); b.classList.add("no"); setTimeout(() => b.classList.remove("no"), 600); ov.querySelector(".mq-fb").innerHTML = `Not yet. It comes after <b>${esc((all[next - 1] || { t: "the start" }).t.slice(0, 60))}</b>…, so what must happen right after that?`; }
       });
       const go = ov.querySelector(".mq-go"); if (go) go.onclick = () => { ov.remove(); onDone(); };
     };
     draw();
+  };
+  /* ===== Practice till perfect (criterion learning: every item answered correctly once, misses come back later).
+     Item types: what happens next (cause → effect), spot the swapped word, type the missing key word (generation),
+     and the authored why/what-if questions. Varied every time, so you can't just memorise option positions. */
+  const practiceRound = (opt, onDone, onEvt = () => {}) => {
+    const { steps = [], story = "", allKeys = [], authored = [], title = "" } = opt;
+    const sh = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const items = [];
+    // 1) what happens next
+    for (let k = 0; k + 1 < steps.length; k++) {
+      const others = sh(steps.filter((_, j) => j !== k + 1 && j !== k)).slice(0, 3);
+      if (others.length < 2) break;
+      items.push({ kind: "next", q: `After this step, what happens next?`, ctx: steps[k], ans: steps[k + 1], opts: sh([steps[k + 1], ...others]), why: `Order: ${steps[k].slice(0, 70)}… → ${steps[k + 1].slice(0, 70)}…` });
+    }
+    // sentences with bold key words
+    const sents = String(story).split(/(?<=[.!?])\s+(?=[A-Z*(])/).filter((x) => /\*\*[^*]+\*\*/.test(x) && x.length > 30);
+    const keysIn = (st) => (st.match(/\*\*([^*]+)\*\*/g) || []).map((x) => x.slice(2, -2).trim());
+    sh(sents).forEach((st, n) => {
+      const ks = keysIn(st); if (!ks.length) return;
+      const ans = ks[Math.floor(Math.random() * ks.length)];
+      if (n % 2 === 0) {
+        // 2) spot the swapped word
+        const fake = sh(allKeys.filter((k) => !st.includes(k) && k.length > 2))[0]; if (!fake) return;
+        const shown = st.replace("**" + ans + "**", "**" + fake + "**");
+        const opts = sh([...new Set(keysIn(shown))]).slice(0, 4); if (!opts.includes(fake)) opts[0] = fake;
+        if (opts.length < 2) return;
+        items.push({ kind: "spot", q: "One bold word is wrong. Which one?", ctx: shown.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>"), ans: fake, opts: sh(opts), why: `It should be <b>${esc(ans)}</b>, not ${esc(fake)}.`, rawCtx: true });
+      } else {
+        // 3) type the missing key word (with a first-letter cue)
+        const cue = ans.slice(0, Math.max(1, Math.ceil(ans.length / 4)));
+        items.push({ kind: "type", q: "Type the missing word.", ctx: st.replace("**" + ans + "**", `<span class="mq-blank">${esc(cue)}…</span>`).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>"), ans, why: `<b>${esc(ans)}</b>`, rawCtx: true });
+      }
+    });
+    // 4) authored understanding questions
+    authored.forEach((x) => items.push({ kind: "mcq", q: x.q, ans: x.o[x.a], opts: sh(x.o), why: x.why }));
+    let pool = sh(items);
+    // keep a balanced set: up to 10 items, mixing kinds
+    const byKind = {}; pool.forEach((it) => (byKind[it.kind] = byKind[it.kind] || []).push(it));
+    const pick = []; while (pick.length < 10 && Object.values(byKind).some((a) => a.length)) Object.values(byKind).forEach((a) => { if (a.length && pick.length < 10) pick.push(a.shift()); });
+    if (pick.length < 3) return onDone();
+    const queue = sh(pick); let combo = 0, best = 0, firstTry = 0, doneN = 0; const seen = new Set();
+    const total = pick.length;
+    const norm = (t) => String(t).toLowerCase().replace(/[^a-z0-9α-ω]+/g, "");
+    const close = (a, b) => { a = norm(a); b = norm(b); if (!a) return false; if (a === b) return true; if (b.length > 5 && (b.startsWith(a) && a.length >= b.length - 2)) return true; let d = 0; for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) d++; return d <= (b.length > 7 ? 2 : 1); };
+    const ov = document.createElement("div"); ov.className = "mq-ov"; document.body.appendChild(ov);
+    const show = () => {
+      const it = queue.shift(); if (!it) return finish();
+      const bar = `<div class="pr-bar"><span style="width:${Math.round(doneN / total * 100)}%"></span></div>`;
+      const head = `<p class="mq-k">${esc(title)} · practice till perfect · ${doneN}/${total} ${combo >= 2 ? `<span class="pr-combo">🔥 ${combo} in a row</span>` : ""}</p>${bar}`;
+      onEvt({ t: "q", stem: `<b>${esc(it.q)}</b>` + (it.ctx ? `<br>${it.rawCtx ? it.ctx : esc(it.ctx)}` : ""), opts: it.opts || [], n: doneN + 1, right: firstTry });
+      const ctx = it.ctx ? `<p class="mq-stem pr-ctx">${it.rawCtx ? it.ctx : esc(it.ctx)}</p>` : "";
+      ov.innerHTML = `<div class="mq-card">${head}<p class="mq-hint"><b>${esc(it.q)}</b></p>${ctx}
+        ${it.kind === "type" ? `<form class="pr-type"><input class="pr-in" autocomplete="off" autocapitalize="off" placeholder="type it…"><button class="btn">Check</button></form>` : `<div class="mq-opts">${it.opts.map((o, i) => `<button class="mq-o" data-i="${i}">${esc(o)}</button>`).join("")}</div>`}
+        <p class="mq-fb"></p><div class="actions" hidden><button class="btn mq-next">Next</button></div></div>`;
+      const after = (ok, given) => {
+        onEvt({ t: "a", stem: `<b>${esc(it.q)}</b>` + (it.ctx ? `<br>${it.rawCtx ? it.ctx : esc(it.ctx)}` : ""), opts: it.opts || [], pick: given, ans: it.ans, ok, n: doneN + 1, right: firstTry + (ok && !seen.has(it) ? 1 : 0) });
+        const fb = ov.querySelector(".mq-fb");
+        if (ok) { combo++; best = Math.max(best, combo); doneN++; if (!seen.has(it)) firstTry++; fb.innerHTML = `<b>${["Yes ✓", "Nice ✓", "Exactly ✓", "Locked in ✓"][combo % 4]}</b> ${it.kind === "mcq" ? esc(it.why) : ""}`; }
+        else { combo = 0; seen.add(it); queue.splice(Math.min(2, queue.length), 0, it); fb.innerHTML = `<b>Not yet.</b> ${it.kind === "mcq" ? esc(it.why) : it.kind === "next" ? esc(it.why) : it.why} <i>It comes back in a moment.</i>`; }
+        const a = ov.querySelector(".actions"); a.hidden = false; const n = ov.querySelector(".mq-next"); n.onclick = show; n.focus();
+      };
+      if (it.kind === "type") {
+        const f = ov.querySelector(".pr-type"), inp = ov.querySelector(".pr-in"); setTimeout(() => inp.focus(), 50);
+        f.onsubmit = (ev) => { ev.preventDefault(); if (f.dataset.done) return; f.dataset.done = 1; const ok = close(inp.value, it.ans); inp.classList.add(ok ? "ok" : "no"); after(ok, inp.value); };
+      } else ov.querySelectorAll(".mq-o").forEach((b) => b.onclick = () => {
+        const pickd = it.opts[+b.dataset.i], ok = pickd === it.ans;
+        ov.querySelectorAll(".mq-o").forEach((x) => { x.disabled = true; if (it.opts[+x.dataset.i] === it.ans) x.classList.add("ok"); });
+        if (!ok) b.classList.add("no"); after(ok, pickd);
+      });
+    };
+    const finish = () => {
+      onEvt({ t: "done", right: firstTry, total });
+      try { addXP(10 + firstTry * 3); } catch (e) {}
+      ov.innerHTML = `<div class="mq-card"><p class="mq-k">${esc(title)}</p><h2 class="mq-done">All ${total} correct ✓</h2>
+        <p class="mq-hint">${firstTry} first try · best streak ${best} 🔥. Every item is now answered right at least once: that's the bar for today.</p>
+        <div class="actions"><button class="btn mq-go">Next: build the story</button></div></div>`;
+      ov.querySelector(".mq-go").onclick = () => { ov.remove(); onDone(); };
+    };
+    show();
   };
   window.__mqDone = window.__mqDone || {};
   /* ===== Title-as-cue system (encoding specificity + successive relearning) =====
@@ -3702,16 +3826,27 @@
   const liveMq = (mq, P) => {
     let ov = document.getElementById("mqLive");
     if (!mq || !document.querySelector(".call-room") || (P && String(mq.k).split(":")[1] !== String(P.i)) || (P && P.phase !== "tell")) { if (ov) ov.remove(); return; }
-    const key = mq.k + ":" + mq.t + ":" + mq.n + ":" + (mq.pick || "");
-    if (mq.t === "done" && mqSeen[mq.k + ":closed"]) { if (ov) ov.remove(); return; }
+    const key = mq.k + ":" + mq.t + ":" + mq.n + ":" + (mq.pick || "") + ":" + (mq.slips || 0);
+    if ((mq.t === "done" || mq.t === "ogdone") && mqSeen[mq.k + ":closed"]) { if (ov) ov.remove(); return; }
     if (ov && ov.dataset.key === key) return;
     if (!ov) { ov = document.createElement("div"); ov.id = "mqLive"; ov.className = "mq-ov"; document.body.appendChild(ov); }
     ov.dataset.key = key;
+    if (mq.t === "og") {
+      ov.innerHTML = `<div class="mq-card"><p class="mq-k">Step 2 of his warm-up · building the story</p>
+        <p class="mq-hint">He's putting the steps in the order they happen. ${mq.slips ? `Slips so far: <b>${mq.slips}</b> 😏` : "No slips yet ✓"}</p>
+        <ol class="og-done">${(mq.done || []).map((t) => `<li>${esc(t)}</li>`).join("")}${mq.n < mq.total ? `<li class="og-slot">step ${mq.n + 1} of ${mq.total}?</li>` : ""}</ol>
+        ${mq.miss ? `<p class="mq-fb">He just tried <b>${esc(mq.miss.slice(0, 80))}</b> too early.</p>` : ""}</div>`;
+      return;
+    }
+    if (mq.t === "ogdone") {
+      ov.innerHTML = `<div class="mq-card"><p class="mq-k">Warm-up finished</p><h2 class="mq-done">He's ready to tell it ♡</h2>
+        <p class="mq-hint">Now tap each highlighted word he says.</p><div class="actions"><button class="btn mq-go">Start listening</button></div></div>`;
+      ov.querySelector(".mq-go").onclick = () => { mqSeen[mq.k + ":closed"] = 1; ov.remove(); };
+      return;
+    }
     if (mq.t === "done") {
       ov.innerHTML = `<div class="mq-card"><p class="mq-k">His warm-up</p><h2 class="mq-done">${mq.right} of ${mq.total} first try</h2>
-        <p class="mq-hint">${mq.right === mq.total ? "You taught him well ♡" : "Listen extra closely for the ones he missed."} Now he tells it: tap each highlighted word he says.</p>
-        <div class="actions"><button class="btn mq-go">Start listening</button></div></div>`;
-      ov.querySelector(".mq-go").onclick = () => { mqSeen[mq.k + ":closed"] = 1; ov.remove(); };
+        <p class="mq-hint">${mq.right === mq.total ? "You taught him well ♡" : "Listen extra closely for the ones he missed."} Next he puts the story in order…</p></div>`;
       return;
     }
     const opts = (mq.opts || []).map((o) => { const c = mq.t === "a" ? (o === mq.ans ? " ok" : o === mq.pick ? " no" : "") : ""; return `<div class="mq-o mq-chip${c}">${esc(o)}${mq.t === "a" && o === mq.pick ? " ← his pick" : ""}</div>`; }).join("");
@@ -4526,6 +4661,7 @@
     if (view === "strategy") return viewStrategy();
     if (view === "path") return viewPath();
     if (view === "sprint" && e) return viewSprint(e);
+    if (view === "relearn" && e) return viewRelearn(e);
     if (view === "reverse") return viewReverse();
     if (view === "users") return viewUsers();
     if (view === "login") return viewLogin();
