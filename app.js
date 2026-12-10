@@ -1749,6 +1749,12 @@
   const vibeOK = () => !!(user && (user.admin || /^arian$/i.test(String(user.name || "").trim())));
   let callVibe = "normal";
   const isDate = () => callVibe === "date";
+  // floating hearts layer for the date theme
+  const loveFx = (on) => { document.body.classList.toggle("call-date", on); let L = document.getElementById("loveHearts");
+    if (on && !L) { L = document.createElement("div"); L.id = "loveHearts"; L.setAttribute("aria-hidden", "true"); const H = ["♥", "❤", "💕", "♡", "💗", "💖"];
+      L.innerHTML = Array.from({ length: 18 }, (_, i) => `<span style="left:${(i * 53) % 100}%;animation-delay:${(i * 0.9) % 9}s;animation-duration:${9 + (i % 5) * 2}s;font-size:${14 + (i * 7) % 22}px">${H[i % H.length]}</span>`).join(""); document.body.appendChild(L); }
+    if (!on && L) L.remove(); };
+  window.addEventListener("hashchange", () => { if (!/^#\/call/.test(location.hash)) loveFx(false); });
   const callTitle = (id) => storyTitles(callStyle)[id] || "The story";
   const callRec = (id) => (S.call || {})[id] || null;
   // A story is "solid" (exam-ready) after 3 good tells (80%+) on 3 different days.
@@ -1810,7 +1816,7 @@
     const pickDefault = () => { picked.clear(); due.forEach((e) => picked.add(e.id)); fresh.slice(0, nNew).forEach((e) => picked.add(e.id)); };
     pickDefault();
     const draw = () => {
-      document.body.classList.toggle("call-date", isDate());
+      loveFx(isDate());
       const mins = [...picked].reduce((s, id) => s + (callRec(id) ? 3 : 6), 0);
       app.innerHTML = `
         ${topbar()}
@@ -2046,7 +2052,7 @@
       }).filter((x) => x.open.length && x.missed.length);
       return `<div class="hint-panel"><p class="hp-h">${parts.length ? "What did he miss? Send him a question about it." : "He’s said everything. Nothing left to hint 🔥"}</p>${parts.map(({ part, missed, open }) => `<div class="hp-part"><p class="hp-l">${esc(labels[part] || "")}<span>missed: ${esc(missed.slice(0, 6).join(", "))}${missed.length > 6 ? "…" : ""}</span></p>${open.map(([q]) => `<button type="button" class="hp-q${sent.has(q) ? " sent" : ""}" data-hq="${esc(q)}">${sent.has(q) ? "✓ " : ""}${esc(q)}</button>`).join("")}</div>`).join("")}</div>`;
     };
-    const reactions = () => isDate() ? (host ? ["❤️", "😘", "🥵", "Hint please", "I got this", "Again?"] : ["😏", "🔥", "💋", "🙄", "Good boy", "Try harder", "Say it properly"]) : (host ? ["👍", "😅", "🔥", "Hint please", "I got this", "Again?"] : ["👏", "🔥", "😂", "🙄", "Nice", "Try harder", "Say it properly"]);
+    const reactions = () => isDate() ? (callStyle === "spicy" ? (host ? ["😘", "🥵", "💋", "Kiss for a hint?", "I got this, baby", "Again for you", "Stop distracting me 😩"] : ["😏", "🔥", "💋", "Good boy", "Say it slower 😮‍💨", "That was hot", "Try harder, baby", "Earn your kiss"]) : (host ? ["❤️", "🥰", "😘", "Hint please, my love", "I got this for you", "One more time?", "You're cute when you quiz me"] : ["💕", "🥹", "😘", "So proud of you", "You're so smart", "Almost, love", "Say it again, cutie", "My genius ♡"])) : (host ? ["👍", "😅", "🔥", "Hint please", "I got this", "Again?"] : ["👏", "🔥", "😂", "🙄", "Nice", "Try harder", "Say it properly"]);
 
     const render = () => {
       const keep = document.activeElement && document.activeElement.id === "callMsg" ? document.activeElement.value : null;
@@ -2131,7 +2137,7 @@
       if (!document.querySelector(".call-room")) return;
       if (!r || !r.ok) { if (firstLoad) { err = (r && r.error) || "Couldn’t open the room."; render(); } return; }
       firstLoad = false;
-      if (r.h) { H = host ? (H || r.h) : r.h; callVibe = H.vibe === "date" ? "date" : "normal"; callStyle = isDate() ? (H.style || "clean") : "clean"; document.body.classList.toggle("call-date", isDate()); }
+      if (r.h) { H = host ? (H || r.h) : r.h; callVibe = H.vibe === "date" ? "date" : "normal"; callStyle = isDate() ? (H.style || "clean") : "clean"; loveFx(isDate()); }
       if (!host && r.p && !P) P = r.p;
       if (host && r.p) P = r.p;
       const other = host ? r.p : r.h;
