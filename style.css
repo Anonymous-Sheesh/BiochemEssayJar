@@ -1853,3 +1853,32 @@ body:not(.call-date) .call-setup,body:not(.call-date) .call-room{background:var(
 .ab-snd{width:46px;height:46px;padding:0!important;font-size:1.2rem!important;display:grid;place-items:center}
 .tb-tabs>a.tb-about{color:#b5653f;font-weight:700}
 .ab-clip video,.ab-clip img{aspect-ratio:9/16!important}.ab-grid{align-items:stretch}.ab-clip{display:flex;flex-direction:column}.ab-clip figcaption{flex:1}
+/* ===== Date theme: rose, glow, floating hearts */
+body.call-date{background:radial-gradient(ellipse at 20% 0%,#ffd6e5 0%,transparent 55%),radial-gradient(ellipse at 90% 100%,#f7c6dc 0%,transparent 50%),linear-gradient(160deg,#fff0f5,#ffe3ee 50%,#fbd5e6)!important;background-attachment:fixed!important}
+body.call-date .topbar.tb2{background:rgba(255,240,246,.85);backdrop-filter:blur(10px);border-bottom-color:#f5b8cf}
+body.call-date .call-setup,body.call-date .call-room{--pink:#e2457a;--pink2:#ffd1e3;--lav:#b96bd6;background:rgba(255,250,252,.78)!important;border:1.5px solid #f6b3cb;border-radius:26px;padding:1.4rem 1.3rem 2rem;box-shadow:0 20px 50px -20px rgba(226,69,122,.45),inset 0 0 0 4px rgba(255,255,255,.6);backdrop-filter:blur(8px);position:relative;z-index:1}
+body.call-date .call-setup .page-title,body.call-date .call-room .page-title{font-family:var(--serif);font-style:italic;color:#c2185b;text-shadow:0 2px 18px rgba(226,69,122,.35)}
+body.call-date .call-room h2,body.call-date .call-setup h2{color:#d63a73}
+body.call-date .call-room .btn:not(.ghost),body.call-date .call-setup .btn:not(.ghost){background:linear-gradient(135deg,#ff6f9f,#e2457a);color:#fff;border:0;box-shadow:0 8px 20px -8px #e2457a;border-radius:999px}
+body.call-date .call-room .btn:not(.ghost):hover,body.call-date .call-setup .btn:not(.ghost):hover{animation:beat .8s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.06)}30%{transform:scale(1)}45%{transform:scale(1.04)}}
+body.call-date .call-react button{border-color:#f6b3cb;background:#fff5f9;color:#a3134a;border-radius:999px}
+body.call-date .call-react button:active{background:#ffd1e3;transform:scale(.95)}
+body.call-date .call-pick.on{outline:2px solid #e2457a;background:#fff0f6}
+body.call-date .tabs button[aria-selected="true"]{background:#e2457a;color:#fff}
+body.call-date .vibe-box{border-color:#f6b3cb;background:#fff7fa}
+#loveHearts{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#loveHearts span{position:absolute;bottom:-40px;color:#ff6f9f;opacity:0;animation:floatHeart linear infinite;filter:drop-shadow(0 2px 6px rgba(226,69,122,.35))}
+@keyframes floatHeart{0%{transform:translateY(0) rotate(-10deg) scale(.8);opacity:0}10%{opacity:.75}50%{transform:translateY(-55vh) translateX(20px) rotate(10deg) scale(1)}90%{opacity:.6}100%{transform:translateY(-110vh) translateX(-15px) rotate(-8deg) scale(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){#loveHearts{display:none}}
+/* king troll */
+.king-ov{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#3a2a12,#0b0805 70%);color:#ffe9b0;animation:kIn .4s ease;transition:opacity .5s}
+.king-ov.out{opacity:0}
+.king-in{text-align:center;padding:24px}
+.king-crown{font-size:96px;animation:kBob 1.2s ease-in-out infinite;filter:drop-shadow(0 0 30px #ffc94a)}
+.king-k{font:600 .78rem var(--sans);letter-spacing:.3em;text-transform:uppercase;color:#d8b46a;margin:10px 0 4px}
+.king-in h2{font:800 clamp(2.2rem,9vw,4.4rem)/1 var(--serif);margin:0;color:#fff;background:linear-gradient(90deg,#ffd76a,#fff3c4,#ffb93a,#ffd76a);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.5s linear infinite}
+.king-s{color:#e8d3a4;margin:12px 0 18px}
+.king-bar{width:220px;height:4px;border-radius:4px;background:#ffffff22;margin:0 auto;overflow:hidden}.king-bar i{display:block;height:100%;width:0;background:#ffd76a;animation:kFill 3.1s linear forwards}
+@keyframes kIn{from{opacity:0}}@keyframes kBob{50%{transform:translateY(-10px) rotate(-6deg)}}@keyframes kFill{to{width:100%}}
+.king-btn{margin-left:4px}

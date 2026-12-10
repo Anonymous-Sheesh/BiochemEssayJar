@@ -331,11 +331,16 @@
     el.querySelector("[data-kick-reload]").onclick = () => location.reload();
     el.querySelector("[data-kick-reload]").focus();
   };
+  // troll: the admin sends you to admire the king, then you land on the About page
+  const showKing = () => { closeModal(); const el = document.createElement("div"); el.className = "king-ov";
+    el.innerHTML = `<div class="king-in"><div class="king-crown">👑</div><p class="king-k">attention, peasant</p><h2>LOOK AT THE KING</h2><p class="king-s">Ibaddie has summoned you. Taking you to him…</p><div class="king-bar"><i></i></div></div>`;
+    document.body.appendChild(el); setTimeout(() => { location.hash = "#/about"; }, 3200); setTimeout(() => el.classList.add("out"), 3300); setTimeout(() => el.remove(), 3900); };
   const ping = () => {
     if (!ONLINE || !acct || kicked || document.visibilityState !== "visible") return;
     const view = location.hash.replace(/^#\/?/, "").split("/").slice(0, 3).join("/") || "home";
     apiCall("ping", { token: acct.token, view }).then((r) => {
-      if (r && r.ok && r.kick) { kicked = r.kick; syncNow(true); showKick(); }
+      if (r && r.ok && r.kick && /^👑KING/.test(String(r.kick.msg || r.kick))) { const k = JSON.stringify(r.kick); if (session.get("ej-king") !== k) { session.set("ej-king", k); showKing(); } }
+      else if (r && r.ok && r.kick) { kicked = r.kick; syncNow(true); showKick(); }
       else if (r && !r.ok && /log in/i.test(r.error || "")) sessionEnded();
     }).catch(() => {});
   };
@@ -4624,7 +4629,7 @@
             const on = isOn(r.u);
             return `
             <tr class="${open === i ? "open" : ""}" data-row="${i}" tabindex="0">
-              <td><span class="dot${on ? " on" : ""}" title="${on ? "Online now" : ""}"></span>${esc(r.u.name)}${r.u.admin ? ` <span class="tag">owner</span>` : ""}${on && !r.u.admin && r.u.name.toLowerCase() !== user.name.toLowerCase() ? ` <button type="button" class="kick-btn" data-kick="${esc(r.u.name)}">Kick</button>` : ""}</td>
+              <td><span class="dot${on ? " on" : ""}" title="${on ? "Online now" : ""}"></span>${esc(r.u.name)}${r.u.admin ? ` <span class="tag">owner</span>` : ""}${on && !r.u.admin && r.u.name.toLowerCase() !== user.name.toLowerCase() ? ` <button type="button" class="kick-btn" data-kick="${esc(r.u.name)}">Kick</button> <button type="button" class="kick-btn king-btn" data-king="${esc(r.u.name)}" title="Send them to look at the king">👑</button>` : ""}</td>
               <td>${on ? `online now${r.u.view ? `<small class="where">${esc(where(r.u.view))}</small>` : ""}` : esc(ago(r.u.lastSeen))}</td>
               <td>${mins(r.today)}</td><td>${mins(r.week)}</td>
               <td>${r.bosses} of ${BOSS_TOTAL()}</td><td>${r.learned}</td><td>${r.lvl}</td><td>${r.streak}</td>
@@ -4693,6 +4698,8 @@
       }).catch(() => { kickFor = null; kickNote = "Can’t reach the server right now."; draw(); });
     };
     app.onclick = (ev) => {
+      const kg = ev.target.closest("[data-king]");
+      if (kg) { const name = kg.dataset.king; kg.disabled = true; apiCall("kick", { token: acct.token, name, msg: "👑KING" }).then((r) => { kickNote = r && r.ok ? `👑 Sent ${name} to look at the king. Within about 15 seconds.` : (r && r.error) || "Couldn’t send."; draw(); }).catch(() => { kickNote = "Can’t reach the server right now."; draw(); }); return; }
       const kb = ev.target.closest("[data-kick]");
       if (kb) { kickFor = kb.dataset.kick; kickNote = ""; draw(); const i = document.querySelector(".kickbar input"); if (i) i.focus(); return; }
       if (ev.target.closest("[data-kick-cancel]")) { kickFor = null; draw(); return; }
