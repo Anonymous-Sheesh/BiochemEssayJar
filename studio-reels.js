@@ -1,172 +1,5058 @@
-/* Animated "what would happen if…" reels. Each line = one voice clip + where every actor moves.
-   Actors keep their identity between lines, so they glide, grow, merge and split (CSS transitions). */
+/* Animated story reels ("In this world…" format): result-first hook, rule, twist, summary. One clean shot per line. */
 window.STUDIO = [
-{ id: "t1-blender", essay: 401, title: "What if you threw a human in a blender?", bg: "#fde8d7", lines: [
- { say: "What would happen if you threw a human into a giant blender? Science, obviously.", cap: "What if you blended a **human**? 🧪", a: { h: ["🧍", 50, 45, 3], bl: ["🌀", 50, 80, 0.1, 0, 0] } },
- { say: "Into the blender he goes. Whirrr.", cap: "Into the **blender**…", a: { h: ["🧍", 50, 72, 1.6, 720], bl: ["🌀", 50, 78, 3, 0, 1, "spin"] } },
- { say: "First thing you notice? The soup is mostly water. About sixty percent of an adult. A newborn? Eighty percent. Babies are basically juice boxes.", cap: "**60%** water (adult) · **80%** (newborn)", a: { h: ["🧍", 50, 72, 0, 0, 0], bl: ["🌀", 50, 85, 0.6, 0, 0.4], w: ["💧", 50, 40, 4, 0, 1, "pulse"], b: ["🍼", 78, 22, 1.4, 0, 1, "bob"] } },
- { say: "Filter out the water, and only four big families of molecules are left.", cap: "Only **4 families** left", a: { w: ["💧", 15, 12, 0.8], b: ["🍼", 85, 12, 0] } },
- { say: "Sugars. Fats. Proteins. And DNA and RNA, the nucleic acids. That's the whole cast. No bonus characters.", cap: "**carbs** · **lipids** · **proteins** · **nucleic acids**", a: { c: ["🍬", 25, 40, 2, 0, 1, "pop"], l: ["🧈", 75, 40, 2, 0, 1, "pop"], p: ["🧱", 25, 68, 2, 0, 1, "pop"], n: ["🧬", 75, 68, 2, 0, 1, "pop"] } },
- { say: "And here's the trick. Small pieces snap together like LEGO by kicking out one water molecule. That's called condensation.", cap: "click = lose a water = **condensation**", a: { c: ["🍬", 42, 50, 2], c2: ["🍬", 58, 50, 2, 0, 1], wo: ["💧", 50, 50, 1.2, 0, 1, "eject"], l: ["🧈", 85, 15, 0.8], p: ["🧱", 15, 15, 0.8], n: ["🧬", 85, 85, 0.8] } },
- { say: "Add the water back, and they snap apart. That's hydrolysis. That's literally what digestion is.", cap: "add water = break = **hydrolysis**", a: { c: ["🍬", 25, 50, 2], c2: ["🍬", 75, 50, 2], wo: ["💧", 50, 50, 1.6, 0, 1, "pulse"] } },
- { say: "So remember: mostly water, four families, and they click by losing water. Easy marks.", cap: "🧠 **water** · **4 families** · **condensation**", a: { wo: ["💧", 50, 30, 2], c: ["🍬", 30, 60, 1.4], c2: ["🍬", 70, 60, 1.4] } }
-]},
-{ id: "t1-paper", essay: 401, title: "Why can't you digest a piece of paper?", bg: "#e6efd9", lines: [
- { say: "Paper is made of glucose. The same glucose that's in bread. So why can't you eat a notebook for lunch?", cap: "Paper = **glucose**… so why can't we eat it? 📄", a: { pa: ["📄", 50, 40, 4, -8, 1, "bob"], br: ["🍞", 50, 78, 0] } },
- { say: "Let's zoom in on one glucose. It's a carbon chain, and in water it bites its own tail and curls into a ring.", cap: "glucose **bites its own tail** → ring", a: { pa: ["📄", 50, 15, 0.8, 0, 0.3], g: ["🐍", 50, 50, 4, 0, 1, "curl"] } },
- { say: "The carbon that did the biting is called the anomeric carbon. Remember that name.", cap: "the biting carbon = **anomeric carbon**", a: { g: ["⭕", 50, 50, 4, 0, 1, "pop"], x: ["📍", 64, 38, 1.6, 0, 1, "bob"] } },
- { say: "Its OH group can point down. That's alpha. Or it can point up. That's beta.", cap: "OH down = **α** · OH up = **β**", a: { g: ["⭕", 50, 45, 3], x: ["📍", 64, 30, 0], dn: ["⬇️", 35, 72, 2, 0, 1, "pop"], up: ["⬆️", 65, 72, 2, 0, 1, "pop"] } },
- { say: "Bread starch links its glucoses with alpha bonds. Paper's cellulose uses beta bonds.", cap: "starch = **α-bonds** · cellulose = **β-bonds**", a: { g: ["⭕", 50, 15, 1], dn: ["🍞", 28, 55, 3, 0, 1, "pop"], up: ["📄", 72, 55, 3, 0, 1, "pop"] } },
- { say: "Your digestive enzymes are scissors that only fit alpha bonds. Beta bonds? The scissors just slide off.", cap: "our enzymes cut **only α** ✂️", a: { s: ["✂️", 28, 35, 2.4, -20, 1, "snip"], dn: ["🍞", 28, 62, 2.4, 0, 0.5], up: ["📄", 72, 62, 2.4, 0, 1, "shake"] } },
- { say: "So cellulose passes straight through you as fibre. Your gut said: not my problem.", cap: "cellulose → **fibre** 💀", a: { s: ["✂️", 15, 15, 0.8], up: ["📄", 50, 90, 2, 360, 1, "fall"], dn: ["🍞", 50, 20, 0] } },
- { say: "Exam version: alpha versus beta at the anomeric carbon decides if we can digest it.", cap: "🧠 **anomeric carbon** · **α vs β** · **cellulose**", a: { up: ["📄", 70, 60, 1.6, 0, 1], g: ["⭕", 30, 60, 1.6, 0, 1] } }
-]},
-{ id: "t2-zwitter", essay: 402, title: "The molecule that's positive AND negative", bg: "#f3dbe0", lines: [
- { say: "Meet the amino acid. He's got a body, two hands, a hat, and an outfit.", cap: "meet the **amino acid** 🕺", a: { m: ["🕺", 50, 50, 5, 0, 1, "pop"] } },
- { say: "Left hand: an amino group. Right hand: a carboxyl group. The outfit is the R group, and it's what makes all twenty different.", cap: "**amino** 🤚 · **carboxyl** ✋ · outfit = **R group**", a: { m: ["🕺", 50, 50, 4], L: ["🅰️", 22, 45, 1.6, 0, 1, "pop"], R: ["©️", 78, 45, 1.6, 0, 1, "pop"], o: ["👕", 50, 78, 1.6, 0, 1, "pop"] } },
- { say: "Now drop him in water. The carboxyl hand throws away a hydrogen and turns negative.", cap: "carboxyl drops H⁺ → **negative**", a: { R: ["➖", 78, 45, 2, 0, 1, "pop"], hp: ["⚪", 90, 20, 1, 0, 1, "eject"] } },
- { say: "The amino hand catches a hydrogen and turns positive.", cap: "amino grabs H⁺ → **positive**", a: { L: ["➕", 22, 45, 2, 0, 1, "pop"], hp: ["⚪", 22, 45, 0.3, 0, 0] } },
- { say: "So he's positive and negative at the same time. Two-faced king. That's a zwitterion.", cap: "both at once = **zwitterion** 🎭", a: { m: ["🎭", 50, 50, 4.5, 0, 1, "pulse"] } },
- { say: "Which means he can act as an acid or a base, depending on the vibe. That's amphoteric.", cap: "acid OR base = **amphoteric**", a: { L: ["🍋", 22, 45, 2], R: ["🧼", 78, 45, 2] } },
- { say: "And at one exact pH, plus and minus cancel out. He stops moving in an electric field. That pH is the isoelectric point.", cap: "net charge 0 = **isoelectric point (pI)**", a: { m: ["🧘", 50, 50, 4.5, 0, 1, "bob"], L: ["➕", 30, 45, 1.4], R: ["➖", 70, 45, 1.4], o: ["⚡", 50, 82, 1.6, 0, 0.4] } }
-]},
-{ id: "t1-butter", essay: 401, title: "Bro tried to make a butter smoothie", bg: "#fff1c9", lines: [
- { say: "So this guy decides to make a protein shake. But he's out of protein. So he throws in a whole block of butter. Genius.", cap: "bro made a **butter smoothie** 🧈🥤", a: { g: ["🧑‍🍳", 30, 55, 3.4, -6, 1, "bob"], c: ["🥤", 70, 60, 3], bu: ["🧈", 70, 20, 2, 0, 1, "drop"] } },
- { say: "He blends it. Shakes it. Screams at it. And the butter just floats on top like it's ignoring him.", cap: "it just **floats** on top 😐", fx: "shake", a: { g: ["😤", 30, 55, 3.4, 0, 1, "shake"], bu: ["🧈", 70, 38, 1.6, 0, 1, "bob"], c: ["🥤", 70, 62, 3.4, 0, 1, "wobble"] } },
- { say: "Because fats are lipids, and lipids hate water. They're the introverts of biochemistry. They will not mix.", cap: "**lipids** hate water = introverts 🫥", a: { g: ["🧑‍🍳", 12, 85, 1], bu: ["🧈", 30, 45, 3, 0, 1, "pop"], w: ["💧", 72, 45, 3, 0, 1, "pop"], x: ["🚫", 51, 45, 2, 0, 1, "slam"] } },
- { say: "Now his mum walks in and says, just make soap out of it. And she's right. Fats with ester bonds can be broken with alkali into soap.", cap: "ester bonds + alkali = **soap** 🧼 = **saponifiable**", a: { m: ["👩", 80, 25, 2.6, 0, 1, "pop"], bu: ["🧈", 30, 55, 2.4], x: ["➡️", 52, 55, 1.6, 0, 1], w: ["🧼", 74, 58, 3, 0, 1, "pop"] } },
- { say: "That's triacylglycerol and the membrane lipids. But cholesterol and steroids? No esters, no soap. Non-saponifiable.", cap: "TAG ✅ soap · **cholesterol** ❌ = **non-saponifiable**", a: { m: ["👩", 90, 12, 0], bu: ["🧈", 25, 42, 2.2], w: ["🧼", 25, 68, 1.8], x: ["❌", 72, 55, 2.6, 0, 1, "slam"], ch: ["🥚", 72, 32, 2, 0, 1, "pop"] } },
- { say: "Plot twist. Two fatty acids your body literally cannot make. Linoleic and alpha linolenic. They have to come from food.", cap: "must eat: **linoleic** + **α-linolenic** 🐟🥜", fx: "flash", a: { x: ["🐟", 30, 50, 3, 0, 1, "pop"], ch: ["🥜", 70, 50, 3, 0, 1, "pop"], bu: ["🧈", 50, 90, 0], w: ["🧼", 50, 90, 0], g: ["🍽️", 50, 76, 2.4, 0, 1, "bob"] } },
- { say: "Okay, now remember this. Lipids hate water, esters make soap, and two essential fatty acids come only from food.", cap: "🧠 **hate water** · **esters → soap** · **2 essential FAs**", end: true, a: { x: ["🫥", 25, 45, 2.4, 0, 1, "pop"], ch: ["🧼", 50, 45, 2.4, 0, 1, "pop"], g: ["🐟", 75, 45, 2.4, 0, 1, "pop"] } }
-]},
-{ id: "t2b-egg", essay: 403, title: "He fried an egg and accidentally passed biochem", bg: "#fff4dc", lines: [
- { say: "This guy is cooking breakfast at 3 am. Cracks an egg. The white is clear and runny.", cap: "3am. egg white = **clear & runny** 🍳", a: { g: ["🧑", 25, 55, 3, 0, 1, "bob"], e: ["🥚", 70, 45, 3, 0, 1, "pop"] } },
- { say: "Heat hits the pan. The white turns solid and white. He just watched proteins die.", cap: "heat → solid white = protein **denaturation** 🔥", fx: "flash", a: { e: ["🍳", 62, 50, 4.2, 0, 1, "wobble"], f: ["🔥", 62, 78, 2.6, 0, 1, "pulse"], g: ["😳", 20, 40, 2.6] } },
- { say: "Proteins hold their shape with weak bonds. Hydrogen bonds, ionic bonds, and water haters hiding inside. Heat rips those weak bonds apart.", cap: "heat breaks the **weak bonds** (H-bonds, ionic, hydrophobic)", a: { e: ["🧶", 50, 45, 4, 0, 1, "spin"], f: ["🔥", 50, 80, 2], g: ["🧑", 12, 88, 0.8] } },
- { say: "The protein unfolds like a ball of yarn falling apart. Shape gone. Job gone.", cap: "unfolds → **loses its function**", a: { e: ["〰️", 50, 45, 5, 0, 1, "wobble"], f: ["💀", 82, 22, 2, 0, 1, "pop"] } },
- { say: "But here's the twist. The peptide bonds survive. The recipe, the amino acid order, is still there.", cap: "**peptide bonds** survive = sequence stays ✅", a: { e: ["📿", 50, 45, 4, 0, 1, "pop"], f: ["✅", 80, 22, 2, 0, 1, "slam"] } },
- { say: "Remove the stress gently, and some proteins fold back by themselves. That's renaturation. Proof the sequence holds the instructions.", cap: "fold back = **renaturation** 🔁", a: { e: ["🧶", 50, 45, 4, 360, 1, "pop"], f: ["🔁", 80, 22, 2, 0, 1, "spin"] } },
- { say: "Okay, now remember this. Denaturation breaks the weak bonds and the shape, but the peptide bonds and the sequence stay.", cap: "🧠 **weak bonds break** · **shape lost** · **peptide bonds stay**", end: true, a: { e: ["🍳", 50, 45, 3.6, 0, 1, "pop"], f: ["📿", 80, 22, 1.8] } }
-]},
-{ id: "t3-belly", essay: 404, title: "Why do starving kids get swollen bellies?", bg: "#e5edf6", lines: [
- { say: "You've seen it. A child with almost no food, but a big swollen belly. Wait. How is a starving kid swollen?", cap: "starving… but **swollen**? 🤔", a: { k: ["🧒", 50, 50, 4.4, 0, 1, "bob"], q: ["❓", 78, 20, 2.4, 0, 1, "pop"] } },
- { say: "Answer: albumin. The most common protein in your blood. Made by the liver, from the protein you eat.", cap: "**albumin** = top blood protein, made in the **liver**", a: { k: ["🧒", 15, 85, 1], q: ["🏭", 30, 45, 3, 0, 1, "pop"], al: ["🧽", 70, 45, 3, 0, 1, "pop"] } },
- { say: "Think of albumin as tiny sponges inside your blood vessels. They hold water in. That pulling force is called oncotic pressure.", cap: "albumin holds water in vessels = **oncotic pressure** 🧽", a: { q: ["🩸", 30, 45, 3.4, 0, 1, "pulse"], al: ["🧽", 50, 45, 2.4], w: ["💧", 70, 45, 2.4, 0, 1, "suck"] } },
- { say: "No protein in the diet? No albumin. No sponges. The water escapes the vessels and floods into the tissues.", cap: "no albumin → water leaks out → **oedema** 💦", fx: "shake", a: { al: ["🧽", 30, 45, 0], w: ["💦", 70, 60, 3.6, 0, 1, "eject"], k: ["🧒", 50, 70, 3.4, 0, 1, "wobble"] } },
- { say: "That's the swollen belly. Same reason liver failure and kidney disease that leaks albumin cause swelling.", cap: "also **liver failure** · **nephrotic syndrome**", a: { k: ["🫃", 50, 55, 4.4, 0, 1, "pulse"], w: ["💦", 80, 30, 1.6], q: ["🏭", 20, 22, 1.6, 0, 1, "shake"] } },
- { say: "Bonus: albumin is also the delivery van for fatty acids, bilirubin and drugs.", cap: "albumin also carries **fatty acids · bilirubin · drugs** 🚚", a: { k: ["🚚", 50, 50, 3.6, 0, 1, "drive"], w: ["💊", 30, 25, 1.6, 0, 1, "pop"], q: ["🟡", 70, 25, 1.6, 0, 1, "pop"] } },
- { say: "Okay, now remember this. Albumin holds water in the blood by oncotic pressure, so low albumin means oedema.", cap: "🧠 **albumin** · **oncotic pressure** · low → **oedema**", end: true, a: { k: ["🧽", 50, 50, 3.6, 0, 1, "pop"], w: ["💧", 25, 30, 1.6], q: ["🫃", 75, 30, 1.6] } }
-]},
-{ id: "t4-club", essay: 418, title: "Your cells have a nightclub bouncer", bg: "#ece3f3", lines: [
- { say: "Every cell in your body has a nightclub door, and a bouncer that never sleeps.", cap: "every cell has a **bouncer** 🕴️", a: { d: ["🚪", 50, 50, 4.4, 0, 1, "pop"], b: ["🕴️", 78, 55, 3, 0, 1, "bob"] } },
- { say: "His name is the sodium potassium pump. Every time you pay him one ATP, he throws three sodiums out and lets two potassiums in.", cap: "**Na⁺/K⁺-ATPase**: 1 ATP → **3 Na⁺ out**, **2 K⁺ in**", a: { a: ["🔋", 50, 20, 2, 0, 1, "pop"], n1: ["🧂", 25, 40, 1.8, 0, 1, "eject"], n2: ["🧂", 25, 55, 1.8, 0, 1, "eject"], n3: ["🧂", 25, 70, 1.8, 0, 1, "eject"], k1: ["🍌", 80, 80, 1.8, 0, 1, "pop"], k2: ["🍌", 65, 85, 1.8, 0, 1, "pop"] } },
- { say: "So outside the club? Packed with sodium, desperate to get back in.", cap: "outside = full of **Na⁺** wanting in", a: { a: ["🔋", 50, 10, 0], n1: ["🧂", 15, 25, 1.6, 0, 1, "bob"], n2: ["🧂", 25, 40, 1.6, 0, 1, "bob"], n3: ["🧂", 15, 55, 1.6, 0, 1, "bob"], k1: ["🍌", 75, 75, 1.4], k2: ["🍌", 85, 80, 1.4] } },
- { say: "And here comes glucose. Glucose can't get in alone. So it grabs a sodium's hand and sneaks in with it through a door called SGLT1.", cap: "glucose sneaks in WITH Na⁺ = **SGLT1** 🤝", fx: "flash", a: { g: ["🍬", 30, 48, 2, 0, 1, "pop"], n2: ["🧂", 38, 48, 1.6], d: ["🚪", 60, 50, 4], b: ["🕴️", 88, 40, 2] } },
- { say: "Nobody paid ATP for that. The sodium gradient paid. That's secondary active transport.", cap: "no direct ATP = **secondary active transport**", a: { g: ["🍬", 70, 55, 2, 0, 1, "pop"], n2: ["🧂", 76, 55, 1.6], x: ["💸", 50, 20, 2.4, 0, 1, "pop"] } },
- { say: "Fun fact: the heart drug digoxin blocks this exact bouncer.", cap: "blocked by **digoxin** 💊", a: { x: ["💊", 78, 30, 2.4, 0, 1, "slam"], b: ["😵", 88, 40, 2, 0, 1, "shake"] } },
- { say: "Okay, now remember this. The pump spends one ATP to push three sodium out and two potassium in, and glucose rides in on that sodium.", cap: "🧠 **3 Na⁺ out · 2 K⁺ in · 1 ATP** · glucose rides with Na⁺", end: true, a: { d: ["🚪", 50, 50, 3.2, 0, 1, "pop"], x: ["🔋", 50, 20, 1.6] } }
-]},
-{ id: "t5-tunnel", essay: 405, title: "Enzymes are basically cheat codes", bg: "#e3f0e9", lines: [
- { say: "Imagine you have to deliver a pizza over a massive mountain. It would take you years.", cap: "deliver a pizza over a **mountain** 🍕⛰️", a: { m: ["⛰️", 50, 52, 6, 0, 1, "pop"], p: ["🛵", 12, 78, 2.4, 0, 1, "bob"] } },
- { say: "That mountain is the activation energy. Most reactions in your body would take years to happen on their own.", cap: "the mountain = **activation energy**", a: { m: ["⛰️", 50, 52, 6], p: ["🛵", 30, 60, 2.2, -25, 1, "shake"], z: ["💤", 32, 40, 1.6, 0, 1, "bob"] } },
- { say: "Then an enzyme shows up with a drill and digs a tunnel straight through.", cap: "**enzyme** digs a tunnel = lowers activation energy", fx: "shake", a: { d: ["🛠️", 45, 62, 2.4, 0, 1, "snip"], t: ["🕳️", 50, 70, 3, 0, 1, "pop"], z: ["💤", 30, 30, 0] } },
- { say: "Zoom. Same start, same destination, way faster.", cap: "same result, **much faster** ⚡", a: { p: ["🛵", 88, 72, 2.4, 0, 1, "drive"], d: ["🛠️", 10, 90, 0], h: ["🏠", 90, 60, 2.4, 0, 1, "pop"] } },
- { say: "Two rules. The enzyme doesn't change where you end up, the equilibrium. And it comes out unchanged, ready for the next pizza.", cap: "**equilibrium unchanged** · enzyme **unchanged** ♻️", a: { r: ["♻️", 50, 25, 2.6, 0, 1, "spin"], p: ["🛵", 20, 78, 2] } },
- { say: "And it fits its substrate like a glove closing around a hand. That's induced fit.", cap: "glove hugs hand = **induced fit** 🧤", a: { r: ["🧤", 45, 45, 3.4, 0, 1, "pop"], hd: ["✋", 58, 48, 2.6, 0, 1, "pop"] } },
- { say: "Okay, now remember this. Enzymes lower the activation energy to speed reactions up without changing the equilibrium or themselves.", cap: "🧠 **lower activation energy** · **same equilibrium** · **unchanged**", end: true, a: { m: ["⛰️", 50, 55, 4], t: ["🕳️", 50, 72, 2], p: ["🛵", 75, 72, 1.6] } }
-]},
-{ id: "t6-carwash", essay: 406, title: "Black Friday at the car wash", bg: "#e8eef5", lines: [
- { say: "It's Black Friday at the car wash. Every car in the city shows up.", cap: "Black Friday car wash 🚗🚗🚗", a: { w: ["🏪", 50, 40, 4, 0, 1, "pop"], c1: ["🚗", 15, 80, 1.8, 0, 1, "drive"], c2: ["🚙", 35, 85, 1.8, 0, 1, "drive"] } },
- { say: "The lanes are enzymes. The cars are substrate. More cars, more washing per minute.", cap: "lanes = **enzyme** · cars = **substrate**", a: { c3: ["🚕", 55, 85, 1.8, 0, 1, "drive"], c4: ["🚓", 75, 80, 1.8, 0, 1, "drive"] } },
- { say: "But at some point every lane is full. Add a thousand more cars and it doesn't wash any faster. That's the maximum speed. V max.", cap: "all lanes busy = **Vmax** 🚫⏩", fx: "shake", a: { c5: ["🚐", 20, 65, 1.8, 0, 1, "pop"], c6: ["🛻", 80, 65, 1.8, 0, 1, "pop"], x: ["🛑", 50, 18, 2.4, 0, 1, "slam"] } },
- { say: "Now the important one. K m is how many cars you need to keep the lanes half busy.", cap: "**Km** = substrate needed for **half Vmax**", a: { x: ["½", 50, 18, 3, 0, 1, "pop"] } },
- { say: "Low K m means the enzyme grabs substrate even when there's barely any. High affinity. High K m, it only gets busy when there's loads.", cap: "low Km = **high affinity** 💘", a: { x: ["💘", 50, 18, 2.6, 0, 1, "pulse"] } },
- { say: "Your brain's hexokinase has a low K m, so it works even when you're fasting. Liver glucokinase has a high K m, so it only clocks in after a big meal.", cap: "brain **hexokinase** low Km · liver **glucokinase** high Km", a: { x: ["🧠", 28, 20, 2.4, 0, 1, "pop"], y: ["🏭", 72, 20, 2.4, 0, 1, "pop"] } },
- { say: "Okay, now remember this. V max is when every enzyme is busy, and K m is the substrate level for half V max, low K m means high affinity.", cap: "🧠 **Vmax** = all busy · **Km** = half · low Km = **high affinity**", end: true, a: { w: ["🏪", 50, 45, 3.2, 0, 1, "pop"] } }
-]},
-{ id: "t7-parking", essay: 407, title: "Someone stole your parking spot", bg: "#f6e6df", lines: [
- { say: "You drive home, and someone has parked in your spot. A car that looks almost exactly like yours.", cap: "someone took your **parking spot** 😤", a: { s: ["🅿️", 50, 45, 4, 0, 1, "pop"], f: ["🚙", 50, 52, 2.4, 0, 1, "pop"], y: ["🚗", 15, 82, 2.2, 0, 1, "drive"] } },
- { say: "That's a competitive inhibitor. A look alike that sits in the enzyme's active site.", cap: "look-alike in the active site = **competitive**", a: { y: ["😠", 18, 80, 2.4, 0, 1, "shake"] } },
- { say: "Solution? Bring a hundred of your friends' cars. Eventually you win the spot back. So more substrate beats it. K m goes up, V max stays the same.", cap: "more substrate wins → **Km ↑**, **Vmax same**", fx: "flash", a: { f: ["🚙", 85, 15, 1.4, 40], y: ["🚗", 50, 52, 2.4, 0, 1, "pop"], c1: ["🚗", 25, 85, 1.4, 0, 1, "drive"], c2: ["🚗", 75, 85, 1.4, 0, 1, "drive"] } },
- { say: "Now a different villain. Someone slashes the tyres on the whole car park. More cars won't help. That's non competitive. V max drops.", cap: "breaks the machine = **non-competitive**, **Vmax ↓**", fx: "shake", a: { k: ["🔪", 50, 25, 2.4, 0, 1, "snip"], y: ["🚗", 50, 52, 2.4, 0, 1, "wobble"], c1: ["💥", 25, 80, 1.8, 0, 1, "pop"] } },
- { say: "And the worst villain? Glues himself to the spot forever. Irreversible. Like nerve gas, heavy metals, and aspirin on platelet COX.", cap: "glued forever = **irreversible** (aspirin, nerve gas)", a: { k: ["🧪", 50, 25, 2.4, 0, 1, "pop"], g: ["🔒", 50, 52, 2.8, 0, 1, "slam"], y: ["🚗", 15, 85, 0], c2: ["💊", 78, 30, 1.8, 0, 1, "pop"] } },
- { say: "That's why one aspirin keeps your platelets chill for their whole seven to ten day life.", cap: "aspirin → platelets off for **7–10 days**", a: { c2: ["💊", 30, 40, 2.4], p: ["🩸", 70, 40, 2.4, 0, 1, "bob"] } },
- { say: "Okay, now remember this. Competitive raises K m, non competitive lowers V max, and irreversible inhibitors stick for good.", cap: "🧠 comp **Km ↑** · non-comp **Vmax ↓** · **irreversible** sticks", end: true, a: { s: ["🅿️", 50, 45, 3.2, 0, 1, "pop"], g: ["🔒", 50, 20, 0], k: ["🧪", 50, 20, 0] } }
-]},
-{ id: "t8-manager", essay: 408, title: "The most toxic factory manager ever", bg: "#ece6dc", lines: [
- { say: "Welcome to the glucose factory. Five workers on an assembly line. Each one is an enzyme, and each one passes its product to the next.", cap: "assembly line = **metabolic pathway** 🏭", a: { w1: ["👷", 15, 55, 2, 0, 1, "pop"], w2: ["👷", 32, 55, 2, 0, 1, "pop"], w3: ["👷", 50, 55, 2, 0, 1, "pop"], w4: ["👷", 68, 55, 2, 0, 1, "pop"], w5: ["👷", 85, 55, 2, 0, 1, "pop"] } },
- { say: "BRO, the boxes are piling up everywhere! Who's in charge here?", v: "am_puck", cap: "\"WHO'S IN CHARGE HERE?\" 😤", fx: "shake", a: { bx: ["📦", 85, 30, 2.6, 0, 1, "drop"], bx2: ["📦", 70, 30, 2.2, 0, 1, "drop"], w5: ["😩", 85, 55, 2.2, 0, 1, "shake"] } },
- { say: "The line only goes as fast as its slowest worker. That's the rate limiting step, and that's who you control. Usually the first one, or the one at a branch.", cap: "slowest worker = **rate-limiting step** 🐢", a: { w1: ["🐢", 15, 55, 2.6, 0, 1, "pulse"], bx: ["📦", 90, 20, 1.6], bx2: ["📦", 78, 20, 1.6] } },
- { say: "Then the final product storms back to the front of the line. STOP MAKING ME. THERE'S ENOUGH OF ME.", v: "am_puck", cap: "end product → \"STOP MAKING ME\" = **feedback inhibition** 🛑", fx: "flash", a: { bx: ["😡", 30, 30, 2.6, 0, 1, "drive"], w1: ["🐢", 15, 55, 2.6, 0, 1, "shake"], st: ["🛑", 15, 30, 1.8, 0, 1, "slam"] } },
- { say: "Need a fast switch? Glucagon walks in and slaps a phosphate sticker on a worker. That turns some ON and some OFF. Glycogen phosphorylase on. Glycogen synthase off.", cap: "phosphate sticker = **covalent modification** (kinase on, phosphatase off)", a: { g: ["🧑‍💼", 50, 25, 2.4, 0, 1, "pop"], tg: ["🏷️", 32, 45, 1.6, 0, 1, "slam"], st: ["🛑", 15, 30, 0], bx: ["📦", 50, 90, 0] } },
- { say: "Some workers arrive asleep on purpose. They only wake up when you cut a piece off them. Digestive enzymes and clotting factors. Those are zymogens.", cap: "made switched off, cut to activate = **zymogens** ✂️😴", a: { z: ["😴", 68, 55, 2.4, 0, 1, "bob"], sc: ["✂️", 80, 40, 1.8, 0, 1, "snip"], tg: ["🏷️", 32, 45, 0] } },
- { say: "Slow control? Just hire or fire workers. Make more enzyme, induction, or less, repression. Takes hours, not seconds.", cap: "slow: **induction / repression** (hours) 📝", a: { z: ["😃", 68, 55, 2.2], h: ["📝", 50, 25, 2.4, 0, 1, "pop"], sc: ["✂️", 80, 40, 0], g: ["🧑‍💼", 50, 25, 0] } },
- { say: "Okay, now remember this. Control the rate limiting step, by feedback, by phosphate stickers, by cutting zymogens, or by making more or less enzyme.", cap: "🧠 **rate-limiting** · **feedback** · **phosphorylation** · **zymogen** · **induction**", end: true, a: { w1: ["🐢", 30, 45, 2, 0, 1, "pop"], h: ["🏷️", 70, 45, 2, 0, 1, "pop"] } }
-]},
-{ id: "t9a-csi", essay: 409, title: "CSI: who killed the heart?", bg: "#e1e6ee", lines: [
- { say: "Crime scene. A heart muscle got attacked last night. And the evidence is floating in the blood.", cap: "CSI: **enzymes in blood** 🕵️", a: { h: ["💔", 50, 45, 4.4, 0, 1, "pulse"], d: ["🕵️", 15, 75, 2.6, 0, 1, "bob"] } },
- { say: "Enzymes are supposed to stay inside cells. When cells die, they leak out. So whatever enzyme is in the blood tells you which organ got hurt.", cap: "dead cells **leak enzymes** → tells you the organ", a: { h: ["💔", 50, 40, 3.4, 0, 1, "shake"], e1: ["🟥", 35, 62, 1.4, 0, 1, "eject"], e2: ["🟦", 65, 62, 1.4, 0, 1, "eject"] } },
- { say: "Detective, I found ALT. A hundred times normal.", v: "am_puck", cap: "\"ALT is **100×** normal!\"", a: { d: ["🕵️", 25, 70, 2.6, 0, 1, "shake"], cl: ["🔎", 60, 35, 2.6, 0, 1, "pop"], e1: ["🟥", 50, 90, 0], e2: ["🟦", 50, 90, 0] } },
- { say: "Wrong suspect, rookie. ALT means the liver. That's hepatitis. For the heart, we look for CK MB.", cap: "**ALT** = liver (hepatitis) · heart = **CK-MB**", a: { cl: ["🫁", 60, 35, 0], lv: ["🏭", 60, 35, 2.6, 0, 1, "pop"], h: ["❤️", 80, 20, 1.6] } },
- { say: "Now the timeline. CK MB rises first, four to six hours after the attack, and it's gone in two to three days.", cap: "**CK-MB**: up at **4–6 h**, gone in **2–3 days** ⏱️", fx: "flash", a: { lv: ["🏭", 85, 85, 0], t1: ["⏱️", 25, 40, 2.4, 0, 1, "pop"], c1: ["1️⃣", 25, 62, 1.8, 0, 1, "slam"] } },
- { say: "AST comes next. And LDH is the last witness to show up, staying for a week or more. With LDH one higher than LDH two. The flip.", cap: "then **AST** · last **LDH** (7–10 days, **LDH1 > LDH2**)", a: { c2: ["2️⃣", 50, 62, 1.8, 0, 1, "slam"], c3: ["3️⃣", 75, 62, 1.8, 0, 1, "slam"] } },
- { say: "So if CK MB is normal but LDH is still high? The attack happened days ago. Case closed.", cap: "CK normal + LDH high = MI **days ago** 🔒", a: { d: ["😎", 25, 30, 2.6, 0, 1, "pop"], cl: ["🔒", 70, 30, 2.4, 0, 1, "slam"] } },
- { say: "Okay, now remember this. Leaked enzymes point to the organ, ALT for liver, and after a heart attack it's CK MB first, then AST, then LDH last.", cap: "🧠 **ALT** liver · MI: **CK-MB → AST → LDH**", end: true, a: { h: ["❤️", 50, 45, 3, 0, 1, "pulse"], t1: ["⏱️", 25, 40, 0], c1: ["1️⃣", 25, 62, 0], c2: ["2️⃣", 50, 62, 0], c3: ["3️⃣", 75, 62, 0] } }
-]},
-{ id: "t9b-quit", essay: 410, title: "One worker quits and the factory explodes", bg: "#f2e3d6", lines: [
- { say: "Factory line again. A makes B makes C makes D. Everything's chill. Until one worker reads his contract.", cap: "A → B → C → D 😌", a: { a: ["🅰️", 15, 50, 2, 0, 1, "pop"], b: ["🅱️", 38, 50, 2, 0, 1, "pop"], c: ["©️", 62, 50, 2, 0, 1, "pop"], d: ["🇩", 85, 50, 2, 0, 1, "pop"] } },
- { say: "I QUIT. I'M NOT MAKING C ANYMORE.", v: "am_puck", cap: "\"I QUIT\" = **mutated enzyme** 🚪💨", fx: "shake", a: { q: ["🙅", 50, 30, 2.6, 0, 1, "slam"], c: ["©️", 62, 50, 2, 0, 0.2] } },
- { say: "That's an enzymopathy. A broken gene gives a broken enzyme. A metabolic block. And three disasters happen at once.", cap: "broken gene → **metabolic block** = 3 disasters", a: { q: ["🧬", 50, 25, 2.2, 0, 1, "shake"] } },
- { say: "Disaster one. No product. D never gets made, so you get a deficiency.", cap: "1. **no product** → deficiency", a: { d: ["🇩", 85, 50, 2, 0, 0.15], x1: ["❌", 85, 30, 1.6, 0, 1, "slam"] } },
- { say: "Disaster two. D used to tell the first worker to slow down. No D, no brake. The start of the line goes wild. That's Lesch Nyhan and gout from too much uric acid.", cap: "2. **brake lost** → overproduction (Lesch-Nyhan, gout)", fx: "flash", a: { a: ["🅰️", 15, 50, 2.6, 0, 1, "wobble"], x2: ["🔥", 15, 30, 1.8, 0, 1, "pulse"] } },
- { say: "Disaster three. B piles up before the block. Small stuff spills into urine, like galactose. Big stuff gets stuck in lysosomes. Storage diseases, like Pompe and Gaucher.", cap: "3. **pile-up** → urine (galactosaemia) or **storage diseases**", a: { b: ["🅱️", 38, 45, 3.2, 0, 1, "pulse"], b2: ["🅱️", 30, 65, 1.8, 0, 1, "pop"], b3: ["🅱️", 46, 70, 1.8, 0, 1, "pop"], u: ["🚽", 38, 88, 1.8, 0, 1, "pop"] } },
- { say: "Bro left one job and caused three disasters. Typical.", v: "am_puck", cap: "one job. three disasters. 💀", a: { q: ["🏃", 90, 15, 1.8, 0, 1, "drive"] } },
- { say: "Okay, now remember this. A broken enzyme means no product, a lost feedback brake, and a pile up of what came before.", cap: "🧠 **no product** · **lost brake** · **pile-up**", end: true, a: { x1: ["❌", 25, 30, 1.6], x2: ["🔥", 50, 30, 1.6], u: ["🅱️", 75, 30, 1.6, 0, 1, "pop"] } }
-]},
-{ id: "t10-pirate", essay: 411, title: "Why pirates' teeth fell out", bg: "#dfeef0", lines: [
- { say: "Sixteen hundreds. A pirate's been at sea for three months. No fruit. Just biscuits and rum.", cap: "3 months at sea. biscuits & rum 🏴‍☠️", a: { p: ["🏴‍☠️", 50, 30, 2.4, 0, 1, "bob"], s: ["⛵", 50, 60, 4, 0, 1, "wobble"] } },
- { say: "ARRR, ME GUMS ARE BLEEDING AND ME TOOTH JUST FELL INTO ME SOUP.", v: "am_puck", cap: "\"ME GUMS ARE BLEEDING\" 🦷🩸", fx: "shake", a: { s: ["😫", 50, 55, 4, 0, 1, "shake"], t: ["🦷", 70, 30, 1.8, 0, 1, "fall"] } },
- { say: "That's scurvy. No vitamin C. And here's why. Collagen is the rope holding your gums, vessels and skin together.", cap: "no vitamin C = **scurvy**. collagen = body's **rope** 🪢", a: { t: ["🦷", 70, 90, 0], r: ["🪢", 50, 40, 3.6, 0, 1, "pop"], s: ["🏴‍☠️", 15, 80, 1.6] } },
- { say: "To make strong rope, enzymes have to stick OH groups onto proline and lysine. Hydroxylation. And those enzymes need vitamin C to work.", cap: "vitamin C → **hydroxylates proline & lysine** in collagen", a: { r: ["🪢", 50, 40, 3.4], c: ["🍊", 22, 62, 2.4, 0, 1, "pop"], oh: ["✨", 70, 30, 1.8, 0, 1, "pulse"] } },
- { say: "No vitamin C, no hydroxylation, no cross links. The rope goes floppy. Gums bleed, wounds don't heal, bruises everywhere.", cap: "weak collagen → **bleeding gums · poor healing · bruises**", fx: "flash", a: { r: ["〰️", 50, 40, 4, 0, 1, "wobble"], c: ["🍊", 22, 62, 0], oh: ["💥", 70, 30, 1.8, 0, 1, "pop"] } },
- { say: "Then a sailor shows up with a crate of limes. That's literally why British sailors got called limeys.", cap: "limes fixed it 🍋 (\"limeys\")", a: { l: ["🍋", 30, 65, 2.4, 0, 1, "drop"], l2: ["🍋", 50, 70, 2.4, 0, 1, "drop"], l3: ["🍋", 70, 65, 2.4, 0, 1, "drop"], r: ["🪢", 50, 35, 3, 0, 1, "pop"] } },
- { say: "Bonus: vitamin C is also an antioxidant, and it helps you absorb iron by turning ferric iron into ferrous.", cap: "also **antioxidant** + helps **iron absorption** (Fe³⁺→Fe²⁺)", a: { f: ["🧲", 75, 25, 2, 0, 1, "pop"], l: ["🍋", 25, 25, 1.6], l2: ["🍋", 50, 90, 0], l3: ["🍋", 70, 90, 0] } },
- { say: "Okay, now remember this. Vitamin C is needed to hydroxylate proline and lysine in collagen, so without it you get scurvy.", cap: "🧠 **vit C** → **collagen hydroxylation** · lack = **scurvy**", end: true, a: { r: ["🪢", 50, 45, 3, 0, 1, "pop"], f: ["🧲", 75, 25, 0] } }
-]},
-{ id: "t10-rice", essay: 411, title: "He only ate white rice and drank every night", bg: "#f0eadf", lines: [
- { say: "Meet a guy whose diet is white rice and alcohol. Every day. For months.", cap: "diet: white rice + alcohol 🍚🍺", a: { g: ["🧔", 50, 40, 3.4, 0, 1, "bob"], r: ["🍚", 28, 72, 2.2, 0, 1, "pop"], b: ["🍺", 72, 72, 2.2, 0, 1, "pop"] } },
- { say: "Why do my legs feel numb, and why is my heart doing parkour?", v: "am_puck", cap: "\"why are my legs numb??\" 🦵⚡", fx: "shake", a: { g: ["😵‍💫", 50, 40, 3.4, 0, 1, "wobble"], h: ["💓", 80, 25, 1.8, 0, 1, "pulse"] } },
- { say: "He's out of vitamin B1, thiamine. Thiamine becomes TPP, the CO2 cutter for pyruvate dehydrogenase.", cap: "**B1 thiamine** → **TPP** → needed by **PDH**", a: { r: ["🍚", 15, 88, 0], b: ["🍺", 85, 88, 0], t: ["💊", 30, 70, 2.2, 0, 1, "pop"], s: ["✂️", 65, 70, 2.2, 0, 1, "snip"] } },
- { say: "No TPP, and glucose can't be burned properly. Pyruvate piles up and turns into lactate. And the organs that live on glucose crash first. Brain and heart.", cap: "no TPP → glucose not burned → **brain & heart** suffer", fx: "flash", a: { s: ["✂️", 65, 70, 0], t: ["💊", 30, 70, 1.6, 0, 0.3], br: ["🧠", 35, 25, 2.2, 0, 1, "shake"], h: ["💓", 70, 25, 2.2, 0, 1, "shake"] } },
- { say: "Nerves and heart failing? That's beriberi. Dry beriberi hits the nerves. Wet beriberi hits the heart, with swelling.", cap: "**beriberi**: dry = nerves · wet = heart + oedema", a: { g: ["🦵", 30, 55, 2.4], h: ["🫀", 70, 55, 2.4, 0, 1, "pulse"] } },
- { say: "And in heavy drinkers, the brain version has a name. Wernicke Korsakoff. Confusion and memory loss.", cap: "alcoholics → **Wernicke–Korsakoff** 🧠", a: { br: ["🧠", 50, 30, 3, 0, 1, "wobble"], b: ["🍺", 75, 65, 2, 0, 1, "pop"] } },
- { say: "Okay, now remember this. Thiamine becomes TPP for pyruvate dehydrogenase, and without it you get beriberi or Wernicke Korsakoff.", cap: "🧠 **B1 → TPP → PDH** · lack = **beriberi** / **Wernicke**", end: true, a: { t: ["💊", 50, 45, 3, 0, 1, "pop"], br: ["🧠", 25, 25, 1.4], h: ["🫀", 75, 25, 1.4] } }
-]},
-{ id: "t11-town-k", essay: 412, style: "town", title: "In this town, nobody stops bleeding", bg: "#e9f1df", lines: [
- { say: "In this town, if you cut your finger, you bleed. And bleed. And keep bleeding.", bg: "#f6dede", a: { g: ["🧍", 50, 50, 4, 0, 1, "bob"], b: ["🩸", 62, 66, 1.8, 0, 1, "drip"] } },
- { say: "Because in this town, nobody has vitamin K.", bg: "#2f261d", fx: "flash", a: { g: ["😰", 50, 50, 4, 0, 1, "shake"], k: ["🚫", 50, 22, 2.2, 0, 1, "slam"] } },
- { say: "Vitamin K lets an enzyme add a second carboxyl group to clotting factors two, seven, nine and ten. Glu becomes Gla.", bg: "#e6efd9", a: { k: ["🥬", 25, 25, 2.2, 0, 1, "pop"], f1: ["2️⃣", 22, 60, 1.6, 0, 1, "pop"], f2: ["7️⃣", 40, 60, 1.6, 0, 1, "pop"], f3: ["9️⃣", 58, 60, 1.6, 0, 1, "pop"], f4: ["🔟", 76, 60, 1.6, 0, 1, "pop"], g: ["🧍", 85, 25, 0] } },
- { say: "That extra claw grabs calcium, so the factors can stick and build the clot. No claw, no clot.", bg: "#fff1c9", a: { k: ["🦀", 50, 30, 2.6, 0, 1, "snip"], c: ["🦴", 70, 30, 1.8, 0, 1, "suck"] } },
- { say: "Meanwhile, the town doctor prescribes warfarin to people with clots. It blocks vitamin K recycling. On purpose.", bg: "#e5edf6", a: { d: ["🧑‍⚕️", 30, 50, 3.2, 0, 1, "pop"], w: ["💊", 68, 45, 2.4, 0, 1, "slam"], k: ["🦀", 85, 15, 0], f1: ["2️⃣", 22, 90, 0], f2: ["7️⃣", 40, 90, 0], f3: ["9️⃣", 58, 90, 0], f4: ["🔟", 76, 90, 0], c: ["🦴", 70, 90, 0] } },
- { say: "And every newborn baby in this town gets a vitamin K injection. Because babies are born with almost none.", bg: "#f3dbe0", a: { d: ["👶", 40, 50, 3.4, 0, 1, "bob"], w: ["💉", 70, 45, 2.4, 0, 1, "pop"] } },
- { say: "Okay, now remember this. Vitamin K carboxylates clotting factors two, seven, nine and ten, warfarin blocks it, and newborns get a shot.", end: true, cap: "🧠 **vit K** → **II, VII, IX, X** · **warfarin** blocks · **newborn shot**", bg: "#e9f1df", a: { d: ["🥬", 50, 45, 3, 0, 1, "pop"], w: ["💊", 25, 25, 1.4] } }
-]},
-{ id: "t12-town-atp", essay: 413, style: "town", title: "In this town, everyone pays in ATP", bg: "#fff4dc", lines: [
- { say: "In this town, there's only one currency. ATP.", bg: "#fff4dc", a: { c: ["🔋", 50, 45, 4.4, 0, 1, "pop"] } },
- { say: "Want to build something? Pay ATP. Want to move a muscle? Pay ATP. Want to pump sodium? You guessed it.", bg: "#e5edf6", a: { c: ["🔋", 50, 25, 2], h: ["🏗️", 22, 60, 2.2, 0, 1, "pop"], m: ["💪", 50, 65, 2.2, 0, 1, "pop"], n: ["🧂", 78, 60, 2.2, 0, 1, "pop"] } },
- { say: "Why ATP and not something richer, like phosphoenolpyruvate? Because ATP sits in the middle. Rich molecules can recharge it, and it can pay poorer ones.", bg: "#e6efd9", a: { h: ["💎", 50, 18, 2, 0, 1, "pop"], c: ["🔋", 50, 45, 2.6, 0, 1, "pulse"], m: ["🪙", 50, 72, 2, 0, 1, "pop"], n: ["🧂", 85, 88, 0] } },
- { say: "Some jobs are uphill. They need energy. Positive delta G. Endergonic. They'd never happen alone.", bg: "#f6dede", a: { h: ["⛰️", 50, 45, 4, 0, 1, "pop"], c: ["🧗", 40, 55, 2.2, 0, 1, "shake"], m: ["🪙", 50, 95, 0] } },
- { say: "So in this town, you tie the uphill job to ATP breaking down, which is downhill. Like a heavier bucket on the same rope. That's coupling.", bg: "#dfeef0", fx: "flash", a: { h: ["🪣", 30, 35, 2.4, 0, 1, "bob"], c: ["🪣", 70, 65, 3, 0, 1, "drop"], r: ["🔗", 50, 50, 2.2, 0, 1, "pop"] } },
- { say: "Negative delta G means downhill and spontaneous. Exergonic. The total just has to be negative.", bg: "#ece3f3", a: { r: ["⬇️", 50, 45, 3, 0, 1, "slam"], h: ["🪣", 30, 90, 0], c: ["🪣", 70, 90, 0] } },
- { say: "Okay, now remember this. ATP is the middle-energy currency, and uphill endergonic reactions happen by coupling to ATP hydrolysis.", end: true, cap: "🧠 **ATP** = middle coin · **endergonic** + ATP = **coupling**", bg: "#fff4dc", a: { r: ["🔋", 50, 45, 3.4, 0, 1, "pop"] } }
-]},
-{ id: "t14-town-dam", essay: 415, style: "town", title: "In this town, everyone's power comes from one dam", bg: "#dfeef0", lines: [
- { say: "In this town, all the electricity comes from a dam inside the mitochondria.", bg: "#dfeef0", a: { d: ["🏞️", 50, 45, 4.4, 0, 1, "pop"] } },
- { say: "Food gets burned, and the electrons get loaded onto taxis. NADH and FADH2.", bg: "#fff1c9", a: { d: ["🔥", 30, 40, 2.4, 0, 1, "pulse"], t: ["🚕", 65, 55, 2.4, 0, 1, "drive"], t2: ["🚖", 75, 75, 1.8, 0, 1, "drive"] } },
- { say: "The taxis drop electrons at the respiratory chain. Complexes one, three and four use that energy to pump protons over the wall.", bg: "#e5edf6", a: { d: ["🧱", 50, 50, 4, 0, 1, "pop"], p1: ["🔴", 30, 70, 1.4, 0, 1, "eject"], p2: ["🔴", 50, 72, 1.4, 0, 1, "eject"], p3: ["🔴", 70, 70, 1.4, 0, 1, "eject"], t: ["🚕", 10, 90, 0], t2: ["🚖", 90, 90, 0] } },
- { say: "Now the protons are piled up on one side, desperate to get back. Like water behind a dam.", bg: "#dfeef0", a: { p1: ["🔴", 30, 25, 1.4, 0, 1, "bob"], p2: ["🔴", 50, 20, 1.4, 0, 1, "bob"], p3: ["🔴", 70, 25, 1.4, 0, 1, "bob"] } },
- { say: "The only door back is ATP synthase. Protons rush through it, spin it like a turbine, and it squeezes out ATP.", bg: "#e6efd9", fx: "flash", a: { s: ["🌀", 50, 55, 3.4, 0, 1, "spin"], p1: ["🔴", 50, 55, 0.6], a: ["🔋", 78, 75, 2.2, 0, 1, "pop"] } },
- { say: "At the end of the chain, oxygen catches the electrons and becomes water. Cyanide blocks complex four, and the whole town goes dark.", bg: "#2f261d", fx: "shake", a: { o: ["💧", 25, 30, 2, 0, 1, "pop"], x: ["☠️", 70, 30, 2.4, 0, 1, "slam"], s: ["🌀", 50, 55, 3.4, 0, 0.3] } },
- { say: "And brown fat in this town is the rebel. It drills a hole in the dam with thermogenin. Protons leak back, no ATP, just heat.", bg: "#f6e2d3", a: { x: ["🔥", 70, 30, 2.4, 0, 1, "pulse"], o: ["🕳️", 35, 50, 2.4, 0, 1, "pop"], s: ["🌀", 50, 80, 0] } },
- { say: "Okay, now remember this. The chain pumps protons, they flow back through ATP synthase to make ATP, oxygen is the final acceptor, and uncouplers make heat.", end: true, cap: "🧠 **pump H⁺** → **ATP synthase** · **O₂** last · **uncouplers = heat**", bg: "#dfeef0", a: { s: ["🌀", 50, 45, 3, 0, 1, "spin"], o: ["💧", 20, 25, 1.4], x: ["🔥", 80, 25, 1.4] } }
-]},{"id": "t13-thief", "essay": 414, "style": "town", "title": "I lost my electrons to a thief", "bg": "#fff1c9", "lines": [{"say": "I picked up one tiny molecule, and it burned all my hydrogens off!", "bg": "#fff1c9", "a": {"g": ["😳", 50, 45, 4.2, 0, 1, "shake"], "h": ["⚪", 70, 25, 1.4, 0, 1, "eject"]}, "sfx": "boom", "fx": "flash"}, {"say": "You see, in this world, losing electrons is called oxidation.", "bg": "#e5edf6", "a": {"g": ["😐", 50, 45, 4, 0, 1, "pop"], "e": ["⚡", 72, 30, 1.8, 0, 1, "eject"]}, "sfx": "whoosh"}, {"say": "And gaining them is reduction. OIL RIG. Oxidation is loss, reduction is gain.", "bg": "#e5edf6", "a": {"g": ["🛢️", 30, 45, 3, 0, 1, "pop"], "e": ["⛏️", 70, 45, 3, 0, 1, "pop"]}, "sfx": "ding"}, {"say": "They always happen together. If someone loses, someone else gains. No exceptions.", "bg": "#ece3f3", "a": {"g": ["😭", 30, 45, 3, 0, 1, "bob"], "e": ["🤑", 70, 45, 3, 0, 1, "bob"]}, "sfx": "coin"}, {"say": "In your body, electrons travel with hydrogen. So taking off two hydrogens is oxidation too.", "bg": "#f6e2d3", "a": {"g": ["⚪", 30, 45, 2, 0, 1, "pop"], "e": ["⚪", 45, 45, 2, 0, 1, "pop"], "x": ["➡️", 65, 45, 1.8, 0, 1, "pop"]}, "sfx": "pop"}, {"say": "But who takes them? Two kinds of thieves.", "bg": "#2f261d", "a": {"g": ["🦹", 35, 45, 3, 0, 1, "pop"], "e": ["🦹‍♀️", 65, 45, 3, 0, 1, "pop"], "x": ["➡️", 90, 90, 0]}, "sfx": "gasp", "fx": "shake"}, {"say": "Dehydrogenases hand the hydrogens to NAD or FAD. Smart. That energy becomes ATP later.", "bg": "#e6efd9", "a": {"g": ["🦹", 30, 45, 3, 0, 1, "bob"], "e": ["🔋", 70, 45, 2.6, 0, 1, "pop"]}, "sfx": "sparkle"}, {"say": "Oxidases throw them straight onto oxygen. Wasteful. No ATP.", "bg": "#f6dede", "a": {"g": ["🦹‍♀️", 30, 45, 3, 0, 1, "shake"], "e": ["💨", 70, 45, 2.6, 0, 1, "pop"]}, "sfx": "bonk"}, {"say": "Then there's a ladder. Every molecule has a redox potential. How hard it pulls electrons.", "bg": "#dfeef0", "a": {"g": ["🪜", 50, 50, 5, 0, 1, "pop"], "e": ["⚡", 50, 85, 1.6, 0, 1, "bob"]}, "sfx": "rise"}, {"say": "Electrons always fall from negative to positive. From NADH, minus point three two volts, down to oxygen, plus point eight two.", "bg": "#dfeef0", "a": {"g": ["🪜", 50, 50, 5], "e": ["⚡", 50, 20, 1.6, 0, 1, "fall"]}, "sfx": "whoosh"}, {"say": "The bigger the fall, the more energy. So the cell uses a staircase, and catches the energy step by step.", "bg": "#e6efd9", "a": {"g": ["🪜", 50, 50, 5], "e": ["🔋", 75, 70, 2, 0, 1, "pop"]}, "sfx": "stomp"}, {"say": "On the stairs: NAD, flavins, ubiquinone, and cytochromes with iron flipping between three plus and two plus.", "bg": "#ece3f3", "a": {"g": ["🪜", 20, 50, 2.4], "e": ["🧲", 60, 40, 2.4, 0, 1, "pulse"]}, "sfx": "pop"}, {"say": "I gave my hydrogens to NAD. Now they make ATP. Not bad for a thief.", "bg": "#fff1c9", "a": {"g": ["😎", 50, 45, 4, 0, 1, "pop"], "e": ["🔋", 75, 25, 2, 0, 1, "pop"]}, "sfx": "cheer"}, {"say": "Okay, now remember this. Oxidation is losing electrons, dehydrogenases pass them to NAD and FAD, and electrons fall from negative to positive redox potential.", "bg": "#e6efd9", "a": {"g": ["🪜", 50, 45, 3, 0, 1, "pop"]}, "sfx": "rise", "end": true, "cap": "🧠 **OIL RIG** · **dehydrogenase → NAD/FAD** · e⁻ fall **− → +** redox potential"}]},{"id": "t16-rust", "essay": 417, "style": "town", "title": "I breathed in and started rusting", "bg": "#f6dede", "lines": [{"say": "I took one deep breath this morning, and my whole body started rusting!", "bg": "#f6dede", "a": {"g": ["😮‍💨", 50, 45, 4.2, 0, 1, "shake"], "r": ["🟤", 70, 30, 1.6, 0, 1, "pop"]}, "sfx": "boom", "fx": "flash"}, {"say": "Orange spots. Everywhere.", "bg": "#f3d9c6", "a": {"g": ["😱", 50, 45, 4.2, 0, 1, "wobble"], "r": ["🟠", 30, 25, 1.6, 0, 1, "pop"], "r2": ["🟠", 72, 62, 1.6, 0, 1, "pop"]}, "sfx": "gasp"}, {"say": "You see, in this world, oxygen is a double agent.", "bg": "#e5edf6", "a": {"g": ["🕵️", 50, 45, 4, 0, 1, "pop"], "r": ["🫧", 25, 25, 1.4], "r2": ["🫧", 75, 70, 1.4]}, "sfx": "whoosh"}, {"say": "You need it to live. But if it grabs electrons one at a time, it turns evil.", "bg": "#e5edf6", "a": {"g": ["😈", 50, 45, 4, 0, 1, "pulse"]}, "sfx": "glitch"}, {"say": "Superoxide. Hydrogen peroxide. And the worst one, the hydroxyl radical.", "bg": "#2f261d", "a": {"g": ["😈", 20, 40, 2, 0, 1, "pop"], "r": ["👿", 50, 40, 2.4, 0, 1, "pop"], "r2": ["💀", 80, 40, 2.8, 0, 1, "slam"]}, "sfx": "bonk", "fx": "shake"}, {"say": "That's why people here never stand near free iron.", "bg": "#f6e2d3", "a": {"g": ["🧲", 50, 45, 3.4, 0, 1, "pop"], "r": ["🚫", 50, 20, 1.8, 0, 1, "slam"], "r2": ["💀", 80, 90, 0]}, "sfx": "pop"}, {"say": "Iron plus peroxide makes hydroxyl radicals. The Fenton reaction. Boom!", "bg": "#2f261d", "a": {"g": ["🧲", 30, 50, 2.6, 0, 1, "shake"], "r": ["💥", 62, 45, 3.4, 0, 1, "slam"]}, "sfx": "boom", "fx": "flash"}, {"say": "Radicals have one lonely electron. So they steal one from whatever they touch.", "bg": "#ece3f3", "a": {"g": ["🦹", 35, 45, 3, 0, 1, "drive"], "r": ["⚡", 65, 45, 2.2, 0, 1, "pulse"]}, "sfx": "whoosh"}, {"say": "Then that victim steals from the next one. A chain reaction.", "bg": "#ece3f3", "a": {"g": ["🦹", 20, 50, 2], "r": ["🦹", 50, 50, 2, 0, 1, "pop"], "r2": ["🦹", 80, 50, 2, 0, 1, "pop"]}, "sfx": "pop"}, {"say": "But last Tuesday, I smoked one cigarette.", "bg": "#dcd6cf", "a": {"g": ["🚬", 50, 45, 3.6, 0, 1, "bob"], "r": ["🦹", 50, 90, 0], "r2": ["🦹", 80, 90, 0]}, "sfx": "crickets"}, {"say": "Ten radicals. Then a hundred. Then a thousand!", "bg": "#2f261d", "a": {"g": ["🦹", 30, 40, 1.6, 0, 1, "pop"], "r": ["🦹", 55, 55, 2, 0, 1, "pop"], "r2": ["🦹", 75, 35, 2.6, 0, 1, "pop"]}, "sfx": "alarm", "fx": "shake"}, {"say": "They attacked my membranes. Lipid peroxidation. The marker? Malondialdehyde.", "bg": "#f6dede", "a": {"g": ["🧈", 50, 45, 3.4, 0, 1, "wobble"], "r": ["🔥", 50, 72, 2, 0, 1, "pulse"], "r2": ["🦹", 80, 20, 1.4]}, "sfx": "splat"}, {"say": "They hit my DNA too. Mutations. Cancer risk.", "bg": "#f6dede", "a": {"g": ["🧬", 50, 45, 3.6, 0, 1, "shake"], "r": ["💥", 70, 30, 2, 0, 1, "pop"]}, "sfx": "thud"}, {"say": "Then I noticed something. My body has a police force.", "bg": "#e6efd9", "a": {"g": ["👮", 50, 45, 4, 0, 1, "pop"], "r": ["🚓", 80, 75, 1.8, 0, 1, "drive"], "r2": ["🦹", 20, 20, 0]}, "sfx": "sparkle"}, {"say": "Officer SOD turns superoxide into hydrogen peroxide.", "bg": "#e6efd9", "a": {"g": ["👮", 30, 45, 3, 0, 1, "bob"], "r": ["😈", 70, 45, 2.4, 0, 1, "shake"]}, "sfx": "ding"}, {"say": "Then catalase and glutathione peroxidase turn the peroxide into water. Splash!", "bg": "#dfeef0", "a": {"g": ["👮‍♀️", 30, 45, 3, 0, 1, "pop"], "r": ["💧", 70, 45, 2.8, 0, 1, "pop"]}, "sfx": "splat"}, {"say": "Glutathione peroxidase needs selenium. And it gets recharged with NADPH.", "bg": "#dfeef0", "a": {"g": ["🔋", 30, 40, 2.4, 0, 1, "pop"], "r": ["💧", 70, 40, 2, 0, 1, "bob"]}, "sfx": "coin"}, {"say": "And vitamin E guards the membranes, while vitamin C recharges it.", "bg": "#fff1c9", "a": {"g": ["🛡️", 30, 45, 3, 0, 1, "pop"], "r": ["🍊", 70, 45, 2.6, 0, 1, "pop"]}, "sfx": "sparkle"}, {"say": "The rust stopped. I survived.", "bg": "#e6efd9", "a": {"g": ["😎", 50, 45, 4, 0, 1, "pop"], "r": ["🎉", 75, 20, 2, 0, 1, "pop"]}, "sfx": "cheer"}, {"say": "Okay, now remember this. Radicals steal electrons and damage lipids and DNA, and SOD, catalase, glutathione peroxidase and vitamins E and C stop them.", "bg": "#e6efd9", "a": {"g": ["🛡️", 50, 45, 3, 0, 1, "pop"]}, "sfx": "rise", "end": true, "cap": "🧠 **ROS** steal e⁻ → **lipids/DNA** · police: **SOD → catalase / GPx** · **vit E + C**"}]}];
+{
+"id": "v2-blender",
+"essay": 401,
+"style": "town",
+"title": "I fell into a giant blender",
+"bg": "#fde8d7",
+"lines": [
+{
+"say": "I slipped in the kitchen and fell straight into a giant blender!",
+"bg": "#f6dede",
+"a": {
+"k0_0": [
+"😱",
+28,
+46,
+3.2,
+0,
+1,
+"shake"
+],
+"k0_1": [
+"🌀",
+72,
+46,
+3.2,
+0,
+1,
+"spin"
+]
+},
+"sfx": "boom",
+"fx": "flash"
+},
+{
+"say": "Whirrr. Five seconds later, I was soup.",
+"bg": "#f6e2d3",
+"a": {
+"k1_0": [
+"🥣",
+50,
+46,
+4.4,
+0,
+1,
+"wobble"
+]
+},
+"sfx": "whoosh"
+},
+{
+"say": "You see, in this world, when you blend a human, the soup is mostly water.",
+"bg": "#e5edf6",
+"a": {
+"k2_0": [
+"💧",
+50,
+46,
+4.4,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "splat"
+},
+{
+"say": "Sixty percent of an adult. Eighty percent of a baby. Babies are basically juice boxes.",
+"bg": "#e5edf6",
+"a": {
+"k3_0": [
+"🧍",
+28,
+46,
+3.2,
+0,
+1,
+"bob"
+],
+"k3_1": [
+"🍼",
+72,
+46,
+3.2,
+0,
+1,
+"bob"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "The rest is just four families of molecules.",
+"bg": "#ece3f3",
+"a": {
+"k4_0": [
+"4️⃣",
+50,
+46,
+4.4,
+0,
+1,
+"slam"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "Carbohydrates. Lipids.",
+"bg": "#fff1c9",
+"a": {
+"k5_0": [
+"🍬",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k5_1": [
+"🧈",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "Proteins. And nucleic acids.",
+"bg": "#e6efd9",
+"a": {
+"k6_0": [
+"🧱",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k6_1": [
+"🧬",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "But how do tiny pieces become giant molecules?",
+"bg": "#2f261d",
+"a": {
+"k7_0": [
+"❓",
+50,
+46,
+4.4,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "gasp",
+"fx": "shake"
+},
+{
+"say": "They click together like LEGO, and every click kicks out one water. Condensation.",
+"bg": "#dfeef0",
+"a": {
+"k8_0": [
+"🧱",
+20,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k8_1": [
+"💧",
+50,
+46,
+2.4,
+0,
+1,
+"eject"
+],
+"k8_2": [
+"🧱",
+80,
+46,
+2.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "stomp"
+},
+{
+"say": "Add the water back, and they snap apart. Hydrolysis. That's digestion.",
+"bg": "#dfeef0",
+"a": {
+"k9_0": [
+"💧",
+28,
+46,
+3.2,
+0,
+1,
+"pulse"
+],
+"k9_1": [
+"💥",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "splat"
+},
+{
+"say": "Same piece repeated, like glycogen? Homopolymer. Mixed pieces, like protein? Heteropolymer.",
+"bg": "#ece3f3",
+"a": {
+"k10_0": [
+"🔁",
+28,
+46,
+3.2,
+0,
+1,
+"spin"
+],
+"k10_1": [
+"🔀",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "coin"
+},
+{
+"say": "Okay, now remember this. You're mostly water plus four molecule families, joined by condensation and split by hydrolysis.",
+"bg": "#e6efd9",
+"a": {
+"k11_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **water** + **4 families** · **condensation** joins · **hydrolysis** splits"
+}
+]
+},
+{
+"id": "v2-paper",
+"essay": 401,
+"style": "town",
+"title": "I tried to eat my notebook",
+"bg": "#e6efd9",
+"lines": [
+{
+"say": "I was so hungry during exams, I ate my biochem notebook!",
+"bg": "#f6dede",
+"a": {
+"k0_0": [
+"😋",
+28,
+46,
+3.2,
+0,
+1,
+"bob"
+],
+"k0_1": [
+"📓",
+72,
+46,
+3.2,
+0,
+1,
+"shake"
+]
+},
+"sfx": "boom",
+"fx": "flash"
+},
+{
+"say": "Paper is made of glucose. Same as bread. So it should be food, right?",
+"bg": "#fff1c9",
+"a": {
+"k1_0": [
+"📄",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k1_1": [
+"🍞",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "Wrong. Three hours later, it came out exactly the same.",
+"bg": "#2f261d",
+"a": {
+"k2_0": [
+"🚽",
+50,
+46,
+4.4,
+0,
+1,
+"shake"
+]
+},
+"sfx": "rimshot",
+"fx": "shake"
+},
+{
+"say": "You see, glucose in water bites its own tail and curls into a ring.",
+"bg": "#e6efd9",
+"a": {
+"k3_0": [
+"🐍",
+50,
+46,
+4.4,
+0,
+1,
+"curl"
+]
+},
+"sfx": "whoosh"
+},
+{
+"say": "The carbon that does the biting is the anomeric carbon.",
+"bg": "#e6efd9",
+"a": {
+"k4_0": [
+"⭕",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k4_1": [
+"📍",
+72,
+46,
+3.2,
+0,
+1,
+"bob"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "Its OH can point down. That's alpha. Or up. That's beta.",
+"bg": "#e5edf6",
+"a": {
+"k5_0": [
+"⬇️",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k5_1": [
+"⬆️",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "Bread starch is glued with alpha bonds.",
+"bg": "#fff1c9",
+"a": {
+"k6_0": [
+"🍞",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k6_1": [
+"⬇️",
+72,
+46,
+3.2,
+0,
+1,
+"bob"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "Paper cellulose is glued with beta bonds.",
+"bg": "#e5edf6",
+"a": {
+"k7_0": [
+"📄",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k7_1": [
+"⬆️",
+72,
+46,
+3.2,
+0,
+1,
+"bob"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "And our digestive scissors only cut alpha bonds.",
+"bg": "#e6efd9",
+"a": {
+"k8_0": [
+"✂️",
+28,
+46,
+3.2,
+0,
+1,
+"snip"
+],
+"k8_1": [
+"🍞",
+72,
+46,
+3.2,
+0,
+1,
+"shake"
+]
+},
+"sfx": "bonk"
+},
+{
+"say": "On beta bonds, the scissors just slip. Cellulose passes through as fibre.",
+"bg": "#f6e2d3",
+"a": {
+"k9_0": [
+"✂️",
+28,
+46,
+3.2,
+0,
+1,
+"shake"
+],
+"k9_1": [
+"📄",
+72,
+46,
+3.2,
+0,
+1,
+"fall"
+]
+},
+"sfx": "buzzer"
+},
+{
+"say": "Okay, now remember this. Alpha or beta at the anomeric carbon decides digestion, and our enzymes only cut alpha.",
+"bg": "#e6efd9",
+"a": {
+"k10_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **anomeric carbon** · we cut **α** only · **β** cellulose = fibre"
+}
+]
+},
+{
+"id": "v2-butter",
+"essay": 401,
+"style": "town",
+"title": "I made a butter smoothie",
+"bg": "#fff1c9",
+"lines": [
+{
+"say": "I put a whole block of butter in my protein shake!",
+"bg": "#fff1c9",
+"a": {
+"k0_0": [
+"🧈",
+28,
+46,
+3.2,
+0,
+1,
+"drop"
+],
+"k0_1": [
+"🥤",
+72,
+46,
+3.2,
+0,
+1,
+"wobble"
+]
+},
+"sfx": "boom",
+"fx": "flash"
+},
+{
+"say": "I blended it for ten minutes. It still floated on top!",
+"bg": "#f6e2d3",
+"a": {
+"k1_0": [
+"😤",
+28,
+46,
+3.2,
+0,
+1,
+"shake"
+],
+"k1_1": [
+"🧈",
+72,
+46,
+3.2,
+0,
+1,
+"bob"
+]
+},
+"sfx": "whoosh"
+},
+{
+"say": "You see, in this world, lipids hate water. They're introverts.",
+"bg": "#e5edf6",
+"a": {
+"k2_0": [
+"🧈",
+20,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k2_1": [
+"🚫",
+50,
+46,
+2.4,
+0,
+1,
+"slam"
+],
+"k2_2": [
+"💧",
+80,
+46,
+2.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "crickets"
+},
+{
+"say": "My mum walked in. Just make soap out of it.",
+"bg": "#f3dbe0",
+"a": {
+"k3_0": [
+"👩",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k3_1": [
+"🧼",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "door"
+},
+{
+"say": "I CAN'T MAKE THE BLOODY SOAP!",
+"bg": "#f6dede",
+"a": {
+"k4_0": [
+"😡",
+50,
+46,
+4.4,
+0,
+1,
+"shake"
+]
+},
+"sfx": "bonk",
+"fx": "shake",
+"v": "am_puck"
+},
+{
+"say": "Just make it.",
+"bg": "#f3dbe0",
+"a": {
+"k5_0": [
+"👩",
+50,
+46,
+4.4,
+0,
+1,
+"bob"
+]
+},
+"v": "af_bella"
+},
+{
+"say": "DON'T TELL ME WHAT TO DO!",
+"bg": "#f6dede",
+"a": {
+"k6_0": [
+"🤬",
+50,
+46,
+4.4,
+0,
+1,
+"shake"
+]
+},
+"sfx": "buzzer",
+"fx": "shake",
+"v": "am_puck"
+},
+{
+"say": "Soap needs alkali and ester bonds to break. That's saponifiable. Like triacylglycerol.",
+"bg": "#fff1c9",
+"a": {
+"k7_0": [
+"🧈",
+20,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k7_1": [
+"➡️",
+50,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k7_2": [
+"🧼",
+80,
+46,
+2.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "Cholesterol and steroids? No ester bonds. No soap. Non saponifiable.",
+"bg": "#e5edf6",
+"a": {
+"k8_0": [
+"🥚",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k8_1": [
+"❌",
+72,
+46,
+3.2,
+0,
+1,
+"slam"
+]
+},
+"sfx": "buzzer"
+},
+{
+"say": "Then mum dropped the real plot twist. Two fatty acids your body can't make.",
+"bg": "#2f261d",
+"a": {
+"k9_0": [
+"😳",
+50,
+46,
+4.4,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "gasp",
+"fx": "flash"
+},
+{
+"say": "Linoleic and alpha linolenic. Essential fatty acids. You have to eat them.",
+"bg": "#dfeef0",
+"a": {
+"k10_0": [
+"🐟",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k10_1": [
+"🥜",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "sparkle"
+},
+{
+"say": "Okay, now remember this. Lipids hate water, ester bonds make them saponifiable, and linoleic and alpha linolenic acids are essential.",
+"bg": "#e6efd9",
+"a": {
+"k11_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **hate water** · **esters → soap** · **linoleic + α-linolenic**"
+}
+]
+},
+{
+"id": "v2-zwitter",
+"essay": 402,
+"style": "town",
+"title": "I became positive and negative at once",
+"bg": "#f3dbe0",
+"lines": [
+{
+"say": "I jumped into a swimming pool, and I became positive and negative at the same time!",
+"bg": "#e5edf6",
+"a": {
+"k0_0": [
+"🤽",
+20,
+46,
+2.4,
+0,
+1,
+"shake"
+],
+"k0_1": [
+"➕",
+50,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k0_2": [
+"➖",
+80,
+46,
+2.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "splat",
+"fx": "flash"
+},
+{
+"say": "You see, in this world, everyone is an amino acid.",
+"bg": "#f3dbe0",
+"a": {
+"k1_0": [
+"🕺",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "Left hand, an amino group. Right hand, a carboxyl group. And an outfit, the R group.",
+"bg": "#f3dbe0",
+"a": {
+"k2_0": [
+"🤚",
+20,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k2_1": [
+"👕",
+50,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k2_2": [
+"✋",
+80,
+46,
+2.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "In water, the carboxyl hand throws away a hydrogen ion. Now it's negative.",
+"bg": "#e5edf6",
+"a": {
+"k3_0": [
+"✋",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k3_1": [
+"➖",
+72,
+46,
+3.2,
+0,
+1,
+"slam"
+]
+},
+"sfx": "whoosh"
+},
+{
+"say": "The amino hand catches one. Now it's positive.",
+"bg": "#e5edf6",
+"a": {
+"k4_0": [
+"🤚",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k4_1": [
+"➕",
+72,
+46,
+3.2,
+0,
+1,
+"slam"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "Plus and minus at once. That's a zwitterion. Two faced king.",
+"bg": "#ece3f3",
+"a": {
+"k5_0": [
+"🎭",
+50,
+46,
+4.4,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "gasp"
+},
+{
+"say": "So I can act like an acid or a base. Amphoteric.",
+"bg": "#fff1c9",
+"a": {
+"k6_0": [
+"🍋",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k6_1": [
+"🧼",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "coin"
+},
+{
+"say": "But then someone switched on an electric field.",
+"bg": "#2f261d",
+"a": {
+"k7_0": [
+"⚡",
+50,
+46,
+4.4,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "glitch",
+"fx": "shake"
+},
+{
+"say": "At one exact pH, my plus and minus cancelled. I just stood still. The isoelectric point.",
+"bg": "#e6efd9",
+"a": {
+"k8_0": [
+"🧘",
+50,
+46,
+4.4,
+0,
+1,
+"bob"
+]
+},
+"sfx": "crickets"
+},
+{
+"say": "For simple amino acids, the pI is the average of the two pKa values.",
+"bg": "#e6efd9",
+"a": {
+"k9_0": [
+"➗",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "Okay, now remember this. Amino acids are zwitterions, so they're amphoteric, and at the pI the net charge is zero.",
+"bg": "#e6efd9",
+"a": {
+"k10_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **zwitterion** · **amphoteric** · **pI** = net charge 0"
+}
+]
+},
+{
+"id": "v2-egg",
+"essay": 403,
+"style": "town",
+"title": "I fried an egg and passed biochem",
+"bg": "#fff4dc",
+"lines": [
+{
+"say": "I fried an egg at 3am and accidentally passed my biochem exam!",
+"bg": "#fff1c9",
+"a": {
+"k0_0": [
+"🍳",
+28,
+46,
+3.2,
+0,
+1,
+"shake"
+],
+"k0_1": [
+"🎓",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "boom",
+"fx": "flash"
+},
+{
+"say": "The egg white went from clear and runny to solid white.",
+"bg": "#f6e2d3",
+"a": {
+"k1_0": [
+"🥚",
+20,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k1_1": [
+"➡️",
+50,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k1_2": [
+"🍳",
+80,
+46,
+2.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "poof"
+},
+{
+"say": "You see, I just watched proteins denature.",
+"bg": "#f6dede",
+"a": {
+"k2_0": [
+"😳",
+50,
+46,
+4.4,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "gasp"
+},
+{
+"say": "Proteins hold their shape with weak bonds. Hydrogen bonds, ionic bonds, and a hydrophobic core.",
+"bg": "#ece3f3",
+"a": {
+"k3_0": [
+"🧶",
+50,
+46,
+4.4,
+0,
+1,
+"spin"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "Heat rips those weak bonds apart. The protein unfolds. Shape gone. Job gone.",
+"bg": "#f6dede",
+"a": {
+"k4_0": [
+"🔥",
+28,
+46,
+3.2,
+0,
+1,
+"pulse"
+],
+"k4_1": [
+"〰️",
+72,
+46,
+3.2,
+0,
+1,
+"wobble"
+]
+},
+"sfx": "splat",
+"fx": "shake"
+},
+{
+"say": "But here's the twist. The peptide bonds survive.",
+"bg": "#2f261d",
+"a": {
+"k5_0": [
+"📿",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "So the sequence, the recipe, is still there.",
+"bg": "#e6efd9",
+"a": {
+"k6_0": [
+"📜",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "sparkle"
+},
+{
+"say": "Remove the stress gently, and some proteins fold back by themselves. Renaturation.",
+"bg": "#e6efd9",
+"a": {
+"k7_0": [
+"🧶",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k7_1": [
+"🔁",
+72,
+46,
+3.2,
+0,
+1,
+"spin"
+]
+},
+"sfx": "rise"
+},
+{
+"say": "Okay, now remember this. Denaturation breaks the weak bonds and the shape, but the peptide bonds and sequence stay.",
+"bg": "#e6efd9",
+"a": {
+"k8_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **weak bonds break** · **shape lost** · **peptide bonds stay**"
+}
+]
+},
+{
+"id": "v2-belly",
+"essay": 404,
+"style": "town",
+"title": "Starving, but my belly got bigger",
+"bg": "#e5edf6",
+"lines": [
+{
+"say": "I didn't eat protein for a month, and my belly got bigger!",
+"bg": "#f6dede",
+"a": {
+"k0_0": [
+"🫃",
+50,
+46,
+4.4,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "boom",
+"fx": "flash"
+},
+{
+"say": "Starving. But swollen. How?",
+"bg": "#2f261d",
+"a": {
+"k1_0": [
+"❓",
+50,
+46,
+4.4,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "gasp"
+},
+{
+"say": "You see, my liver makes a blood protein called albumin. From the protein I eat.",
+"bg": "#e5edf6",
+"a": {
+"k2_0": [
+"🏭",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k2_1": [
+"🧽",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "Albumin works like sponges in the blood. It holds water inside the vessels. That's oncotic pressure.",
+"bg": "#dfeef0",
+"a": {
+"k3_0": [
+"🩸",
+28,
+46,
+3.2,
+0,
+1,
+"pulse"
+],
+"k3_1": [
+"🧽",
+72,
+46,
+3.2,
+0,
+1,
+"bob"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "No protein in my diet. No albumin. No sponges.",
+"bg": "#f6dede",
+"a": {
+"k4_0": [
+"🧽",
+28,
+46,
+3.2,
+0,
+1,
+"shake"
+],
+"k4_1": [
+"❌",
+72,
+46,
+3.2,
+0,
+1,
+"slam"
+]
+},
+"sfx": "buzzer"
+},
+{
+"say": "So the water leaked out into my tissues. Oedema. Splash!",
+"bg": "#dfeef0",
+"a": {
+"k5_0": [
+"💦",
+50,
+46,
+4.4,
+0,
+1,
+"eject"
+]
+},
+"sfx": "splat",
+"fx": "shake"
+},
+{
+"say": "Same thing happens in liver failure. And when kidneys leak albumin. Nephrotic syndrome.",
+"bg": "#f6e2d3",
+"a": {
+"k6_0": [
+"🏭",
+28,
+46,
+3.2,
+0,
+1,
+"shake"
+],
+"k6_1": [
+"🫘",
+72,
+46,
+3.2,
+0,
+1,
+"shake"
+]
+},
+"sfx": "alarm"
+},
+{
+"say": "Then I noticed something. Albumin is also the delivery van for fatty acids, bilirubin and drugs.",
+"bg": "#e6efd9",
+"a": {
+"k7_0": [
+"🚚",
+50,
+46,
+4.4,
+0,
+1,
+"drive"
+]
+},
+"sfx": "sparkle"
+},
+{
+"say": "Okay, now remember this. Albumin holds water in the blood by oncotic pressure, so low albumin causes oedema.",
+"bg": "#e6efd9",
+"a": {
+"k8_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **albumin** · **oncotic pressure** · low → **oedema**"
+}
+]
+},
+{
+"id": "v2-club",
+"essay": 418,
+"style": "town",
+"title": "The bouncer at my cell's door",
+"bg": "#ece3f3",
+"lines": [
+{
+"say": "I tried to walk into a cell, and a bouncer threw three sodiums at my face!",
+"bg": "#ece3f3",
+"a": {
+"k0_0": [
+"🕴️",
+28,
+46,
+3.2,
+0,
+1,
+"shake"
+],
+"k0_1": [
+"🧂",
+72,
+46,
+3.2,
+0,
+1,
+"eject"
+]
+},
+"sfx": "bonk",
+"fx": "flash"
+},
+{
+"say": "You see, every cell has a door bouncer. The sodium potassium pump.",
+"bg": "#ece3f3",
+"a": {
+"k1_0": [
+"🚪",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k1_1": [
+"🕴️",
+72,
+46,
+3.2,
+0,
+1,
+"bob"
+]
+},
+"sfx": "door"
+},
+{
+"say": "You pay him one ATP. He throws three sodium out.",
+"bg": "#e5edf6",
+"a": {
+"k2_0": [
+"🔋",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k2_1": [
+"🧂",
+72,
+46,
+3.2,
+0,
+1,
+"eject"
+]
+},
+"sfx": "coin"
+},
+{
+"say": "And lets two potassium in.",
+"bg": "#e5edf6",
+"a": {
+"k3_0": [
+"🍌",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k3_1": [
+"🍌",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "So outside the club, sodium piles up, desperate to get back in.",
+"bg": "#f6e2d3",
+"a": {
+"k4_0": [
+"🧂",
+20,
+46,
+2.4,
+0,
+1,
+"bob"
+],
+"k4_1": [
+"🧂",
+50,
+46,
+2.4,
+0,
+1,
+"bob"
+],
+"k4_2": [
+"🧂",
+80,
+46,
+2.4,
+0,
+1,
+"bob"
+]
+},
+"sfx": "crowd"
+},
+{
+"say": "Then glucose shows up. It can't get in alone.",
+"bg": "#fff1c9",
+"a": {
+"k5_0": [
+"🍬",
+50,
+46,
+4.4,
+0,
+1,
+"shake"
+]
+},
+"sfx": "crickets"
+},
+{
+"say": "So it grabs a sodium's hand, and sneaks in with it through SGLT1.",
+"bg": "#e6efd9",
+"a": {
+"k6_0": [
+"🍬",
+20,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k6_1": [
+"🤝",
+50,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k6_2": [
+"🧂",
+80,
+46,
+2.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "whoosh"
+},
+{
+"say": "Nobody paid ATP for that. The sodium gradient paid. Secondary active transport.",
+"bg": "#e6efd9",
+"a": {
+"k7_0": [
+"💸",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "But the heart drug digoxin knocks the bouncer out cold.",
+"bg": "#2f261d",
+"a": {
+"k8_0": [
+"💊",
+28,
+46,
+3.2,
+0,
+1,
+"slam"
+],
+"k8_1": [
+"😵",
+72,
+46,
+3.2,
+0,
+1,
+"shake"
+]
+},
+"sfx": "thud",
+"fx": "shake"
+},
+{
+"say": "Okay, now remember this. One ATP pumps three sodium out and two potassium in, and glucose rides in on the sodium.",
+"bg": "#e6efd9",
+"a": {
+"k9_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **1 ATP · 3 Na⁺ out · 2 K⁺ in** · glucose rides Na⁺"
+}
+]
+},
+{
+"id": "v2-tunnel",
+"essay": 405,
+"style": "town",
+"title": "I delivered a pizza through a mountain",
+"bg": "#e3f0e9",
+"lines": [
+{
+"say": "I delivered a pizza through a mountain in ten seconds!",
+"bg": "#e6efd9",
+"a": {
+"k0_0": [
+"🛵",
+28,
+46,
+3.2,
+0,
+1,
+"drive"
+],
+"k0_1": [
+"⛰️",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "whoosh",
+"fx": "flash"
+},
+{
+"say": "Normally it takes years to get over that mountain.",
+"bg": "#f6e2d3",
+"a": {
+"k1_0": [
+"⛰️",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k1_1": [
+"💤",
+72,
+46,
+3.2,
+0,
+1,
+"bob"
+]
+},
+"sfx": "crickets"
+},
+{
+"say": "In your body, that mountain is called activation energy.",
+"bg": "#e5edf6",
+"a": {
+"k2_0": [
+"⛰️",
+50,
+46,
+4.4,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "Most reactions would take forever to climb it alone.",
+"bg": "#e5edf6",
+"a": {
+"k3_0": [
+"🐌",
+50,
+46,
+4.4,
+0,
+1,
+"bob"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "Then an enzyme shows up with a drill, and digs a tunnel straight through.",
+"bg": "#fff1c9",
+"a": {
+"k4_0": [
+"🛠️",
+28,
+46,
+3.2,
+0,
+1,
+"snip"
+],
+"k4_1": [
+"🕳️",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "hammer",
+"fx": "shake"
+},
+{
+"say": "Same start. Same end. Way faster.",
+"bg": "#e6efd9",
+"a": {
+"k5_0": [
+"🛵",
+28,
+46,
+3.2,
+0,
+1,
+"drive"
+],
+"k5_1": [
+"🏠",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "whoosh"
+},
+{
+"say": "Rule one. The enzyme doesn't change the equilibrium.",
+"bg": "#ece3f3",
+"a": {
+"k6_0": [
+"⚖️",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "Rule two. It comes out unchanged, ready for the next pizza.",
+"bg": "#ece3f3",
+"a": {
+"k7_0": [
+"♻️",
+50,
+46,
+4.4,
+0,
+1,
+"spin"
+]
+},
+"sfx": "sparkle"
+},
+{
+"say": "And the active site closes around the substrate like a glove around a hand. Induced fit.",
+"bg": "#dfeef0",
+"a": {
+"k8_0": [
+"🧤",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "Okay, now remember this. Enzymes lower activation energy, don't change equilibrium, and come out unchanged.",
+"bg": "#e6efd9",
+"a": {
+"k9_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **↓ activation energy** · **same equilibrium** · **unchanged**"
+}
+]
+},
+{
+"id": "v2-carwash",
+"essay": 406,
+"style": "town",
+"title": "Black Friday at my car wash",
+"bg": "#e8eef5",
+"lines": [
+{
+"say": "I opened a car wash on Black Friday, and the whole city showed up!",
+"bg": "#e5edf6",
+"a": {
+"k0_0": [
+"🚗",
+20,
+46,
+2.4,
+0,
+1,
+"drive"
+],
+"k0_1": [
+"🚙",
+50,
+46,
+2.4,
+0,
+1,
+"drive"
+],
+"k0_2": [
+"🚕",
+80,
+46,
+2.4,
+0,
+1,
+"drive"
+]
+},
+"sfx": "crowd",
+"fx": "flash"
+},
+{
+"say": "The washing lanes are enzymes. The cars are substrate.",
+"bg": "#e5edf6",
+"a": {
+"k1_0": [
+"🏪",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k1_1": [
+"🚗",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "More cars, more washing. Until every lane is full.",
+"bg": "#f6e2d3",
+"a": {
+"k2_0": [
+"🚗",
+20,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k2_1": [
+"🚙",
+50,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k2_2": [
+"🚕",
+80,
+46,
+2.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "alarm"
+},
+{
+"say": "Add a thousand more cars. No faster. That's V max.",
+"bg": "#f6dede",
+"a": {
+"k3_0": [
+"🛑",
+50,
+46,
+4.4,
+0,
+1,
+"slam"
+]
+},
+"sfx": "buzzer",
+"fx": "shake"
+},
+{
+"say": "K m is how many cars you need to keep the lanes half busy.",
+"bg": "#ece3f3",
+"a": {
+"k4_0": [
+"½",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "Low K m? The enzyme grabs substrate even when there's barely any. High affinity.",
+"bg": "#f3dbe0",
+"a": {
+"k5_0": [
+"💘",
+50,
+46,
+4.4,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "sparkle"
+},
+{
+"say": "Brain hexokinase has a low K m. It works even when you're fasting.",
+"bg": "#e6efd9",
+"a": {
+"k6_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "Liver glucokinase has a high K m. It only clocks in after a big meal.",
+"bg": "#fff1c9",
+"a": {
+"k7_0": [
+"🏭",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k7_1": [
+"🍔",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "Okay, now remember this. V max is when every enzyme is busy, K m is the substrate for half V max, and low K m means high affinity.",
+"bg": "#e6efd9",
+"a": {
+"k8_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **Vmax** all busy · **Km** = half · low Km = **high affinity**"
+}
+]
+},
+{
+"id": "v2-parking",
+"essay": 407,
+"style": "town",
+"title": "Someone stole my parking spot",
+"bg": "#f6e6df",
+"lines": [
+{
+"say": "I came home, and a car that looks exactly like mine was in my parking spot!",
+"bg": "#f6dede",
+"a": {
+"k0_0": [
+"🅿️",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k0_1": [
+"🚙",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "gasp",
+"fx": "flash"
+},
+{
+"say": "That's a competitive inhibitor. A look alike sitting in the active site.",
+"bg": "#e5edf6",
+"a": {
+"k1_0": [
+"🚙",
+50,
+46,
+4.4,
+0,
+1,
+"bob"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "So I called a hundred friends with cars. We won the spot back.",
+"bg": "#e6efd9",
+"a": {
+"k2_0": [
+"🚗",
+20,
+46,
+2.4,
+0,
+1,
+"drive"
+],
+"k2_1": [
+"🚗",
+50,
+46,
+2.4,
+0,
+1,
+"drive"
+],
+"k2_2": [
+"🚗",
+80,
+46,
+2.4,
+0,
+1,
+"drive"
+]
+},
+"sfx": "cheer"
+},
+{
+"say": "More substrate wins. K m goes up. V max stays the same.",
+"bg": "#e6efd9",
+"a": {
+"k3_0": [
+"📈",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "coin"
+},
+{
+"say": "The next day, someone slashed every tyre in the car park.",
+"bg": "#2f261d",
+"a": {
+"k4_0": [
+"🔪",
+28,
+46,
+3.2,
+0,
+1,
+"snip"
+],
+"k4_1": [
+"💥",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "splat",
+"fx": "shake"
+},
+{
+"say": "More cars won't help. That's non competitive. V max drops.",
+"bg": "#f6dede",
+"a": {
+"k5_0": [
+"📉",
+50,
+46,
+4.4,
+0,
+1,
+"slam"
+]
+},
+"sfx": "buzzer"
+},
+{
+"say": "Then the worst villain glued himself to my spot forever. Irreversible.",
+"bg": "#2f261d",
+"a": {
+"k6_0": [
+"🔒",
+50,
+46,
+4.4,
+0,
+1,
+"slam"
+]
+},
+"sfx": "thud",
+"fx": "shake"
+},
+{
+"say": "Like nerve gas. Heavy metals. And aspirin blocking platelet COX for their whole seven to ten day life.",
+"bg": "#ece3f3",
+"a": {
+"k7_0": [
+"🧪",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k7_1": [
+"💊",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "Okay, now remember this. Competitive raises K m, non competitive lowers V max, and irreversible inhibitors stick for good.",
+"bg": "#e6efd9",
+"a": {
+"k8_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 comp **Km↑** · non-comp **Vmax↓** · **irreversible** sticks"
+}
+]
+},
+{
+"id": "v2-manager",
+"essay": 408,
+"style": "town",
+"title": "I became manager of a toxic factory",
+"bg": "#ece6dc",
+"lines": [
+{
+"say": "On my first day as factory manager, boxes exploded out of every window!",
+"bg": "#f6e2d3",
+"a": {
+"k0_0": [
+"🏭",
+28,
+46,
+3.2,
+0,
+1,
+"shake"
+],
+"k0_1": [
+"📦",
+72,
+46,
+3.2,
+0,
+1,
+"eject"
+]
+},
+"sfx": "boom",
+"fx": "flash"
+},
+{
+"say": "You see, in this factory, every worker is an enzyme on one line. A pathway.",
+"bg": "#e5edf6",
+"a": {
+"k1_0": [
+"👷",
+20,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k1_1": [
+"👷",
+50,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k1_2": [
+"👷",
+80,
+46,
+2.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "The line only goes as fast as its slowest worker. The rate limiting step.",
+"bg": "#ece3f3",
+"a": {
+"k2_0": [
+"🐢",
+50,
+46,
+4.4,
+0,
+1,
+"bob"
+]
+},
+"sfx": "crickets"
+},
+{
+"say": "So that's the one you control. Usually the first worker, or one at a branch.",
+"bg": "#ece3f3",
+"a": {
+"k3_0": [
+"🎯",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "Then the finished product stormed back to the front of the line.",
+"bg": "#2f261d",
+"a": {
+"k4_0": [
+"😡",
+50,
+46,
+4.4,
+0,
+1,
+"drive"
+]
+},
+"sfx": "stomp",
+"fx": "shake"
+},
+{
+"say": "STOP MAKING ME! THERE'S ENOUGH OF ME!",
+"bg": "#f6dede",
+"a": {
+"k5_0": [
+"🛑",
+50,
+46,
+4.4,
+0,
+1,
+"slam"
+]
+},
+"sfx": "alarm",
+"v": "am_puck"
+},
+{
+"say": "That's feedback inhibition.",
+"bg": "#f6dede",
+"a": {
+"k6_0": [
+"🔁",
+50,
+46,
+4.4,
+0,
+1,
+"spin"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "Then glucagon walked in and slapped phosphate stickers on everyone. Some switched on, some off.",
+"bg": "#fff1c9",
+"a": {
+"k7_0": [
+"🧑‍💼",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k7_1": [
+"🏷️",
+72,
+46,
+3.2,
+0,
+1,
+"slam"
+]
+},
+"sfx": "bonk"
+},
+{
+"say": "Some workers arrive asleep on purpose. Cut a piece off and they wake up. Zymogens.",
+"bg": "#dfeef0",
+"a": {
+"k8_0": [
+"😴",
+28,
+46,
+3.2,
+0,
+1,
+"bob"
+],
+"k8_1": [
+"✂️",
+72,
+46,
+3.2,
+0,
+1,
+"snip"
+]
+},
+"sfx": "poof"
+},
+{
+"say": "And for slow control, I just hire or fire. Induction and repression.",
+"bg": "#e6efd9",
+"a": {
+"k9_0": [
+"📝",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "paper"
+},
+{
+"say": "Okay, now remember this. Control the rate limiting step by feedback, phosphorylation, zymogen cutting, or changing enzyme amount.",
+"bg": "#e6efd9",
+"a": {
+"k10_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **rate-limiting** · **feedback** · **phosphorylation** · **zymogens** · **induction**"
+}
+]
+},
+{
+"id": "v2-csi",
+"essay": 409,
+"style": "town",
+"title": "I solved a murder with blood enzymes",
+"bg": "#e1e6ee",
+"lines": [
+{
+"say": "I solved a heart attack case using only one tube of blood!",
+"bg": "#e5edf6",
+"a": {
+"k0_0": [
+"🕵️",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k0_1": [
+"🧪",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "boom",
+"fx": "flash"
+},
+{
+"say": "You see, enzymes should stay inside cells. When cells die, they leak into the blood.",
+"bg": "#f6dede",
+"a": {
+"k1_0": [
+"💔",
+28,
+46,
+3.2,
+0,
+1,
+"shake"
+],
+"k1_1": [
+"🟥",
+72,
+46,
+3.2,
+0,
+1,
+"eject"
+]
+},
+"sfx": "splat"
+},
+{
+"say": "So whichever enzyme is in the blood tells you which organ got hurt.",
+"bg": "#e5edf6",
+"a": {
+"k2_0": [
+"🔎",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "Detective, ALT is a hundred times normal!",
+"bg": "#ece3f3",
+"a": {
+"k3_0": [
+"🧑‍✈️",
+50,
+46,
+4.4,
+0,
+1,
+"shake"
+]
+},
+"sfx": "gasp",
+"v": "am_puck"
+},
+{
+"say": "Wrong suspect, rookie. ALT means liver. That's hepatitis.",
+"bg": "#ece3f3",
+"a": {
+"k4_0": [
+"🏭",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rimshot"
+},
+{
+"say": "For the heart, CK MB rises first. Four to six hours. Gone in two to three days.",
+"bg": "#f6e2d3",
+"a": {
+"k5_0": [
+"⏱️",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k5_1": [
+"1️⃣",
+72,
+46,
+3.2,
+0,
+1,
+"slam"
+]
+},
+"sfx": "alarm"
+},
+{
+"say": "Then AST.",
+"bg": "#f6e2d3",
+"a": {
+"k6_0": [
+"2️⃣",
+50,
+46,
+4.4,
+0,
+1,
+"slam"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "And LDH shows up last, and stays a week or more. With LDH one above LDH two.",
+"bg": "#f6e2d3",
+"a": {
+"k7_0": [
+"3️⃣",
+50,
+46,
+4.4,
+0,
+1,
+"slam"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "CK normal, but LDH still high? The attack was days ago. Case closed.",
+"bg": "#e6efd9",
+"a": {
+"k8_0": [
+"😎",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k8_1": [
+"🔒",
+72,
+46,
+3.2,
+0,
+1,
+"slam"
+]
+},
+"sfx": "cheer"
+},
+{
+"say": "Okay, now remember this. Leaked enzymes show the organ, ALT is liver, and after a heart attack it's CK MB, then AST, then LDH.",
+"bg": "#e6efd9",
+"a": {
+"k9_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **ALT** liver · MI: **CK-MB → AST → LDH**"
+}
+]
+},
+{
+"id": "v2-quit",
+"essay": 410,
+"style": "town",
+"title": "One worker quit and my factory exploded",
+"bg": "#f2e3d6",
+"lines": [
+{
+"say": "One worker quit, and my whole factory exploded three different ways!",
+"bg": "#f6dede",
+"a": {
+"k0_0": [
+"💥",
+50,
+46,
+4.4,
+0,
+1,
+"slam"
+]
+},
+"sfx": "boom",
+"fx": "flash"
+},
+{
+"say": "A makes B. B makes C. C makes D. That's the line.",
+"bg": "#e5edf6",
+"a": {
+"k1_0": [
+"🅰️",
+20,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k1_1": [
+"🅱️",
+50,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k1_2": [
+"🇩",
+80,
+46,
+2.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "Then the worker making C read his contract.",
+"bg": "#2f261d",
+"a": {
+"k2_0": [
+"📜",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "paper"
+},
+{
+"say": "I QUIT!",
+"bg": "#f6dede",
+"a": {
+"k3_0": [
+"🙅",
+50,
+46,
+4.4,
+0,
+1,
+"slam"
+]
+},
+"sfx": "buzzer",
+"fx": "shake",
+"v": "am_puck"
+},
+{
+"say": "A broken gene. A broken enzyme. A metabolic block. That's an enzymopathy.",
+"bg": "#ece3f3",
+"a": {
+"k4_0": [
+"🧬",
+50,
+46,
+4.4,
+0,
+1,
+"shake"
+]
+},
+"sfx": "glitch"
+},
+{
+"say": "Disaster one. No D gets made. A deficiency.",
+"bg": "#f6e2d3",
+"a": {
+"k5_0": [
+"❌",
+50,
+46,
+4.4,
+0,
+1,
+"slam"
+]
+},
+"sfx": "thud"
+},
+{
+"say": "Disaster two. D used to tell the start of the line to slow down. No D, no brake. Overproduction. Like Lesch Nyhan and gout.",
+"bg": "#f6dede",
+"a": {
+"k6_0": [
+"🔥",
+50,
+46,
+4.4,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "alarm"
+},
+{
+"say": "Disaster three. B piles up before the block. Small stuff spills into urine, like galactose.",
+"bg": "#dfeef0",
+"a": {
+"k7_0": [
+"🅱️",
+28,
+46,
+3.2,
+0,
+1,
+"pulse"
+],
+"k7_1": [
+"🚽",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "splat"
+},
+{
+"say": "Big stuff gets stuck in lysosomes. Storage diseases. Pompe. Gaucher.",
+"bg": "#dfeef0",
+"a": {
+"k8_0": [
+"📦",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k8_1": [
+"🔒",
+72,
+46,
+3.2,
+0,
+1,
+"slam"
+]
+},
+"sfx": "thud"
+},
+{
+"say": "Bro quit one job and caused three disasters. Typical.",
+"bg": "#ece3f3",
+"a": {
+"k9_0": [
+"🏃",
+50,
+46,
+4.4,
+0,
+1,
+"drive"
+]
+},
+"sfx": "rimshot",
+"v": "am_puck"
+},
+{
+"say": "Okay, now remember this. A broken enzyme means no product, a lost feedback brake, and a pile up of the substrate.",
+"bg": "#e6efd9",
+"a": {
+"k10_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **no product** · **lost brake** · **pile-up**"
+}
+]
+},
+{
+"id": "v2-pirate",
+"essay": 411,
+"style": "town",
+"title": "My teeth fell out at sea",
+"bg": "#dfeef0",
+"lines": [
+{
+"say": "Three months on a pirate ship, and my tooth fell into my soup!",
+"bg": "#dfeef0",
+"a": {
+"k0_0": [
+"🏴‍☠️",
+28,
+46,
+3.2,
+0,
+1,
+"bob"
+],
+"k0_1": [
+"🦷",
+72,
+46,
+3.2,
+0,
+1,
+"fall"
+]
+},
+"sfx": "splat",
+"fx": "flash"
+},
+{
+"say": "ARRR! ME GUMS ARE BLEEDING!",
+"bg": "#f6dede",
+"a": {
+"k1_0": [
+"😫",
+50,
+46,
+4.4,
+0,
+1,
+"shake"
+]
+},
+"sfx": "gasp",
+"v": "am_puck"
+},
+{
+"say": "No fruit. Just biscuits and rum. No vitamin C. That's scurvy.",
+"bg": "#f6e2d3",
+"a": {
+"k2_0": [
+"🍪",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k2_1": [
+"🍺",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "crickets"
+},
+{
+"say": "You see, collagen is the rope holding your gums, skin and vessels together.",
+"bg": "#e6efd9",
+"a": {
+"k3_0": [
+"🪢",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rope"
+},
+{
+"say": "To make the rope strong, enzymes add OH groups to proline and lysine. Hydroxylation.",
+"bg": "#e6efd9",
+"a": {
+"k4_0": [
+"🪢",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k4_1": [
+"✨",
+72,
+46,
+3.2,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "sparkle"
+},
+{
+"say": "And those enzymes need vitamin C to work.",
+"bg": "#fff1c9",
+"a": {
+"k5_0": [
+"🍊",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "No vitamin C. Weak, floppy collagen. Bleeding gums, bruises, wounds that won't heal.",
+"bg": "#f6dede",
+"a": {
+"k6_0": [
+"〰️",
+50,
+46,
+4.4,
+0,
+1,
+"wobble"
+]
+},
+"sfx": "thud",
+"fx": "shake"
+},
+{
+"say": "Then the captain opened a crate of limes. We survived. That's why British sailors were called limeys.",
+"bg": "#e6efd9",
+"a": {
+"k7_0": [
+"🍋",
+20,
+46,
+2.4,
+0,
+1,
+"drop"
+],
+"k7_1": [
+"🍋",
+50,
+46,
+2.4,
+0,
+1,
+"drop"
+],
+"k7_2": [
+"🍋",
+80,
+46,
+2.4,
+0,
+1,
+"drop"
+]
+},
+"sfx": "cheer"
+},
+{
+"say": "Bonus. Vitamin C is also an antioxidant, and helps you absorb iron.",
+"bg": "#dfeef0",
+"a": {
+"k8_0": [
+"🛡️",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k8_1": [
+"🧲",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "coin"
+},
+{
+"say": "Okay, now remember this. Vitamin C hydroxylates proline and lysine in collagen, so without it you get scurvy.",
+"bg": "#e6efd9",
+"a": {
+"k9_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **vit C** → **collagen hydroxylation** · lack = **scurvy**"
+}
+]
+},
+{
+"id": "v2-rice",
+"essay": 411,
+"style": "town",
+"title": "I only ate white rice and drank",
+"bg": "#f0eadf",
+"lines": [
+{
+"say": "I ate only white rice and drank every night, and my legs went numb!",
+"bg": "#f6e2d3",
+"a": {
+"k0_0": [
+"🍚",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k0_1": [
+"🍺",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "boom",
+"fx": "flash"
+},
+{
+"say": "Why is my heart doing parkour?",
+"bg": "#f6dede",
+"a": {
+"k1_0": [
+"💓",
+50,
+46,
+4.4,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "alarm",
+"v": "am_puck"
+},
+{
+"say": "You see, I ran out of vitamin B one. Thiamine.",
+"bg": "#e5edf6",
+"a": {
+"k2_0": [
+"💊",
+50,
+46,
+4.4,
+0,
+1,
+"shake"
+]
+},
+"sfx": "buzzer"
+},
+{
+"say": "Thiamine becomes TPP. And TPP is the CO2 cutter for pyruvate dehydrogenase.",
+"bg": "#e5edf6",
+"a": {
+"k3_0": [
+"💊",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k3_1": [
+"✂️",
+72,
+46,
+3.2,
+0,
+1,
+"snip"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "No TPP. Glucose can't be burned properly. Pyruvate turns into lactate.",
+"bg": "#f6dede",
+"a": {
+"k4_0": [
+"🍬",
+28,
+46,
+3.2,
+0,
+1,
+"shake"
+],
+"k4_1": [
+"❌",
+72,
+46,
+3.2,
+0,
+1,
+"slam"
+]
+},
+"sfx": "splat"
+},
+{
+"say": "The organs that live on glucose crash first. Brain and heart.",
+"bg": "#2f261d",
+"a": {
+"k5_0": [
+"🧠",
+28,
+46,
+3.2,
+0,
+1,
+"shake"
+],
+"k5_1": [
+"🫀",
+72,
+46,
+3.2,
+0,
+1,
+"shake"
+]
+},
+"sfx": "thud",
+"fx": "shake"
+},
+{
+"say": "Nerves failing is dry beriberi. Heart failing with swelling is wet beriberi.",
+"bg": "#ece3f3",
+"a": {
+"k6_0": [
+"🦵",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k6_1": [
+"🫀",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "And in heavy drinkers, the brain version is Wernicke Korsakoff. Confusion and memory loss.",
+"bg": "#ece3f3",
+"a": {
+"k7_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"wobble"
+]
+},
+"sfx": "glitch"
+},
+{
+"say": "Okay, now remember this. Thiamine becomes TPP for pyruvate dehydrogenase, and lack causes beriberi and Wernicke Korsakoff.",
+"bg": "#e6efd9",
+"a": {
+"k8_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **B1 → TPP → PDH** · lack = **beriberi** / **Wernicke**"
+}
+]
+},
+{
+"id": "v2-vitk",
+"essay": 412,
+"style": "town",
+"title": "I cut my finger and couldn't stop bleeding",
+"bg": "#f6dede",
+"lines": [
+{
+"say": "I got a paper cut, and I bled for three hours straight!",
+"bg": "#f6dede",
+"a": {
+"k0_0": [
+"🩸",
+50,
+46,
+4.4,
+0,
+1,
+"drip"
+]
+},
+"sfx": "boom",
+"fx": "flash"
+},
+{
+"say": "You see, in this world, nobody eats leafy greens. So nobody has vitamin K.",
+"bg": "#e6efd9",
+"a": {
+"k1_0": [
+"🥬",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k1_1": [
+"❌",
+72,
+46,
+3.2,
+0,
+1,
+"slam"
+]
+},
+"sfx": "crickets"
+},
+{
+"say": "Vitamin K lets an enzyme add a second carboxyl claw to clotting factors. Glu becomes Gla.",
+"bg": "#e6efd9",
+"a": {
+"k2_0": [
+"🦀",
+50,
+46,
+4.4,
+0,
+1,
+"snip"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "Factors two, seven, nine and ten.",
+"bg": "#e5edf6",
+"a": {
+"k3_0": [
+"2️⃣",
+20,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k3_1": [
+"7️⃣",
+50,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k3_2": [
+"9️⃣",
+80,
+46,
+2.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "That claw grabs calcium, so the factors can stick and build the clot.",
+"bg": "#dfeef0",
+"a": {
+"k4_0": [
+"🦀",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k4_1": [
+"🦴",
+72,
+46,
+3.2,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "No vitamin K. No claw. No clot.",
+"bg": "#2f261d",
+"a": {
+"k5_0": [
+"❌",
+50,
+46,
+4.4,
+0,
+1,
+"slam"
+]
+},
+"sfx": "thud",
+"fx": "shake"
+},
+{
+"say": "Meanwhile, my uncle with clots takes warfarin. It blocks vitamin K recycling. On purpose.",
+"bg": "#ece3f3",
+"a": {
+"k6_0": [
+"👴",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k6_1": [
+"💊",
+72,
+46,
+3.2,
+0,
+1,
+"slam"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "And every newborn gets a vitamin K shot, because babies are born with almost none.",
+"bg": "#f3dbe0",
+"a": {
+"k7_0": [
+"👶",
+28,
+46,
+3.2,
+0,
+1,
+"bob"
+],
+"k7_1": [
+"💉",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "sparkle"
+},
+{
+"say": "Okay, now remember this. Vitamin K carboxylates factors two, seven, nine and ten, warfarin blocks it, and newborns get a shot.",
+"bg": "#e6efd9",
+"a": {
+"k8_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **vit K → II, VII, IX, X** · **warfarin** blocks · **newborn** shot"
+}
+]
+},
+{
+"id": "v2-atp",
+"essay": 413,
+"style": "town",
+"title": "Everything in my town costs ATP",
+"bg": "#fff4dc",
+"lines": [
+{
+"say": "I tried to blink, and my body charged me one ATP!",
+"bg": "#fff1c9",
+"a": {
+"k0_0": [
+"😑",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k0_1": [
+"🔋",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "coin",
+"fx": "flash"
+},
+{
+"say": "You see, in this world, ATP is the only money.",
+"bg": "#fff1c9",
+"a": {
+"k1_0": [
+"🔋",
+50,
+46,
+4.4,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "Building molecules? ATP. Moving muscles? ATP. Pumping sodium? ATP.",
+"bg": "#e5edf6",
+"a": {
+"k2_0": [
+"🏗️",
+20,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k2_1": [
+"💪",
+50,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k2_2": [
+"🧂",
+80,
+46,
+2.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "coin"
+},
+{
+"say": "Why not something richer, like phosphoenolpyruvate? Because ATP sits in the middle.",
+"bg": "#ece3f3",
+"a": {
+"k3_0": [
+"💎",
+20,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k3_1": [
+"🔋",
+50,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k3_2": [
+"🪙",
+80,
+46,
+2.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "Rich molecules can recharge it, and it can pay the poorer ones.",
+"bg": "#ece3f3",
+"a": {
+"k4_0": [
+"🔄",
+50,
+46,
+4.4,
+0,
+1,
+"spin"
+]
+},
+"sfx": "sparkle"
+},
+{
+"say": "But some jobs are uphill. Positive delta G. Endergonic. They'll never happen alone.",
+"bg": "#f6dede",
+"a": {
+"k5_0": [
+"⛰️",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k5_1": [
+"🧗",
+72,
+46,
+3.2,
+0,
+1,
+"shake"
+]
+},
+"sfx": "buzzer"
+},
+{
+"say": "So you tie them to ATP breaking down, which is downhill. Like a heavier bucket on the same rope. Coupling.",
+"bg": "#dfeef0",
+"a": {
+"k6_0": [
+"🪣",
+20,
+46,
+2.4,
+0,
+1,
+"bob"
+],
+"k6_1": [
+"🔗",
+50,
+46,
+2.4,
+0,
+1,
+"pop"
+],
+"k6_2": [
+"🪣",
+80,
+46,
+2.4,
+0,
+1,
+"drop"
+]
+},
+"sfx": "rope",
+"fx": "flash"
+},
+{
+"say": "Negative delta G means downhill and spontaneous. Exergonic.",
+"bg": "#e6efd9",
+"a": {
+"k7_0": [
+"⬇️",
+50,
+46,
+4.4,
+0,
+1,
+"slam"
+]
+},
+"sfx": "whoosh"
+},
+{
+"say": "Okay, now remember this. ATP is the middle energy currency, and endergonic reactions happen by coupling to ATP hydrolysis.",
+"bg": "#e6efd9",
+"a": {
+"k8_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **ATP** middle coin · **endergonic** + ATP = **coupling**"
+}
+]
+},
+{
+"id": "t13-thief",
+"essay": 414,
+"style": "town",
+"title": "I lost my electrons to a thief",
+"bg": "#fff1c9",
+"lines": [
+{
+"say": "I picked up one tiny molecule, and it burned all my hydrogens off!",
+"bg": "#fff1c9",
+"a": {
+"g": [
+"😳",
+50,
+45,
+4.2,
+0,
+1,
+"shake"
+],
+"h": [
+"⚪",
+70,
+25,
+1.4,
+0,
+1,
+"eject"
+]
+},
+"sfx": "boom",
+"fx": "flash"
+},
+{
+"say": "You see, in this world, losing electrons is called oxidation.",
+"bg": "#e5edf6",
+"a": {
+"g": [
+"😐",
+50,
+45,
+4,
+0,
+1,
+"pop"
+],
+"e": [
+"⚡",
+72,
+30,
+1.8,
+0,
+1,
+"eject"
+]
+},
+"sfx": "whoosh"
+},
+{
+"say": "And gaining them is reduction. OIL RIG. Oxidation is loss, reduction is gain.",
+"bg": "#e5edf6",
+"a": {
+"g": [
+"🛢️",
+30,
+45,
+3,
+0,
+1,
+"pop"
+],
+"e": [
+"⛏️",
+70,
+45,
+3,
+0,
+1,
+"pop"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "They always happen together. If someone loses, someone else gains. No exceptions.",
+"bg": "#ece3f3",
+"a": {
+"g": [
+"😭",
+30,
+45,
+3,
+0,
+1,
+"bob"
+],
+"e": [
+"🤑",
+70,
+45,
+3,
+0,
+1,
+"bob"
+]
+},
+"sfx": "coin"
+},
+{
+"say": "In your body, electrons travel with hydrogen. So taking off two hydrogens is oxidation too.",
+"bg": "#f6e2d3",
+"a": {
+"g": [
+"⚪",
+30,
+45,
+2,
+0,
+1,
+"pop"
+],
+"e": [
+"⚪",
+45,
+45,
+2,
+0,
+1,
+"pop"
+],
+"x": [
+"➡️",
+65,
+45,
+1.8,
+0,
+1,
+"pop"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "But who takes them? Two kinds of thieves.",
+"bg": "#2f261d",
+"a": {
+"g": [
+"🦹",
+35,
+45,
+3,
+0,
+1,
+"pop"
+],
+"e": [
+"🦹‍♀️",
+65,
+45,
+3,
+0,
+1,
+"pop"
+],
+"x": [
+"➡️",
+90,
+90,
+0
+]
+},
+"sfx": "gasp",
+"fx": "shake"
+},
+{
+"say": "Dehydrogenases hand the hydrogens to NAD or FAD. Smart. That energy becomes ATP later.",
+"bg": "#e6efd9",
+"a": {
+"g": [
+"🦹",
+30,
+45,
+3,
+0,
+1,
+"bob"
+],
+"e": [
+"🔋",
+70,
+45,
+2.6,
+0,
+1,
+"pop"
+]
+},
+"sfx": "sparkle"
+},
+{
+"say": "Oxidases throw them straight onto oxygen. Wasteful. No ATP.",
+"bg": "#f6dede",
+"a": {
+"g": [
+"🦹‍♀️",
+30,
+45,
+3,
+0,
+1,
+"shake"
+],
+"e": [
+"💨",
+70,
+45,
+2.6,
+0,
+1,
+"pop"
+]
+},
+"sfx": "bonk"
+},
+{
+"say": "Then there's a ladder. Every molecule has a redox potential. How hard it pulls electrons.",
+"bg": "#dfeef0",
+"a": {
+"g": [
+"🪜",
+50,
+50,
+5,
+0,
+1,
+"pop"
+],
+"e": [
+"⚡",
+50,
+85,
+1.6,
+0,
+1,
+"bob"
+]
+},
+"sfx": "rise"
+},
+{
+"say": "Electrons always fall from negative to positive. From NADH, minus point three two volts, down to oxygen, plus point eight two.",
+"bg": "#dfeef0",
+"a": {
+"g": [
+"🪜",
+50,
+50,
+5
+],
+"e": [
+"⚡",
+50,
+20,
+1.6,
+0,
+1,
+"fall"
+]
+},
+"sfx": "whoosh"
+},
+{
+"say": "The bigger the fall, the more energy. So the cell uses a staircase, and catches the energy step by step.",
+"bg": "#e6efd9",
+"a": {
+"g": [
+"🪜",
+50,
+50,
+5
+],
+"e": [
+"🔋",
+75,
+70,
+2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "stomp"
+},
+{
+"say": "On the stairs: NAD, flavins, ubiquinone, and cytochromes with iron flipping between three plus and two plus.",
+"bg": "#ece3f3",
+"a": {
+"g": [
+"🪜",
+20,
+50,
+2.4
+],
+"e": [
+"🧲",
+60,
+40,
+2.4,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "I gave my hydrogens to NAD. Now they make ATP. Not bad for a thief.",
+"bg": "#fff1c9",
+"a": {
+"g": [
+"😎",
+50,
+45,
+4,
+0,
+1,
+"pop"
+],
+"e": [
+"🔋",
+75,
+25,
+2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "cheer"
+},
+{
+"say": "Okay, now remember this. Oxidation is losing electrons, dehydrogenases pass them to NAD and FAD, and electrons fall from negative to positive redox potential.",
+"bg": "#e6efd9",
+"a": {
+"g": [
+"🪜",
+50,
+45,
+3,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **OIL RIG** · **dehydrogenase → NAD/FAD** · e⁻ fall **− → +** redox potential"
+}
+]
+},
+{
+"id": "v2-dam",
+"essay": 415,
+"style": "town",
+"title": "My whole body runs on one dam",
+"bg": "#dfeef0",
+"lines": [
+{
+"say": "I found a hydroelectric dam inside my own cells!",
+"bg": "#dfeef0",
+"a": {
+"k0_0": [
+"🏞️",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "boom",
+"fx": "flash"
+},
+{
+"say": "You see, food gets burned, and the electrons ride taxis. NADH and FADH2.",
+"bg": "#fff1c9",
+"a": {
+"k1_0": [
+"🔥",
+28,
+46,
+3.2,
+0,
+1,
+"pulse"
+],
+"k1_1": [
+"🚕",
+72,
+46,
+3.2,
+0,
+1,
+"drive"
+]
+},
+"sfx": "whoosh"
+},
+{
+"say": "The taxis drop them at the respiratory chain in the inner mitochondrial membrane.",
+"bg": "#e5edf6",
+"a": {
+"k2_0": [
+"🧱",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k2_1": [
+"🚕",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "door"
+},
+{
+"say": "Complexes one, three and four use that energy to pump protons over the wall.",
+"bg": "#e5edf6",
+"a": {
+"k3_0": [
+"🔴",
+20,
+46,
+2.4,
+0,
+1,
+"eject"
+],
+"k3_1": [
+"🔴",
+50,
+46,
+2.4,
+0,
+1,
+"eject"
+],
+"k3_2": [
+"🔴",
+80,
+46,
+2.4,
+0,
+1,
+"eject"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "Now protons are piled up on one side, desperate to get back. Water behind a dam.",
+"bg": "#dfeef0",
+"a": {
+"k4_0": [
+"🔴",
+20,
+46,
+2.4,
+0,
+1,
+"bob"
+],
+"k4_1": [
+"🔴",
+50,
+46,
+2.4,
+0,
+1,
+"bob"
+],
+"k4_2": [
+"🔴",
+80,
+46,
+2.4,
+0,
+1,
+"bob"
+]
+},
+"sfx": "crowd"
+},
+{
+"say": "The only door back is ATP synthase. They rush through, spin it like a turbine, and out comes ATP!",
+"bg": "#e6efd9",
+"a": {
+"k5_0": [
+"🌀",
+28,
+46,
+3.2,
+0,
+1,
+"spin"
+],
+"k5_1": [
+"🔋",
+72,
+46,
+3.2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"fx": "flash"
+},
+{
+"say": "At the end of the chain, oxygen catches the electrons and becomes water.",
+"bg": "#dfeef0",
+"a": {
+"k6_0": [
+"💧",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "splat"
+},
+{
+"say": "But cyanide blocks complex four. The whole town goes dark.",
+"bg": "#2f261d",
+"a": {
+"k7_0": [
+"☠️",
+50,
+46,
+4.4,
+0,
+1,
+"slam"
+]
+},
+"sfx": "thud",
+"fx": "shake"
+},
+{
+"say": "And brown fat drills a hole in the dam with thermogenin. Protons leak back. No ATP. Just heat.",
+"bg": "#f6e2d3",
+"a": {
+"k8_0": [
+"🕳️",
+28,
+46,
+3.2,
+0,
+1,
+"pop"
+],
+"k8_1": [
+"🔥",
+72,
+46,
+3.2,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "poof"
+},
+{
+"say": "Okay, now remember this. The chain pumps protons, ATP synthase uses their flow to make ATP, oxygen is the final acceptor, and uncouplers make heat.",
+"bg": "#e6efd9",
+"a": {
+"k9_0": [
+"🧠",
+50,
+46,
+4.4,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **pump H⁺** → **ATP synthase** · **O₂** last · **uncouplers = heat**"
+}
+]
+},
+{
+"id": "t16-rust",
+"essay": 417,
+"style": "town",
+"title": "I breathed in and started rusting",
+"bg": "#f6dede",
+"lines": [
+{
+"say": "I took one deep breath this morning, and my whole body started rusting!",
+"bg": "#f6dede",
+"a": {
+"g": [
+"😮‍💨",
+50,
+45,
+4.2,
+0,
+1,
+"shake"
+],
+"r": [
+"🟤",
+70,
+30,
+1.6,
+0,
+1,
+"pop"
+]
+},
+"sfx": "boom",
+"fx": "flash"
+},
+{
+"say": "Orange spots. Everywhere.",
+"bg": "#f3d9c6",
+"a": {
+"g": [
+"😱",
+50,
+45,
+4.2,
+0,
+1,
+"wobble"
+],
+"r": [
+"🟠",
+30,
+25,
+1.6,
+0,
+1,
+"pop"
+],
+"r2": [
+"🟠",
+72,
+62,
+1.6,
+0,
+1,
+"pop"
+]
+},
+"sfx": "gasp"
+},
+{
+"say": "You see, in this world, oxygen is a double agent.",
+"bg": "#e5edf6",
+"a": {
+"g": [
+"🕵️",
+50,
+45,
+4,
+0,
+1,
+"pop"
+],
+"r": [
+"🫧",
+25,
+25,
+1.4
+],
+"r2": [
+"🫧",
+75,
+70,
+1.4
+]
+},
+"sfx": "whoosh"
+},
+{
+"say": "You need it to live. But if it grabs electrons one at a time, it turns evil.",
+"bg": "#e5edf6",
+"a": {
+"g": [
+"😈",
+50,
+45,
+4,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "glitch"
+},
+{
+"say": "Superoxide. Hydrogen peroxide. And the worst one, the hydroxyl radical.",
+"bg": "#2f261d",
+"a": {
+"g": [
+"😈",
+20,
+40,
+2,
+0,
+1,
+"pop"
+],
+"r": [
+"👿",
+50,
+40,
+2.4,
+0,
+1,
+"pop"
+],
+"r2": [
+"💀",
+80,
+40,
+2.8,
+0,
+1,
+"slam"
+]
+},
+"sfx": "bonk",
+"fx": "shake"
+},
+{
+"say": "That's why people here never stand near free iron.",
+"bg": "#f6e2d3",
+"a": {
+"g": [
+"🧲",
+50,
+45,
+3.4,
+0,
+1,
+"pop"
+],
+"r": [
+"🚫",
+50,
+20,
+1.8,
+0,
+1,
+"slam"
+],
+"r2": [
+"💀",
+80,
+90,
+0
+]
+},
+"sfx": "pop"
+},
+{
+"say": "Iron plus peroxide makes hydroxyl radicals. The Fenton reaction. Boom!",
+"bg": "#2f261d",
+"a": {
+"g": [
+"🧲",
+30,
+50,
+2.6,
+0,
+1,
+"shake"
+],
+"r": [
+"💥",
+62,
+45,
+3.4,
+0,
+1,
+"slam"
+]
+},
+"sfx": "boom",
+"fx": "flash"
+},
+{
+"say": "Radicals have one lonely electron. So they steal one from whatever they touch.",
+"bg": "#ece3f3",
+"a": {
+"g": [
+"🦹",
+35,
+45,
+3,
+0,
+1,
+"drive"
+],
+"r": [
+"⚡",
+65,
+45,
+2.2,
+0,
+1,
+"pulse"
+]
+},
+"sfx": "whoosh"
+},
+{
+"say": "Then that victim steals from the next one. A chain reaction.",
+"bg": "#ece3f3",
+"a": {
+"g": [
+"🦹",
+20,
+50,
+2
+],
+"r": [
+"🦹",
+50,
+50,
+2,
+0,
+1,
+"pop"
+],
+"r2": [
+"🦹",
+80,
+50,
+2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "pop"
+},
+{
+"say": "But last Tuesday, I smoked one cigarette.",
+"bg": "#dcd6cf",
+"a": {
+"g": [
+"🚬",
+50,
+45,
+3.6,
+0,
+1,
+"bob"
+],
+"r": [
+"🦹",
+50,
+90,
+0
+],
+"r2": [
+"🦹",
+80,
+90,
+0
+]
+},
+"sfx": "crickets"
+},
+{
+"say": "Ten radicals. Then a hundred. Then a thousand!",
+"bg": "#2f261d",
+"a": {
+"g": [
+"🦹",
+30,
+40,
+1.6,
+0,
+1,
+"pop"
+],
+"r": [
+"🦹",
+55,
+55,
+2,
+0,
+1,
+"pop"
+],
+"r2": [
+"🦹",
+75,
+35,
+2.6,
+0,
+1,
+"pop"
+]
+},
+"sfx": "alarm",
+"fx": "shake"
+},
+{
+"say": "They attacked my membranes. Lipid peroxidation. The marker? Malondialdehyde.",
+"bg": "#f6dede",
+"a": {
+"g": [
+"🧈",
+50,
+45,
+3.4,
+0,
+1,
+"wobble"
+],
+"r": [
+"🔥",
+50,
+72,
+2,
+0,
+1,
+"pulse"
+],
+"r2": [
+"🦹",
+80,
+20,
+1.4
+]
+},
+"sfx": "splat"
+},
+{
+"say": "They hit my DNA too. Mutations. Cancer risk.",
+"bg": "#f6dede",
+"a": {
+"g": [
+"🧬",
+50,
+45,
+3.6,
+0,
+1,
+"shake"
+],
+"r": [
+"💥",
+70,
+30,
+2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "thud"
+},
+{
+"say": "Then I noticed something. My body has a police force.",
+"bg": "#e6efd9",
+"a": {
+"g": [
+"👮",
+50,
+45,
+4,
+0,
+1,
+"pop"
+],
+"r": [
+"🚓",
+80,
+75,
+1.8,
+0,
+1,
+"drive"
+],
+"r2": [
+"🦹",
+20,
+20,
+0
+]
+},
+"sfx": "sparkle"
+},
+{
+"say": "Officer SOD turns superoxide into hydrogen peroxide.",
+"bg": "#e6efd9",
+"a": {
+"g": [
+"👮",
+30,
+45,
+3,
+0,
+1,
+"bob"
+],
+"r": [
+"😈",
+70,
+45,
+2.4,
+0,
+1,
+"shake"
+]
+},
+"sfx": "ding"
+},
+{
+"say": "Then catalase and glutathione peroxidase turn the peroxide into water. Splash!",
+"bg": "#dfeef0",
+"a": {
+"g": [
+"👮‍♀️",
+30,
+45,
+3,
+0,
+1,
+"pop"
+],
+"r": [
+"💧",
+70,
+45,
+2.8,
+0,
+1,
+"pop"
+]
+},
+"sfx": "splat"
+},
+{
+"say": "Glutathione peroxidase needs selenium. And it gets recharged with NADPH.",
+"bg": "#dfeef0",
+"a": {
+"g": [
+"🔋",
+30,
+40,
+2.4,
+0,
+1,
+"pop"
+],
+"r": [
+"💧",
+70,
+40,
+2,
+0,
+1,
+"bob"
+]
+},
+"sfx": "coin"
+},
+{
+"say": "And vitamin E guards the membranes, while vitamin C recharges it.",
+"bg": "#fff1c9",
+"a": {
+"g": [
+"🛡️",
+30,
+45,
+3,
+0,
+1,
+"pop"
+],
+"r": [
+"🍊",
+70,
+45,
+2.6,
+0,
+1,
+"pop"
+]
+},
+"sfx": "sparkle"
+},
+{
+"say": "The rust stopped. I survived.",
+"bg": "#e6efd9",
+"a": {
+"g": [
+"😎",
+50,
+45,
+4,
+0,
+1,
+"pop"
+],
+"r": [
+"🎉",
+75,
+20,
+2,
+0,
+1,
+"pop"
+]
+},
+"sfx": "cheer"
+},
+{
+"say": "Okay, now remember this. Radicals steal electrons and damage lipids and DNA, and SOD, catalase, glutathione peroxidase and vitamins E and C stop them.",
+"bg": "#e6efd9",
+"a": {
+"g": [
+"🛡️",
+50,
+45,
+3,
+0,
+1,
+"pop"
+]
+},
+"sfx": "rise",
+"end": true,
+"cap": "🧠 **ROS** steal e⁻ → **lipids/DNA** · police: **SOD → catalase / GPx** · **vit E + C**"
+}
+]
+}
+,{"id":"t15-brownfat","essay":416,"style":"town","title":"In this town, winter gets you sent to Brown Fat","bg":"#f6e2d3","lines":[{"say":"In this town, when winter comes, you get sent to Brown Fat. NOBODY TELLS YOU WHY.","bg":"#2f261d","a":{"k0_0":["🥶",50,46,4.4,0,1,"slam"]},"sfx":"boom","fx":"shake"},{"say":"My best friend Max went last Tuesday. He came back sweating in the snow.","bg":"#f3dbe0","a":{"k1_0":["🧑",28,46,3.2,0,1,"pop"],"k1_1":["🥵",72,46,3.2,0,1,"wobble"]},"sfx":"gasp"},{"say":"How was it? He stared at the wall. Don't make A T P.","bg":"#e5edf6","a":{"k2_0":["😶",50,46,4.4,0,1,"pop"]},"sfx":"crickets"},{"say":"Mom dropped me at the smooth E R first. A lady with a clipboard. Cytochrome P450.","bg":"#dfeef0","a":{"k3_0":["👩‍💼",28,46,3.2,0,1,"pop"],"k3_1":["📋",72,46,3.2,0,1,"drop"]},"sfx":"ding"},{"say":"She took one oxygen. Half went on my medicine. Half became water. Paid for with N A D P H.","bg":"#dfeef0","a":{"k4_0":["💊",28,46,3.2,0,1,"pop"],"k4_1":["💧",72,46,3.2,0,1,"drip"]},"sfx":"pop"},{"say":"That's a monooxygenase. It makes drugs water soluble, so the kidneys can flush them out.","bg":"#e6efd9","a":{"k5_0":["💊",28,46,3.2,0,1,"pop"],"k5_1":["🚽",72,46,3.2,0,1,"suck"]},"sfx":"poof"},{"say":"Then Brown Fat. Every room was packed with mitochondria. That's why it's brown.","bg":"#f6e2d3","a":{"k6_0":["🏠",28,46,3.2,0,1,"pop"],"k6_1":["🔋",72,46,3.2,0,1,"pulse"]},"sfx":"whoosh"},{"say":"A huge man opened the door. Thermogenin. U C P one.","bg":"#f6e2d3","a":{"k7_0":["💪",50,46,4.4,0,1,"slam"]},"sfx":"stomp"},{"say":"Can we talk first? He punched a hole straight through the dam.","bg":"#2f261d","a":{"k8_0":["🕳️",50,46,4.4,0,1,"slam"]},"sfx":"boom","fx":"flash"},{"say":"Protons rushed back in without A T P synthase. No A T P. Just heat.","bg":"#f6e2d3","a":{"k9_0":["🔥",50,46,4.4,0,1,"pulse"]},"sfx":"rise"},{"say":"Who sent me? The cold. Noradrenaline hits beta three receptors, fat breaks down, and the free fatty acids open the hole. Thyroid hormone builds more of him.","bg":"#ece3f3","a":{"k10_0":["🧠",28,46,3.2,0,1,"pop"],"k10_1":["⚡",72,46,3.2,0,1,"slam"]},"sfx":"alarm"},{"say":"The lights came on. Every newborn in town was in there. Babies stay warm this way.","bg":"#f3dbe0","a":{"k11_0":["👶",28,46,3.2,0,1,"bob"],"k11_1":["🔥",72,46,3.2,0,1,"pulse"]},"sfx":"cheer"},{"say":"By noon the whole town was warm, and I was crying from the heat.","bg":"#fff1c9","a":{"k12_0":["😭",50,46,4.4,0,1,"wobble"]},"sfx":"rimshot"},{"say":"Okay, now remember this. Free oxidation uses oxygen without making A T P: P450 puts one oxygen on drugs using N A D P H, and brown fat's thermogenin leaks protons to make heat.","bg":"#e6efd9","a":{"k13_0":["🧠",50,46,4.4,0,1,"pop"]},"sfx":"rise","end":true,"cap":"🧠 **P450** = monooxygenase + NADPH · **UCP1** leaks H⁺ → **heat** · cold → NA → **β₃**"}]}
+];
