@@ -1540,3 +1540,8 @@ body.noform .pw-m code{display:none}
 .st-end{background:radial-gradient(circle at 50% 40%,#fff,transparent 60%),var(--sbg)}
 .st-end .st-cap{top:auto;bottom:22%;font-size:1.45rem}
 .st-rem{display:block;font-style:normal;font-family:"Caveat",cursive;font-size:2.1rem;color:#a4532e;text-shadow:none;margin-bottom:.4rem;animation:capin .5s both}
+.st-one{display:inline-block;font-size:2.6rem;text-transform:uppercase;letter-spacing:.02em;color:#fff;animation:onepop .22s cubic-bezier(.3,1.8,.5,1)}
+@keyframes onepop{0%{transform:scale(1.8);opacity:0}}
+.st-stage{transition:background .25s}.st-dark .st-title{color:#fff}
+.fx-drip{animation:fxdrip 1s ease-in infinite}@keyframes fxdrip{0%{translate:0 -10px;opacity:0}30%{opacity:1}100%{translate:0 40px;opacity:0}}
+.st-stage .st-title{transition:opacity .4s}.st-stage.st-going .st-title{opacity:0}

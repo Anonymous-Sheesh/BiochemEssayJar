@@ -2306,17 +2306,22 @@
         el.style.transform = `translate(-50%,-50%) scale(${sc}) rotate(${rot}deg)`;
         el.className = "st-a" + (v[6] ? " fx-" + v[6] : ""); if (v[6]) { el.style.animation = "none"; el.offsetWidth; el.style.animation = ""; }
       });
-      const words = String(line.cap).split(/(\*\*[^*]+\*\*)/).flatMap((w) => /^\*\*/.test(w) ? [`<b>${esc(w.slice(2, -2))}</b>`] : w.split(" ").filter(Boolean).map(esc));
+      const words = String(line.cap || "").split(/(\*\*[^*]+\*\*)/).flatMap((w) => /^\*\*/.test(w) ? [`<b>${esc(w.slice(2, -2))}</b>`] : w.split(" ").filter(Boolean).map(esc));
       cap.innerHTML = words.map((w, k) => `<span style="--d:${k * 90}ms">${w}</span>`).join(" ");
+      if (line.bg) stage.style.setProperty("--sbg", line.bg);
+      stage.classList.toggle("st-dark", /^#2|^#1|^#0/.test(line.bg || ""));
+      if (st.style === "town" && !line.end) { const ws = line.say.split(/\s+/); cap.innerHTML = `<span class="st-one"></span>`; const one = cap.firstChild; let wi = 0; clearTimeout(sec._w);
+        const step = () => { if (!document.body.contains(one) || wi >= ws.length) return; one.textContent = ws[wi++].replace(/[,.?!]$/, ""); one.style.animation = "none"; one.offsetWidth; one.style.animation = ""; const d = au && au.duration ? (au.duration * 1000) / ws.length : 330; sec._w = setTimeout(step, d); };
+        sec._w = setTimeout(step, 80); }
       stage.classList.remove("st-flash", "st-shake"); stage.offsetWidth; if (line.fx) stage.classList.add("st-" + line.fx);
       stage.classList.toggle("st-end", !!line.end); if (line.end) cap.insertAdjacentHTML("afterbegin", `<em class="st-rem">Okay, now remember this 👇</em>`);
     };
     const next = () => {
       if (!isLive()) return;
       if (i >= st.lines.length) { bar.style.width = "100%"; return; }
-      const line = st.lines[i], n = i; apply(line); bar.style.width = Math.round((i / st.lines.length) * 100) + "%"; i++;
-      if (soundOn()) { sayStop(); au = kAudio = new Audio(`studio/${st.id}-${n}.mp3`); au.onended = () => setTimeout(next, 350); au.play().catch(() => setTimeout(next, line.say.split(" ").length * 380 + 800)); }
-      else setTimeout(next, Math.max(2600, line.say.split(" ").length * 380 + 900));
+      const line = st.lines[i], n = i; if (line.sfx && soundOn()) { try { const fx = new Audio(`sfx/${line.sfx}.mp3`); fx.volume = 0.45; fx.play().catch(() => {}); } catch (e) {} } bar.style.width = Math.round((i / st.lines.length) * 100) + "%"; i++;
+      if (soundOn()) { sayStop(); au = kAudio = new Audio(`studio/${st.id}-${n}.mp3`); let ap = false; const ap1 = () => { if (!ap) { ap = true; apply(line); } }; au.onloadedmetadata = ap1; setTimeout(ap1, 600); au.onended = () => setTimeout(next, st.style === "town" ? 60 : 350); au.play().catch(() => setTimeout(next, line.say.split(" ").length * 380 + 800)); }
+      else { au = null; apply(line); setTimeout(next, Math.max(2600, line.say.split(" ").length * 380 + 900)); }
     };
     next();
   };
