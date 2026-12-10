@@ -1176,6 +1176,27 @@
   };
 
   /* ---------- home ---------- */
+  /* Home layout: most-used things first, long lists folded so the page stays short. */
+  const arrangeHome = () => {
+    const w = document.querySelector("main.wrap"); if (!w || !w.querySelector(".hero")) return;
+    const q = (c) => w.querySelector(c), hero = q(".hero"), today = q(".panel.today"), daily = q(".panel.daily"), ann = q(".ej-ann"), quick = q(".quickfun"), tabs = q(".topic-tabs"), tough = q(".toughlove"), retake = q("#retakeForm"), notice = q(".notice"), roster = q(".roster");
+    const pathP = tough && tough.nextElementSibling && tough.nextElementSibling.tagName === "P" ? tough.nextElementSibling : null;
+    // quick tiles: reels, listen + the hero's secondary buttons
+    const tiles = document.createElement("section"); tiles.className = "hm-tiles";
+    const mk = (href, ic, t, sub) => `<a class="hm-tile" href="${href}"><span class="hm-ic">${ic}</span><b>${t}</b><small>${sub}</small></a>`;
+    let th = mk("#/reels", "🎬", "Reels", "learn by scrolling") + mk("#/listen", "🎧", "Walk & listen", "phone in pocket");
+    hero && hero.querySelectorAll("a.btn.ghost, button.btn.ghost").forEach((a) => { if (a.tagName !== "A") return; const t = a.textContent.trim(); th += mk(a.getAttribute("href"), /mock|boss/i.test(t) ? "⚔️" : /call/i.test(t) ? "📞" : "✨", t.replace(/^Final boss:\s*/i, "").replace(/^./, (c) => c.toUpperCase()), /mock/i.test(t) ? "full exam run" : /call/i.test(t) ? "study together" : ""); a.remove(); });
+    tiles.innerHTML = th; if (quick) quick.remove();
+    // settings fold: exam date + learning path
+    const fold = document.createElement("details"); fold.className = "hm-fold"; fold.innerHTML = `<summary>📅 Exam date &amp; learning path</summary>`;
+    [pathP, retake].forEach((x) => x && fold.appendChild(x));
+    // today: show 3, fold the rest
+    if (today) { const rows = today.querySelector("ul.rows"); if (rows && rows.children.length > 3) { const n = rows.children.length; [...rows.children].slice(3).forEach((li) => li.hidden = true); const b = document.createElement("button"); b.className = "btn ghost small hm-more"; b.textContent = `Show all ${n} for today ↓`; b.onclick = () => { [...rows.children].forEach((li) => li.hidden = false); b.remove(); }; rows.after(b); } }
+    // roster: one fold per topic
+    if (roster) { [...roster.querySelectorAll("h2.topic-h")].forEach((h, k) => { const d = document.createElement("details"); d.className = "hm-topic"; const sm = document.createElement("summary"); const n = []; let x = h.nextElementSibling; while (x && !(x.tagName === "H2" && x.classList.contains("topic-h"))) { n.push(x); x = x.nextElementSibling; } const cnt = n.reduce((a, e) => a + (e.querySelectorAll ? e.querySelectorAll("li").length : 0), 0); h.before(d); sm.appendChild(h); sm.insertAdjacentHTML("beforeend", `<span class="hm-cnt">${cnt}</span>`); d.appendChild(sm); n.forEach((e) => d.appendChild(e)); }); }
+    const order = [notice, tough, hero, tiles, tabs, today, daily, ann, fold, roster].filter(Boolean);
+    order.forEach((el) => w.appendChild(el)); w.classList.add("hm");
+  };
   const viewHome = () => {
     const { reviews, fresh } = todayList();
     const di = dayIndex(), left = daysLeft();
@@ -4903,7 +4924,7 @@
     if (view === "board") return viewBoard();
     if (view === "admin") return viewAdmin();
     if (view === "settings") return viewSettings();
-    viewHome();
+    viewHome(); try { arrangeHome(); } catch (e) { console.warn(e); }
   };
   window.addEventListener("hashchange", route);
   route();
