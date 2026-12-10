@@ -2215,11 +2215,12 @@
   /* Natural AI voice (Kokoro-82M, free, open model from Hugging Face) running on your own phone in the browser.
      First use downloads the model once (~90 MB), then it's cached. Falls back to the phone voice if it can't load. */
   const KVOICES = [["af_heart", "Heart (warm, US)"], ["af_bella", "Bella (soft, US)"], ["af_nicole", "Nicole (whispery, US)"], ["bf_emma", "Emma (British)"], ["bf_isabella", "Isabella (British)"], ["am_michael", "Michael (calm, US)"], ["bm_george", "George (British)"]];
-  let kokoro = null, kokoroLoading = null, kAudio = null; const kCache = new Map();
+  let kokoro = null, kAudio = null, kWorker = null, kSeq = 0; const kCache = new Map(), kWait = new Map();
   const useKokoro = () => localStorage.getItem("ej-engine") === "kokoro";
-  const kLoad = () => kokoroLoading || (kokoroLoading = import("https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm").then(({ KokoroTTS }) => KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "q8", device: "wasm" })).then((t) => (kokoro = t)).catch((e) => { kokoroLoading = null; throw e; }));
+  const kW = () => { if (!kWorker) { kWorker = new Worker("kokoro-worker.js", { type: "module" }); kWorker.onmessage = (ev) => { const d = ev.data; if (d.type === "ready") { kokoro = true; (kWait.get("load") || []).forEach(([ok]) => ok()); kWait.delete("load"); return; } if (d.type === "fail") { (kWait.get("load") || []).forEach(([, no]) => no(d.error)); kWait.delete("load"); return; } const w = kWait.get(d.id); if (!w) return; kWait.delete(d.id); d.error ? w[1](d.error) : w[0](URL.createObjectURL(d.blob)); }; kWorker.onerror = () => { kWait.forEach(([, no]) => no("worker")); kWait.clear(); }; } return kWorker; };
+  const kLoad = () => kokoro ? Promise.resolve() : new Promise((ok, no) => { const l = kWait.get("load") || []; l.push([ok, no]); kWait.set("load", l); if (l.length === 1) kW().postMessage({ type: "load" }); });
   const cleanSpeak = (txt) => String(txt).replace(/\*\*/g, "").replace(/→/g, ", then, ").replace(/α/g, "alpha ").replace(/β/g, "beta ").replace(/γ/g, "gamma ").replace(/[()]/g, ", ").replace(/\s+/g, " ").trim();
-  const kGen = (txt) => { const t = cleanSpeak(txt); if (!kCache.has(t)) kCache.set(t, kLoad().then((tts) => tts.generate(t, { voice: localStorage.getItem("ej-kvoice") || "af_heart", speed: +(localStorage.getItem("ej-rate") || 0.92) })).then((a) => URL.createObjectURL(a.toBlob()))); return kCache.get(t); };
+  const kGen = (txt) => { const t = cleanSpeak(txt); if (!kCache.has(t)) kCache.set(t, new Promise((ok, no) => { const id = ++kSeq; kWait.set(id, [ok, no]); kW().postMessage({ id, text: t, voice: localStorage.getItem("ej-kvoice") || "af_heart", speed: +(localStorage.getItem("ej-rate") || 0.92) }); })); return kCache.get(t); };
   const sayPhone = (txt, rate) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(cleanSpeak(txt)); const v = bestVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB"; u.rate = rate || +(localStorage.getItem("ej-rate") || 0.92); u.pitch = +(localStorage.getItem("ej-pitch") || 0.95); speechSynthesis.speak(u); return u; } catch (e) { return null; } };
   const say = (txt, rate) => {
     if (!useKokoro()) return sayPhone(txt, rate);
@@ -2277,13 +2278,13 @@
       sec.querySelectorAll(".rl-beat").forEach((el, i) => el.classList.toggle("on", i === b));
       sec.querySelectorAll(".rl-segs i").forEach((el, i) => { el.className = i < b ? "done" : i === b ? "run" : ""; el.style.setProperty("--t", BEAT + "ms"); });
       sec.dataset.b = b;
-      if (sound) say(x.speakBeats[b]);
+      if (sound) sayPhone(x.speakBeats[b]);
       if (b + 1 < x.beats) beatT = setTimeout(() => { if (!paused) playBeat(sec, x, b + 1); }, BEAT + (sound ? 1200 : 0));
     };
     const io = new IntersectionObserver((ents) => ents.forEach((en) => {
       if (!en.isIntersecting) return; const i = +en.target.dataset.i; active = i; paused = false;
       if (!seen.has(i)) { seen.add(i); cnt.textContent = seen.size + " watched"; if (seen.size % 10 === 0) { try { addXP(5); } catch (x) {} } }
-      if (list[i].k === "scene") playBeat(en.target, list[i], 0); else { clearTimeout(beatT); if (sound) say(list[i].speak); }
+      if (list[i].k === "scene") playBeat(en.target, list[i], 0); else { clearTimeout(beatT); if (sound) sayPhone(list[i].speak); }
       if (i >= list.length - 4) { const add = more(8), st = list.length; list = list.concat(add); box.insertAdjacentHTML("beforeend", add.map((x, j) => card(x, st + j)).join("")); box.querySelectorAll(".reel").forEach((el) => io.observe(el)); }
     }), { root: box, threshold: 0.6 });
     box.querySelectorAll(".reel").forEach((el) => io.observe(el));
