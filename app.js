@@ -4783,7 +4783,7 @@
           <h2>Stories</h2>
           <p>Each essay has a short story with the core you need to pass. You read it first in Learn, and it’s on the notes page and in On call. Pick the version you want; it only changes your account.</p>
           <div class="story-pick" role="radiogroup" aria-label="Story style">
-            ${[["clean", "Clean", "Everyday settings, no sex."], ["spicy", "Spicy 18+", "Dirty jokes, each one a real step."], ["off", "Off", "No stories."]].map(([v, l, d]) => `<label class="switch"><input type="radio" name="storyStyle" value="${v}" ${storyStyle() === v ? "checked" : ""}> <span><b>${l}</b> · ${d}</span></label>`).join("")}
+            ${[["clean", "Clean", "Everyday settings."], ["spicy", "Spicy 18+", "Dirty jokes, each one a real step."], ["off", "Off", "No stories."]].map(([v, l, d]) => `<label class="switch"><input type="radio" name="storyStyle" value="${v}" ${storyStyle() === v ? "checked" : ""}> <span><b>${l}</b> · ${d}</span></label>`).join("")}
           </div>
         </section>
         <section class="block">
