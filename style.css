@@ -1514,3 +1514,20 @@ body.noform .pw-m code{display:none}
 .rl-quiz .rl-emo{animation:rlbounce 1s both}
 .rl-long .rl-line{font-size:1.15rem;line-height:1.5}.rl-long .rl-emo{font-size:3rem;margin:.2rem 0 .6rem}
 .rl-stage{min-height:62vh}.reel{padding-top:3.8rem}
+/* studio reels */
+.rl-studio .reel-in{height:100%;display:flex}
+.st-stage{position:relative;flex:1;border-radius:22px;background:radial-gradient(circle at 30% 20%,#fff9,transparent 50%),var(--sbg);overflow:hidden;min-height:78dvh;box-shadow:inset 0 0 0 1px #0001}
+.st-title{position:absolute;top:1rem;left:1rem;right:1rem;font-family:"Lora",serif;font-weight:700;font-size:1.25rem;color:#2f261d;margin:0;z-index:3}
+.st-actors{position:absolute;inset:0}
+.st-a{position:absolute;font-size:3rem;line-height:1;transition:left .9s cubic-bezier(.5,1.6,.4,1),top .9s cubic-bezier(.5,1.6,.4,1),transform .9s cubic-bezier(.5,1.6,.4,1),opacity .5s;filter:drop-shadow(0 10px 12px rgba(60,40,20,.3));will-change:transform}
+.fx-spin{animation:fxspin 1s linear infinite}.fx-pulse{animation:fxpulse 1s ease-in-out infinite}.fx-bob{animation:fxbob 1.4s ease-in-out infinite}
+.fx-pop{animation:fxpop .6s cubic-bezier(.3,1.8,.5,1)}.fx-shake{animation:fxshake .4s 3}.fx-eject{animation:fxeject 1.2s ease-out forwards}
+.fx-snip{animation:fxsnip .5s ease-in-out infinite alternate}.fx-fall{animation:fxfall 1.6s ease-in forwards}.fx-curl{animation:fxcurl 1.6s ease-in-out forwards}
+@keyframes fxspin{to{rotate:360deg}}@keyframes fxpulse{50%{scale:1.15}}@keyframes fxbob{50%{translate:0 -12px}}
+@keyframes fxpop{0%{scale:0;rotate:-30deg}}@keyframes fxshake{25%{translate:-8px 0}75%{translate:8px 0}}
+@keyframes fxeject{to{translate:60px -160px;opacity:0;rotate:200deg}}@keyframes fxsnip{to{rotate:25deg}}
+@keyframes fxfall{to{translate:0 140px;opacity:.2}}@keyframes fxcurl{0%{rotate:0}100%{rotate:330deg;scale:.9}}
+.st-cap{position:absolute;left:.8rem;right:.8rem;bottom:2.4rem;text-align:center;font-family:"Nunito",sans-serif;font-weight:900;font-size:1.55rem;line-height:1.3;color:#fff;text-shadow:0 3px 0 #2f261d,0 0 14px #0006;z-index:3}
+.st-cap span{display:inline-block;animation:capin .35s var(--d) both}.st-cap b{color:#ffd34d;-webkit-text-stroke:1px #2f261d}
+@keyframes capin{from{opacity:0;transform:translateY(12px) scale(1.4)}}
+.st-bar{position:absolute;left:1rem;right:1rem;bottom:1rem;height:5px;background:#0002;border-radius:9px;overflow:hidden;z-index:3}.st-bar span{display:block;height:100%;width:0;background:#2f261d;transition:width .6s}

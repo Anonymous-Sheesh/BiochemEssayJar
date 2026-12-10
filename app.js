@@ -2293,13 +2293,40 @@
       html: `<div class="rl-segs">${Array.from({ length: beats.length + 1 }, () => `<i><s></s></i>`).join("")}</div>${head}<p class="rl-part">${esc(parts[pi] || "")}</p><div class="rl-stage">${beats.map(beatHTML).join("")}${outro}</div><p class="rl-tapnote">tap to pause · tap right side to skip</p>` };
   };
   window.addEventListener("hashchange", () => { if (!/^#\/(reels|listen)/.test(location.hash)) { try { sayStop(); } catch (e) {} } });
+  /* ===== Studio reels: animated mini-explainers with a recorded voice (window.STUDIO). */
+  const studioCard = (st) => `<div class="st-stage" style="--sbg:${st.bg}"><p class="st-title">${esc(st.title)}</p><div class="st-actors"></div><div class="st-cap"></div><div class="st-bar"><span></span></div></div>`;
+  const studioPlay = (sec, st, isLive, soundOn) => {
+    const stage = sec.querySelector(".st-stage"), act = sec.querySelector(".st-actors"), cap = sec.querySelector(".st-cap"), bar = sec.querySelector(".st-bar span");
+    const els = {}; act.innerHTML = ""; let i = 0, au = null;
+    const apply = (line) => {
+      Object.entries(line.a || {}).forEach(([k, v]) => {
+        let el = els[k]; if (!el) { el = els[k] = document.createElement("div"); el.className = "st-a"; el.style.left = v[1] + "%"; el.style.top = v[2] + "%"; el.style.opacity = 0; act.appendChild(el); el.offsetWidth; }
+        el.textContent = v[0]; const sc = v[3] == null ? 1 : v[3], rot = v[4] || 0, op = v[5] == null ? (sc ? 1 : 0) : v[5];
+        el.style.left = v[1] + "%"; el.style.top = v[2] + "%"; el.style.opacity = sc ? op : 0;
+        el.style.transform = `translate(-50%,-50%) scale(${sc}) rotate(${rot}deg)`;
+        el.className = "st-a" + (v[6] ? " fx-" + v[6] : ""); if (v[6]) { el.style.animation = "none"; el.offsetWidth; el.style.animation = ""; }
+      });
+      const words = String(line.cap).split(/(\*\*[^*]+\*\*)/).flatMap((w) => /^\*\*/.test(w) ? [`<b>${esc(w.slice(2, -2))}</b>`] : w.split(" ").filter(Boolean).map(esc));
+      cap.innerHTML = words.map((w, k) => `<span style="--d:${k * 90}ms">${w}</span>`).join(" ");
+    };
+    const next = () => {
+      if (!isLive()) return;
+      if (i >= st.lines.length) { bar.style.width = "100%"; return; }
+      const line = st.lines[i], n = i; apply(line); bar.style.width = Math.round((i / st.lines.length) * 100) + "%"; i++;
+      if (soundOn()) { sayStop(); au = kAudio = new Audio(`studio/${st.id}-${n}.mp3`); au.onended = () => setTimeout(next, 350); au.play().catch(() => setTimeout(next, line.say.split(" ").length * 380 + 800)); }
+      else setTimeout(next, Math.max(2600, line.say.split(" ").length * 380 + 900));
+    };
+    next();
+  };
   const viewReels = () => {
-    const pools = reelPool(); let r = rng(Date.now() + ""), sound = localStorage.getItem("ej-reelsound") === "1";
+    const pools = reelPool(); let r = rng(Date.now() + ""), sound = localStorage.getItem("ej-reelsound") !== "0";
     const pickE = () => { const up = pools.upcoming, le = pools.learned; return (!le.length || r() < 0.7) ? up[Math.floor(r() * up.length)] : le[Math.floor(r() * le.length)]; };
     const more = (count) => { const out = []; let g = 0; while (out.length < count && g++ < 200) { const x = makeReel(pickE(), r); if (x) out.push(x); } return out; };
     const hue = (i) => ["#f6e2d3", "#e7ecdc", "#f3dbe0", "#dde6ee", "#efe3c9", "#e9e0f0"][i % 6];
     const card = (x, i) => `<section class="reel rl-${x.k}" data-i="${i}" style="--bg:${hue(i)}"><div class="reel-in">${x.html}</div><p class="rl-foot">swipe up ↑</p></section>`;
-    let list = more(12), active = -1, beatT = null, paused = false;
+    const studios = (window.STUDIO || []).slice().sort(() => r() - 0.5);
+    const withStudio = (arr, off) => { const out = []; arr.forEach((x, k) => { if ((k + off) % 3 === 0 && studios.length) { const st = studios[(k + off) / 3 % studios.length | 0]; out.push({ e: E[st.essay], k: "studio", st, html: studioCard(st) }); } out.push(x); }); return out; };
+    let list = withStudio(more(12), 0), active = -1, beatT = null, paused = false;
     app.innerHTML = `<div class="reels-wrap"><a class="rl-x" href="#/">✕</a><button class="rl-snd">${sound ? "🔊" : "🔇"}</button><div class="rl-count">0 watched</div><div class="reels" id="reels">${list.map(card).join("")}</div></div>`;
     const box = document.getElementById("reels"), cnt = app.querySelector(".rl-count"), seen = new Set();
     const BEAT = 3600;
@@ -2324,8 +2351,8 @@
     const io = new IntersectionObserver((ents) => ents.forEach((en) => {
       if (!en.isIntersecting) return; const i = +en.target.dataset.i; if (i === active) return; active = i; paused = false; clearTimeout(beatT); sayStop(); box.querySelectorAll(".reel").forEach((el) => { el._gen = (el._gen || 0) + 1; });
       if (!seen.has(i)) { seen.add(i); cnt.textContent = seen.size + " watched"; if (seen.size % 10 === 0) { try { addXP(5); } catch (x) {} } }
-      if (list[i].k === "scene") playBeat(en.target, list[i], 0); else { clearTimeout(beatT); if (sound) sayPhone(list[i].speak); }
-      if (i >= list.length - 4) { const add = more(8), st = list.length; list = list.concat(add); box.insertAdjacentHTML("beforeend", add.map((x, j) => card(x, st + j)).join("")); box.querySelectorAll(".reel").forEach((el) => io.observe(el)); }
+      if (list[i].k === "studio") { const me = en.target._gen; studioPlay(en.target, list[i].st, () => en.target._gen === me && active === i && document.body.contains(en.target), () => sound); } else if (list[i].k === "scene") playBeat(en.target, list[i], 0); else { clearTimeout(beatT); if (sound) sayPhone(list[i].speak); }
+      if (i >= list.length - 4) { const add = withStudio(more(8), list.length), st = list.length; list = list.concat(add); box.insertAdjacentHTML("beforeend", add.map((x, j) => card(x, st + j)).join("")); box.querySelectorAll(".reel").forEach((el) => io.observe(el)); }
     }), { root: box, threshold: 0.6 });
     box.querySelectorAll(".reel").forEach((el) => io.observe(el));
     app.querySelector(".rl-snd").onclick = (ev) => { sound = !sound; localStorage.setItem("ej-reelsound", sound ? "1" : "0"); ev.target.textContent = sound ? "🔊" : "🔇"; if (!sound) sayStop(); };
