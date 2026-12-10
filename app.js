@@ -997,7 +997,7 @@
 
   /* ---------- shared pieces ---------- */
   const topbar = () => { const h = location.hash || "#/", on = (r) => (r === "#/" ? /^#\/?$|^#\/(chapter|recall)/.test(h) : h.startsWith(r)) ? " on" : "";
-    const more = [ONLINE && user ? ["#/call", "📞 Study on call"] : null, ONLINE && user ? ["#/board", "🏆 Leaderboard"] : null, ["#/how", "📖 How to study"], ["#/settings", "⚙️ Settings"], user && user.admin ? ["#/admin", "🔑 Admin"] : null].filter(Boolean);
+    const more = [ONLINE && user ? ["#/call", "📞 Study on call"] : null, ONLINE && user ? ["#/board", "🏆 Leaderboard"] : null, ["#/about", "👑 About the owner"], ["#/how", "📖 How to study"], ["#/settings", "⚙️ Settings"], user && user.admin ? ["#/admin", "🔑 Admin"] : null].filter(Boolean);
     return `
     <header class="topbar tb2">
       <div class="tb-row"><a class="brand" href="#/">Essay Jar</a><span class="tb-r"><details class="tb-more"><summary>☰ More</summary><div>${more.map(([u, t]) => `<a href="${u}">${t}</a>`).join("")}</div></details>
@@ -1010,7 +1010,7 @@
 
   const footer = () => `
     <footer class="foot">
-      <p>Made by Ibad Siddiqui. ${ONLINE ? "Progress saves to your account." : "Progress is saved per user in this browser only; back it up from Settings now and then."}</p>
+      <p>Made by <a href="#/about">Ibad Siddiqui</a>. ${ONLINE ? "Progress saves to your account." : "Progress is saved per user in this browser only; back it up from Settings now and then."}</p>
     </footer>`;
 
   const guestNotice = () => user ? "" : `
@@ -4524,6 +4524,44 @@
     }).catch(() => { const box = document.getElementById("boardBox"); if (box) box.innerHTML = `<p class="err">Can’t reach the server right now.</p>`; });
   };
 
+  /* ===== About the owner */
+  const viewAbout = () => {
+    const nE = (C.essays || []).length, nP = (typeof PWS !== "undefined" ? PWS.length : 16), nR = (window.STUDIO || []).length;
+    app.innerHTML = `
+      <div class="ab">
+        <video class="ab-bg" src="media/ibad-edit.mp4" poster="media/ibad-edit-poster.jpg" loop playsinline></video>
+        <div class="ab-shade"></div>
+        <a class="ab-x" href="#/">✕</a>
+        <button class="ab-snd" type="button">🔊 mute</button>
+        <main class="ab-in">
+          <p class="ab-k">the owner · the architect · the reason you'll pass</p>
+          <h1 class="ab-name">Ibad <em>Siddiqui</em></h1>
+          <p class="ab-aka">a.k.a. <b>Ibaddie</b></p>
+          <p class="ab-lede">Built Essay Jar from scratch for the medical students of <b>Trakia University, Stara Zagora</b>, because biochem deserved better than a 300-page PDF and a panic attack.</p>
+          <div class="ab-stats"><div><b>${nE}</b><span>essays turned into stories</span></div><div><b>${nP}</b><span>pathways</span></div><div><b>${nR}</b><span>reels, more every day</span></div><div><b>1</b><span>guy</span></div></div>
+          <section class="ab-card">
+            <h2>Who is he?</h2>
+            <p>A 19-year-old, second-year med student (and, for the record, a very handsome man) who looked at the biochem syllabus and decided the problem wasn't him, it was the format. So he rebuilt it: boss fights, gap rushes, study-on-call, walk-and-listen and reels that make you laugh <i>and</i> remember.</p>
+            <p>Second year of medicine, his own exams to pass, a face that should honestly be illegal, and he <i>still</i> found time to build all of this so your exam goes easier. Respectfully: what have you done today?</p>
+          </section>
+          <section class="ab-grid">
+            <figure class="ab-clip"><video src="media/ibad-backflip.mp4" autoplay muted loop playsinline></video><figcaption><b>First ever backflip.</b> No warm-up, no fear, full send. Same energy he put into this website.</figcaption></figure>
+            <figure class="ab-clip ab-meme"><img src="media/dimaag.jpg" alt="Brain in a wheelchair meme: Dimaag nahi chal rha hai"><figcaption><b>How he feels studying biochem.</b> That's exactly why he built this, so yours doesn't end up in the wheelchair too.</figcaption></figure>
+          </section>
+          <section class="ab-card ab-quote"><p>“If you're going to scroll anyway, scroll something that gets you through the exam.”</p><span>— Ibaddie</span></section>
+          <p class="ab-foot">Made with too much caffeine for Trakia students 🩺 · <a href="#/">back to studying →</a></p>
+        </main>
+      </div>`;
+    const bg = app.querySelector(".ab-bg"), btn = app.querySelector(".ab-snd");
+    const label = () => { btn.textContent = bg.muted ? "🔇 sound off" : "🔊 mute"; };
+    // try to start with sound (works when they tapped a link to get here); if the browser blocks it, play muted and unmute on first tap
+    bg.muted = false; bg.volume = 0.8;
+    bg.play().then(label).catch(() => { bg.muted = true; bg.play().catch(() => {}); label();
+      const once = (ev) => { if (ev.target === btn) return; bg.muted = false; bg.play().catch(() => {}); label(); document.removeEventListener("pointerdown", once, true); };
+      document.addEventListener("pointerdown", once, true); });
+    btn.onclick = () => { bg.muted = !bg.muted; if (!bg.muted) bg.play().catch(() => {}); label(); };
+    window.addEventListener("hashchange", function off() { if (!/^#\/about/.test(location.hash)) { try { bg.pause(); } catch (e) {} window.removeEventListener("hashchange", off); } });
+  };
   const viewAdmin = () => {
     if (!ONLINE || !user) { location.hash = ONLINE ? "#/login" : "#/"; return; }
     if (!user.admin) { location.hash = "#/"; return; }
@@ -4970,6 +5008,7 @@
     if (view === "board") return viewBoard();
     if (view === "admin") return viewAdmin();
     if (view === "settings") return viewSettings();
+    if (view === "about") return viewAbout();
     viewHome(); try { arrangeHome(); } catch (e) { console.warn(e); }
   };
   window.addEventListener("hashchange", () => { if (!/^#\/call/.test(location.hash)) document.body.classList.remove("call-date"); });
