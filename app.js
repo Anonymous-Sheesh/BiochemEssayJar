@@ -2266,13 +2266,30 @@
     const head = `<p class="rl-tag">${esc(qn(e))} · ${esc(title)}</p>`;
     if (r() < 0.25 && mq.length) { const q = mq[Math.floor(r() * mq.length)], opts = shuffle(q.o.map((o, i) => ({ o, ok: i === q.a })), r);
       return { e, k: "quiz", speak: q.q, html: `${head}<div class="rl-emo">🤔</div><h2 class="rl-big">${esc(q.q)}</h2><div class="rl-opts">${opts.map((x) => `<button class="rl-o" data-ok="${x.ok ? 1 : 0}">${esc(x.o)}</button>`).join("")}</div><p class="rl-why" hidden>${esc(q.why)}</p>` }; }
+    const gz = (window.GENZ || {})[e.id];
+    if (gz && gz.length && r() < 0.65) {
+      const g = gz[Math.floor(r() * gz.length)], beats = g.b;
+      const beatHTML = (b, i) => `<div class="rl-beat" data-b="${i}"><div class="rl-emo">${emoFor(b)}</div><p class="rl-line">${esc(b).split(/(\*\*[^*]+\*\*)/).map((w) => /^\*\*/.test(w) ? `<b class="rl-pop">${w.slice(2, -2)}</b>` : w.split(" ").map((x, k) => `<span class="rl-w" style="--d:${k * 45}ms">${x}</span>`).join(" ")).join("")}</p></div>`;
+      const outro = `<div class="rl-beat" data-b="${beats.length}"><div class="rl-emo">🧠</div><p class="rl-kicker">Lock these in:</p><div class="rl-keys">${g.k.map((k, i) => `<span style="--d:${i * 180}ms">${esc(k)}</span>`).join("")}</div><p class="rl-sub">From <b>${esc(qn(e))}</b></p></div>`;
+      return { e, k: "scene", beats: beats.length + 1, full: "", speakBeats: [...beats, "Lock these in: " + g.k.join(", ")],
+        html: `<div class="rl-segs">${Array.from({ length: beats.length + 1 }, () => `<i><s></s></i>`).join("")}</div>${head}<p class="rl-part">${esc(g.t)}</p><div class="rl-stage">${beats.map(beatHTML).join("")}${outro}</div><p class="rl-tapnote">tap to pause · tap right side to skip</p>` };
+    }
+    const gzr = (window.REELS || {})[e.id];
+    if (gzr && gzr.length && r() < 0.7) {
+      const g = gzr[Math.floor(r() * gzr.length)], gb = g.b;
+      const gkeys = [...new Set((gb.join(" ").match(/\*\*([^*]+)\*\*/g) || []).map((x) => x.slice(2, -2)))].slice(0, 4);
+      const bh = (b, i) => `<div class="rl-beat" data-b="${i}"><div class="rl-emo">${emoFor(b)}</div><p class="rl-line">${esc(b).split(/(\*\*[^*]+\*\*)/).map((w) => /^\*\*/.test(w) ? `<b class="rl-pop">${w.slice(2, -2)}</b>` : w.split(" ").map((x, k) => `<span class="rl-w" style="--d:${k * 45}ms">${x}</span>`).join(" ")).join("")}</p></div>`;
+      const out = `<div class="rl-beat" data-b="${gb.length}"><div class="rl-emo">🧠</div><p class="rl-kicker">Lock these in:</p><div class="rl-keys">${gkeys.map((k, i) => `<span style="--d:${i * 180}ms">${k}</span>`).join("")}</div><p class="rl-sub">From <b>${esc(qn(e))}</b></p></div>`;
+      return { e, k: "scene", beats: gb.length + 1, full: "", speakBeats: [...gb, "Lock these in: " + gkeys.join(", ")],
+        html: `<div class="rl-segs">${Array.from({ length: gb.length + 1 }, () => `<i><s></s></i>`).join("")}</div>${head}<p class="rl-part">${esc(g.t)}</p><div class="rl-stage">${gb.map(bh).join("")}${out}</div><p class="rl-tapnote">tap to pause · tap right side to skip</p>` };
+    }
     if (!sp.length) return null;
     const pi = Math.floor(r() * sp.length), bt = beatsOf(sp[pi]);
     let beats = bt.slice(); while (beats.length > 7) { const m = []; for (let i = 0; i < beats.length; i += 2) m.push(beats.slice(i, i + 2).join(" ")); beats = m; }
     const keys = [...new Set((beats.join(" ").match(/\*\*([^*]+)\*\*/g) || []).map((x) => x.slice(2, -2)))].slice(0, 4);
     const beatHTML = (b, i) => `<div class="rl-beat" data-b="${i}"><div class="rl-emo">${emoFor(b)}</div><p class="rl-line">${esc(b).split(/(\*\*[^*]+\*\*)/).map((w) => /^\*\*/.test(w) ? `<b class="rl-pop">${w.slice(2, -2)}</b>` : w.split(" ").map((x, k) => `<span class="rl-w" style="--d:${k * 45}ms">${x}</span>`).join(" ")).join("")}</p></div>`;
     const outro = `<div class="rl-beat" data-b="${beats.length}"><div class="rl-emo">🧠</div><p class="rl-kicker">Lock these in:</p><div class="rl-keys">${keys.map((k, i) => `<span style="--d:${i * 180}ms">${k}</span>`).join("")}</div><p class="rl-sub">From <b>${esc(qn(e))}</b>: ${esc(parts[pi] || "")}</p></div>`;
-    return { e, k: "scene", beats: beats.length + 1, speakBeats: [...beats, "Lock these in: " + keys.join(", ")],
+    return { e, k: "scene", beats: beats.length + 1, full: `${parts[pi] || ""}. ${sp[pi]}`, speakBeats: [...beats, "Lock these in: " + keys.join(", ")],
       html: `<div class="rl-segs">${Array.from({ length: beats.length + 1 }, () => `<i><s></s></i>`).join("")}</div>${head}<p class="rl-part">${esc(parts[pi] || "")}</p><div class="rl-stage">${beats.map(beatHTML).join("")}${outro}</div><p class="rl-tapnote">tap to pause · tap right side to skip</p>` };
   };
   const viewReels = () => {
@@ -2292,6 +2309,13 @@
       sec.querySelectorAll(".rl-segs i").forEach((el, i) => { el.className = i < b ? "done" : i === b ? "run" : ""; el.style.setProperty("--t", (sound ? dur * 1.3 : dur) + "ms"); });
       sec.dataset.b = b; sec.classList.toggle("rl-long", words > 30);
       const nextB = () => { if (!paused && b + 1 < x.beats && +sec.dataset.b === b) playBeat(sec, x, b + 1); };
+      if (sound && x.full && preRec(x.full) && b < x.beats - 1) {
+        // studio voice: play the whole scene once, move the beats along with it
+        if (b === 0) { const u = say(x.full); sec._t0 = Date.now(); if (u) u.onend = () => { if (+sec.dataset.b < x.beats - 1) playBeat(sec, x, x.beats - 1); }; }
+        const tot = x.speakBeats.slice(0, -1).reduce((a, t) => a + t.split(/\s+/).length, 0) || 1, share = words / tot;
+        if (b + 1 < x.beats - 1) beatT = setTimeout(nextB, Math.max(1500, share * (kAudio && kAudio.duration ? kAudio.duration * 1000 : words * 400)));
+        return;
+      }
       if (sound) { const u = sayPhone(x.speakBeats[b]); if (u) { u.onend = () => setTimeout(nextB, 500); return; } }
       if (b + 1 < x.beats) beatT = setTimeout(nextB, dur);
     };

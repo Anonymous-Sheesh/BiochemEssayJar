@@ -1,0 +1,36 @@
+/* Gen Z story reels: one whole concept per reel, start to finish. **bold** = key term to remember. */
+window.REELS = {
+401: [
+ { t: "Your body is literally a LEGO set", b: ["POV: you throw a human in a blender (for science 💀).", "The soup is mostly **water**: **60%** in adults, **80%** in newborns. Babies are basically juice boxes.", "The rest? Four big families: **carbohydrates**, **lipids**, **proteins**, **nucleic acids**. That's the whole cast. No DLC.", "Small pieces click into big chains by kicking out a water: **condensation**. Breaking them adds water back: **hydrolysis**.", "One repeating piece = **homopolymer** (glycogen, starch, cellulose). Mixed pieces = **heteropolymer** (proteins, DNA). Understood the assignment."] },
+ { t: "Why you can't digest paper (cellulose arc)", b: ["Glucose chain gets in water and literally bites its own tail. Ring era unlocked.", "The carbon that did the biting is the **anomeric carbon**. Main character energy.", "Its –OH can point down = **α**, or up = **β**. It keeps flipping in water: **mutarotation**.", "Starch & glycogen use **α-bonds**. Cellulose uses **β-bonds**.", "Your enzymes only cut α. So cellulose just… passes through as **fibre**. Your gut said 'not my problem' 😭"] },
+ { t: "Fats: the introverts of biochem", b: ["Lipids hate water. Total introverts. 🫥", "Some have ester bonds you can break with alkali and turn into soap: **saponifiable** (TAG, phospholipids).", "Others can't be soaped: **non-saponifiable** (cholesterol, steroids, eicosanoids).", "Two fatty acids you CAN'T make, so food has to carry: **linoleic** and **α-linolenic**. The **essential fatty acids**.", "No fat in your diet for months? Skin starts acting up. That's the plot twist."] }
+],
+402: [
+ { t: "The amino acid has two personalities", b: ["Meet the amino acid: a little guy with an **α-carbon** body.", "One hand = **amino group**, other hand = **carboxyl group**, plus a hat (H) and an outfit (**R group**).", "In water, one hand drops an H⁺ and the other grabs one. Now he's + and − at the same time: a **zwitterion**. Two-faced king 🎭", "So he can act as an **acid** or a **base**. Amphoteric = switches sides depending on the vibe (pH)."] },
+ { t: "pI: the pH where he goes neutral", b: ["Put him in acid → he's mostly positive. In base → mostly negative.", "At ONE exact pH, + and − cancel. Net charge **zero**.", "That pH is the **isoelectric point (pI)**. In an electric field he just… stands still. Unbothered.", "For simple ones, pI = average of the two **pKa** values. Easy points, don't fumble."] },
+ { t: "Glutathione: your cell's bodyguard", b: ["Three amino acids walk into a cell: Glu, Cys, Gly. That's **glutathione**.", "The Cys has an –SH that donates H to wreck oxidants. Absolute bouncer behaviour.", "After the fight it pairs up: reduced **GSH** → oxidised **GSSG**.", "Then NADPH recharges it. Bodyguard back on shift. 💪"] }
+],
+403: [
+ { t: "Protein folding is a 4-level glow-up", b: ["Level 1 **primary**: just the order of beads. The recipe.", "Level 2 **secondary**: the backbone H-bonds with itself → **α-helix** (phone cord, 3.6 per turn) or **β-sheet** (paper fan).", "Level 3 **tertiary**: the whole chain scrunches into a 3D shape. Water-haters hide inside.", "Level 4 **quaternary**: multiple chains squad up, like **haemoglobin** α₂β₂.", "Shape = job. Wrong shape = no job. Simple as."] },
+ { t: "Denaturation: you cooked the egg", b: ["Heat, acid, **urea**, alcohol: they break the weak bonds holding the shape.", "Protein unfolds and stops working: **denaturation**. Like frying an egg. No going back for that one 🍳", "But the **peptide bonds** stay. The recipe survives.", "Remove the stress gently and some fold back: **renaturation**. Proof the sequence holds the instructions."] }
+],
+404: [
+ { t: "The plasma protein parade", b: ["Put plasma on a strip with electricity: **electrophoresis**. Five floats roll out.", "**Albumin** leads, the biggest. Then **α₁**, **α₂**, **β**, **γ**.", "Albumin holds water in vessels (**oncotic pressure**) and carries fatty acids and bilirubin. Low albumin = **oedema**.", "γ carries your **antibodies**. One tall narrow spike there? **Myeloma** (M band). Exam loves that."] },
+ { t: "α₁-antitrypsin and the smoker's lung", b: ["Neutrophils carry **elastase**, a protein shredder.", "**α₁-antitrypsin** is the bodyguard that keeps elastase on a leash.", "Born without enough of it? Elastase eats the lung's elastin.", "Add smoking and you get **emphysema**. Lungs lose their bounce. Not the vibe."] }
+],
+418: [
+ { t: "The cell is a house with rooms", b: ["Bacteria live in a studio flat. Our cells? A mansion with **compartments**.", "Why? So opposite jobs don't cancel: fat is **made in the cytosol**, burned in the **mitochondria**.", "Every wall is a **phospholipid bilayer**: heads out, tails in. **Cholesterol** is the fluidity thermostat.", "Proteins float in it like boats: the **fluid mosaic** model. 🚤"] },
+ { t: "Getting stuff across the wall", b: ["Downhill = free: **simple diffusion** (O₂, CO₂) or through a door (**facilitated**, like GLUT).", "Uphill costs ATP: the **Na⁺/K⁺-ATPase** throws **3 Na⁺ out, 2 K⁺ in**.", "Glucose then rides in WITH the Na⁺ rushing back: **SGLT1**, **secondary active**. Hitchhiker energy.", "Big stuff? Swallowed in bubbles: **endocytosis**. Spat out: **exocytosis**."] }
+],
+405: [
+ { t: "Enzymes dig tunnels through mountains", b: ["Most reactions are a huge hill. Alone they'd take years.", "An **enzyme** digs a tunnel: it lowers the **activation energy**.", "It speeds both directions equally, so the final **equilibrium** doesn't change.", "It comes out **unchanged**, ready for round two. Reusable legend."] },
+ { t: "Lock and key vs induced fit", b: ["The **active site** is a 3D pocket made when the protein folds.", "Old idea: substrate fits like a key in a lock (**lock and key**).", "Better idea: the pocket hugs the substrate like a glove closing on a hand: **induced fit**.", "Same job, different protein in different tissues = **isoenzymes**. **CK-MB** high? Heart damage. 💔"] }
+],
+406: [
+ { t: "The car wash explains Michaelis–Menten", b: ["Lanes = **enzymes**. Cars = **substrate**.", "More cars → faster washing… until every lane is busy. That's **Vmax**. Zero order, no more speed-up.", "**Km** = the cars needed to keep lanes **half busy**.", "Low Km = grabs substrate even when there's little: **high affinity**.", "Brain **hexokinase** (low Km) works while fasting. Liver **glucokinase** (high Km) only clocks in after a meal. 🍽️"] }
+],
+407: [
+ { t: "The saboteur squad (inhibitors)", b: ["**Competitive** inhibitor: a look-alike sitting in the active site. Flood in substrate and it gets kicked out. **Km up, Vmax same**.", "**Non-competitive**: binds somewhere else and breaks the machine. More substrate won't help. **Vmax down**.", "**Irreversible**: glues on for good. Nerve gas, heavy metals, cyanide.", "**Aspirin** acetylates COX forever, so platelets stay chill for their whole 7–10 day life. Lowkey iconic."] },
+ { t: "Too hot = cooked enzyme", b: ["Heat makes molecules bump more → faster reaction.", "Until ~**35–45 °C**: the **optimum temperature**.", "Go higher and the protein **denatures**. Speed crashes. 📉", "Each enzyme also has its **optimum pH**: pepsin ~2, trypsin ~8."] }
+]
+};
