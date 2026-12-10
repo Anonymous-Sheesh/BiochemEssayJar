@@ -1816,3 +1816,7 @@ body:not(.call-date) .call-setup,body:not(.call-date) .call-room{background:var(
 @keyframes pzIn{from{transform:scale(.5);opacity:0}}
 @keyframes pzOut{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.4)}}
 .rl-paused .st-stage .st-pz,.rl-paused .st-pz i{animation-play-state:running!important}
+.ud-act{margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.ud-act h3{margin:0 0 8px}.ud-act h4{margin:12px 0 6px;font-size:.9rem;color:var(--muted)}
+.act-t{width:100%;border-collapse:collapse;font-size:.9rem}.act-t th,.act-t td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}.act-t th{color:var(--muted);font-weight:600}
+.act-log{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.88rem}.act-log li{display:flex;gap:6px}.act-log span{margin-left:auto;color:var(--muted)}

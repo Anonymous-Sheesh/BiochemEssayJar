@@ -236,6 +236,19 @@
     if (user.online) { store.set(dirtyKey(user.id), "1"); queueSync(2500); }
   };
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") syncNow(true); });
+  /* ===== Activity tracker: time spent per area + a short recent log, saved with the user's progress so the admin page can show it */
+  const ACT_NAMES = { reels: "Reels", listen: "Walk & listen", call: "Study on call", learn: "Learn it", gaps: "Gap rush", build: "Build the chain", boss: "Boss fight", exam: "Mock exam", rapid: "Rapid-fire", review: "Daily review", essay: "Read essays", type: "EssayType", pathways: "Pathways", home: "Home", other: "Other" };
+  const actArea = () => { const h = (location.hash || "#/").replace(/^#\/?/, ""), [a, b, c] = h.split(/[/?]/);
+    if (a === "game") return { k: b === "gaps" ? "gaps" : b === "build" ? "build" : "boss", id: c };
+    const m = { "": "home", reels: "reels", listen: "listen", call: "call", learn: "learn", study: "boss", recall: "boss", exam: "exam", rapid: "rapid", review: "review", chapter: "essay", play: "essay", type: "type", pathways: "pathways", pathway: "pathways" };
+    return { k: m[a] || "other", id: b }; };
+  const actDay = () => { S.act = S.act || {}; const d = today(); S.act[d] = S.act[d] || {}; const keys = Object.keys(S.act).sort(); while (keys.length > 21) delete S.act[keys.shift()]; return S.act[d]; };
+  const actBump = (k, n = 1) => { if (!user) return; const d = actDay(); d[k] = (d[k] || 0) + n; };
+  let actLast = "";
+  const actNote = () => { if (!user) return; const a = actArea(); if (a.k === "home" || a.k === "other") return; const key = a.k + ":" + (a.id || ""); if (key === actLast) return; actLast = key;
+    const e = a.id && E[Number(a.id)]; S.actLog = (S.actLog || []).concat([{ t: Date.now(), k: a.k, q: e ? qn(e) : "" }]).slice(-60); save(); };
+  window.addEventListener("hashchange", () => setTimeout(actNote, 50));
+  setInterval(() => { if (!user || document.visibilityState !== "visible") return; const a = actArea(); actBump("s_" + a.k, 15); if (Date.now() % 60000 < 15000) save(); }, 15000);
 
   // Decide which copy wins after login or reload: unsynced newer local work, then the server, then guest/device progress.
   const reconcile = (r, guestS) => {
@@ -2395,7 +2408,7 @@
     const add = (n) => { const s = list.length; if (s >= order.length) { if (!box.querySelector('.rl-more')) box.insertAdjacentHTML('beforeend', `<section class="reel rl-more"><div class="rm-in"><div class="rm-pot">🍳</div><p class="rm-k">that's all the reels… for now</p><h2>More reels are being cooked by <b>Ibad Siddiqui</b></h2><p class="rm-s">for the Trakia students who'd rather scroll than read 💅</p><div class="rm-steam"><i></i><i></i><i></i></div><a class="rm-b" href="#/reels" onclick="setTimeout(()=>location.reload(),50)">Watch again from the start ↺</a></div></section>`); return; } for (let k = 0; k < n && s + k < order.length; k++) list.push(order[s + k]); box.insertAdjacentHTML("beforeend", list.slice(s).map((st, j) => card(st, s + j)).join("")); box.querySelectorAll(".reel:not([data-o])").forEach((el) => { el.dataset.o = 1; io.observe(el); }); };
     const io = new IntersectionObserver((ents) => ents.forEach((en) => {
       if (!en.isIntersecting) return; const i = +en.target.dataset.i; if (i === active) return; active = i; sayStop(); box.querySelectorAll(".reel").forEach((el) => { el._gen = (el._gen || 0) + 1; el._stopCues && el._stopCues(); el._paused = false; el.classList.remove("rl-paused"); }); stopFx();
-      const st = list[i], me = en.target._gen; watched[st.id] = (+watched[st.id] || 0) + 1; try { localStorage.setItem("ej-reelseen", JSON.stringify(watched)); } catch (e) {}
+      const st = list[i], me = en.target._gen; watched[st.id] = (+watched[st.id] || 0) + 1; try { actBump("reelsN"); } catch (e) {} try { localStorage.setItem("ej-reelseen", JSON.stringify(watched)); } catch (e) {}
       studioPlay(en.target, st, () => en.target._gen === me && active === i && document.body.contains(en.target), () => sound);
       if (i >= list.length - 2) add(6);
     }), { root: box, threshold: 0.6 });
@@ -4578,7 +4591,15 @@
       const play = (r.u.data && r.u.data.play) || {};
       const days = [...Array(14)].map((_, k) => addDays(t, k - 13));
       const maxS = Math.max(600, ...days.map((d) => (r.log[d] && r.log[d].secs) || 0));
+      const A = (r.u.data && r.u.data.act) || {}, L = ((r.u.data && r.u.data.actLog) || []).slice(-15).reverse();
+      const sumK = (dd) => { const o = {}; dd.forEach((d) => Object.entries(A[d] || {}).forEach(([k, v]) => (o[k] = (o[k] || 0) + v))); return o; };
+      const tD = sumK([t]), wD = sumK(days.slice(-7));
+      const actRows = Object.keys(ACT_NAMES).filter((k) => wD["s_" + k] && k !== "home" && k !== "other").sort((a, b) => wD["s_" + b] - wD["s_" + a]);
+      const actHTML = `<div class="ud-act"><h3>What they did</h3>${actRows.length ? `<table class="act-t"><thead><tr><th></th><th>Today</th><th>Last 7 days</th></tr></thead><tbody>${actRows.map((k) => `<tr><td>${ACT_NAMES[k]}</td><td>${tD["s_" + k] ? mins(tD["s_" + k]) : "–"}</td><td>${mins(wD["s_" + k])}</td></tr>`).join("")}</tbody></table>` : `<p class="hint">No tracked activity yet (tracking started with this update).</p>`}
+        ${wD.reelsN ? `<p class="hint">🎬 ${wD.reelsN} reels watched this week${tD.reelsN ? ` (${tD.reelsN} today)` : ""}</p>` : ""}
+        ${L.length ? `<h4>Recently</h4><ul class="act-log">${L.map((x) => `<li><b>${ACT_NAMES[x.k] || x.k}</b>${x.q ? ` · ${esc(x.q)}` : ""}<span>${esc(ago(new Date(x.t).toISOString()))}</span></li>`).join("")}</ul>` : ""}</div>`;
       return `
+        ${actHTML}
         <div class="ud">
           <div>
             <h3>Bosses</h3>
