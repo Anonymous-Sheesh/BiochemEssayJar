@@ -1643,3 +1643,4 @@ body.noform .pw-m code{display:none}
 .sh-card.seen{opacity:.72}
 .st-sub span.now{transform:none;text-decoration:underline 3px #ffd75e;text-underline-offset:4px}
 .rl-shelf{padding-top:64px}.sh-x{display:none}
+.sh-card i.sh-n{width:auto;height:auto;border-radius:999px;padding:3px 7px;font-size:.7rem}.sh-card.seen{opacity:1}

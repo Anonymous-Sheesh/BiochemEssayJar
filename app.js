@@ -2330,14 +2330,14 @@
         cap.innerHTML = `<em class="st-rem">Okay, now remember this 👇</em><div class="st-card">${words.map((w, k) => `<span style="--d:${k * 90}ms">${w}</span>`).join(" ")}</div><div class="st-recap">${[...seenT].slice(-6).map((t) => `<i>${esc(t)}</i>`).join("")}</div>`; return; }
       // 3) karaoke subtitle: whole sentence visible, current word lit, lead character talks
       cap.innerHTML = ""; const ws = line.say.split(/\s+/); sub.innerHTML = ws.map((w) => `<span>${esc(w)}</span>`).join(" "); const sp = sub.children, lead = cur[0]; let wi = 0;
-      const step = () => { if (!document.body.contains(sub) || wi >= ws.length) { lead && lead.classList.remove("talk"); return; } [...sp].forEach((s, k) => s.className = k < wi ? "said" : k === wi ? "now" : ""); if (lead) { lead.classList.remove("talk"); lead.offsetWidth; lead.classList.add("talk"); } wi++; const d = au && au.duration ? (au.duration * 1000) / ws.length : 330; sec._w = setTimeout(step, d); };
+      const step = () => { if (!document.body.contains(sub) || wi >= ws.length) { lead && lead.classList.remove("talk"); return; } [...sp].forEach((s, k) => s.className = k < wi ? "said" : k === wi ? "now" : ""); if (lead) { lead.classList.remove("talk"); lead.offsetWidth; lead.classList.add("talk"); } wi++; const extra = ((window.STPAUSE || {})[`${st.id}-${n}`] || []).reduce((a, x) => a + x[1], 0), d = au && au.duration ? (au.duration * 1000 + extra) / ws.length : 330; sec._w = setTimeout(step, d); };
       sec._w = setTimeout(step, 60);
     };
     const next = () => {
       if (!isLive()) return;
       if (i >= st.lines.length) { bar.style.width = "100%"; sec.dispatchEvent(new Event("st-done")); return; }
       const line = st.lines[i], n = i; if (line.sfx && soundOn()) { try { const fx = new Audio(`sfx/${line.sfx}.mp3`); fx.volume = 0.45; fx.play().catch(() => {}); } catch (e) {} } bar.style.width = Math.round((i / st.lines.length) * 100) + "%"; i++;
-      if (soundOn()) { sayStop(); au = kAudio = new Audio(`studio/${st.id}-${n}.mp3`); let ap = false; const ap1 = () => { if (!ap) { ap = true; apply(line, n); } }; au.onloadedmetadata = ap1; setTimeout(ap1, 600); au.onended = () => setTimeout(next, line.end ? 2500 : 120); au.play().catch(() => setTimeout(next, line.say.split(" ").length * 380 + 800)); }
+      if (soundOn()) { sayStop(); au = kAudio = new Audio(`studio/${st.id}-${n}.mp3`); let ap = false; const ap1 = () => { if (!ap) { ap = true; apply(line, n); } }; au.onloadedmetadata = ap1; setTimeout(ap1, 600); au.onended = () => setTimeout(next, line.end ? 2500 : 120); const pz = ((window.STPAUSE || {})[`${st.id}-${n}`] || []).slice(); if (pz.length) { const me = au; const chk = () => { if (me !== au || !isLive() || me.ended) return; if (pz.length && me.currentTime >= pz[0][0]) { const [, ms] = pz.shift(); me.pause(); setTimeout(() => { if (me === au && isLive()) me.play().catch(() => {}); }, ms); } if (pz.length) requestAnimationFrame(chk); }; requestAnimationFrame(chk); } au.play().catch(() => setTimeout(next, line.say.split(" ").length * 380 + 800)); }
       else { au = null; apply(line, n); setTimeout(next, Math.max(2600, line.say.split(" ").length * 380 + 900) + (line.end ? 3000 : 0)); }
     };
     next();
@@ -2348,7 +2348,7 @@
     const num = (st) => { const e = E[st.essay]; return e ? qn(e) : ""; };
     const start = +(new URLSearchParams(location.hash.split("?")[1] || "").get("r") || -1);
     // feed order: unwatched first, then the rest; a chosen reel starts the feed
-    let order = all.filter((s) => !watched[s.id]).concat(all.filter((s) => watched[s.id]));
+    let order = all.slice();
     let list = [], active = -1;
     const card = (st, i) => `<section class="reel rl-studio" data-i="${i}"><div class="reel-in">${studioCard(st)}</div><p class="rl-foot">${esc(num(st))} · swipe up ↑</p></section>`;
     app.innerHTML = `<div class="reels-wrap"><a class="rl-x" href="#/">✕</a><button class="rl-pick" aria-label="Choose a reel">▦ Reels</button><button class="rl-snd">${sound ? "🔊" : "🔇"}</button><div class="reels" id="reels"></div><div class="rl-shelf" hidden></div></div>`;
@@ -2356,7 +2356,7 @@
     const add = (n) => { const s = list.length; for (let k = 0; k < n; k++) list.push(order[(s + k) % order.length]); box.insertAdjacentHTML("beforeend", list.slice(s).map((st, j) => card(st, s + j)).join("")); box.querySelectorAll(".reel:not([data-o])").forEach((el) => { el.dataset.o = 1; io.observe(el); }); };
     const io = new IntersectionObserver((ents) => ents.forEach((en) => {
       if (!en.isIntersecting) return; const i = +en.target.dataset.i; if (i === active) return; active = i; sayStop(); box.querySelectorAll(".reel").forEach((el) => { el._gen = (el._gen || 0) + 1; });
-      const st = list[i], me = en.target._gen; watched[st.id] = 1; try { localStorage.setItem("ej-reelseen", JSON.stringify(watched)); } catch (e) {}
+      const st = list[i], me = en.target._gen; watched[st.id] = (+watched[st.id] || 0) + 1; try { localStorage.setItem("ej-reelseen", JSON.stringify(watched)); } catch (e) {}
       studioPlay(en.target, st, () => en.target._gen === me && active === i && document.body.contains(en.target), () => sound);
       if (i >= list.length - 2) add(6);
     }), { root: box, threshold: 0.6 });
@@ -2364,7 +2364,7 @@
     if (!order.length) { box.innerHTML = `<p class="muted" style="padding:2rem">No reels yet.</p>`; return; }
     add(6);
     const shelfHTML = () => { const groups = {}; all.forEach((st) => { const e = E[st.essay], t = e ? (e.topic === "pe" ? "Proteins & enzymes" : e.topic === "be" ? "Bioenergetics" : e.topic === "c" ? "Carbohydrates" : "More") : "More"; (groups[t] = groups[t] || []).push(st); });
-      return `<div class="sh-head"><h2>Pick a reel</h2><p>${Object.keys(watched).length}/${all.length} watched</p><button class="sh-x">✕</button></div>` + Object.entries(groups).map(([g, arr]) => `<h3>${g}</h3><div class="sh-grid">${arr.map((st) => { const em = Object.values((st.lines[0] || {}).a || {})[0]; return `<button class="sh-card${watched[st.id] ? " seen" : ""}" data-id="${st.id}" style="--c:${st.bg}"><span class="sh-art">${em ? twHTML(em[0]) : ""}</span><small>${esc(num(st))}</small><b>${esc(st.title)}</b>${watched[st.id] ? `<i>✓</i>` : ""}</button>`; }).join("")}</div>`).join(""); };
+      return `<div class="sh-head"><h2>Pick a reel</h2><p>${Object.keys(watched).length}/${all.length} watched</p><button class="sh-x">✕</button></div>` + Object.entries(groups).map(([g, arr]) => `<h3>${g}</h3><div class="sh-grid">${arr.map((st) => { const em = Object.values((st.lines[0] || {}).a || {})[0]; return `<button class="sh-card${watched[st.id] ? " seen" : ""}" data-id="${st.id}" style="--c:${st.bg}"><span class="sh-art">${em ? twHTML(em[0]) : ""}</span><small>${esc(num(st))}</small><b>${esc(st.title)}</b>${watched[st.id] ? `<i class="sh-n">👁 ${+watched[st.id]}×</i>` : ""}</button>`; }).join("")}</div>`).join(""); };
     app.querySelector(".rl-pick").onclick = () => { shelf.innerHTML = shelfHTML(); shelf.hidden = false; sayStop(); box.querySelectorAll(".reel").forEach((el) => { el._gen = (el._gen || 0) + 1; }); active = -1; };
     shelf.onclick = (ev) => { const c = ev.target.closest(".sh-card"); if (c) return go(c.dataset.id); if (ev.target.closest(".sh-x")) { shelf.hidden = true; go(list[0] ? list[Math.max(0, +(box.querySelector(".reel")?.dataset.i || 0))].id : all[0].id); } };
     app.querySelector(".rl-snd").onclick = (ev) => { sound = !sound; localStorage.setItem("ej-reelsound", sound ? "1" : "0"); ev.target.textContent = sound ? "🔊" : "🔇"; if (!sound) sayStop(); };
