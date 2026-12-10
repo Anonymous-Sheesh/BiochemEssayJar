@@ -2308,6 +2308,8 @@
       });
       const words = String(line.cap).split(/(\*\*[^*]+\*\*)/).flatMap((w) => /^\*\*/.test(w) ? [`<b>${esc(w.slice(2, -2))}</b>`] : w.split(" ").filter(Boolean).map(esc));
       cap.innerHTML = words.map((w, k) => `<span style="--d:${k * 90}ms">${w}</span>`).join(" ");
+      stage.classList.remove("st-flash", "st-shake"); stage.offsetWidth; if (line.fx) stage.classList.add("st-" + line.fx);
+      stage.classList.toggle("st-end", !!line.end); if (line.end) cap.insertAdjacentHTML("afterbegin", `<em class="st-rem">Okay, now remember this 👇</em>`);
     };
     const next = () => {
       if (!isLive()) return;
