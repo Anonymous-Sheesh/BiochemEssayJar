@@ -1801,3 +1801,18 @@ body:not(.call-date) .love-guide{border-color:var(--line);background:var(--surfa
 .rl-paused .st-stage *,.rl-paused .st-stage{animation-play-state:paused!important}
 .rl-paused .st-stage::after{content:"❚❚";position:absolute;inset:0;display:grid;place-items:center;font-size:3.2rem;color:#fff;background:rgba(20,15,10,.28);z-index:20;letter-spacing:-.2em}
 .rl-shelf{padding-top:24px!important}.sh-head .sh-x{display:grid!important;place-items:center;margin-left:auto;cursor:pointer}
+/* On call normal theme: keep breathing room, notebook card look */
+body:not(.call-date) .call-setup,body:not(.call-date) .call-room{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.3rem 1.2rem 2rem;box-shadow:0 10px 24px -18px rgba(0,0,0,.35)}
+@media (max-width:600px){body:not(.call-date) .call-setup,body:not(.call-date) .call-room{margin:12px;padding:1.1rem 1rem 1.6rem}}
+/* reels: no blue tap box, proper pause icon */
+.reels,.reels *{-webkit-tap-highlight-color:transparent}
+.reels .reel:focus,.reels .reel *:focus{outline:none}
+.rl-paused .st-stage::after{content:""!important;background:rgba(20,15,10,.28)!important}
+.st-pz{position:absolute;left:50%;top:50%;z-index:21;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(20,15,10,.55);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;gap:10px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.st-pz i{display:block;width:10px;height:32px;border-radius:4px;background:#fff}
+.rl-paused .st-pz{display:flex;animation:pzIn .25s cubic-bezier(.3,1.6,.5,1)}
+.st-pz.play{display:flex;animation:pzOut .5s forwards}
+.st-pz.play i{display:none}.st-pz.play::before{content:"";margin-left:6px;border-left:26px solid #fff;border-top:16px solid transparent;border-bottom:16px solid transparent}
+@keyframes pzIn{from{transform:scale(.5);opacity:0}}
+@keyframes pzOut{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.4)}}
+.rl-paused .st-stage .st-pz,.rl-paused .st-pz i{animation-play-state:running!important}
