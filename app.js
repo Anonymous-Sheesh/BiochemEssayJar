@@ -1024,20 +1024,21 @@
   };
 
   const jarSVG = () => {
-    const list = ES(), cols = list.length > 24 ? 6 : 4, w = cols === 6 ? 21 : 31, gap = cols === 6 ? 25 : 37;
+    const list = ES(), cols = list.length > 48 ? 8 : list.length > 24 ? 6 : 4, w = cols === 8 ? 17 : cols === 6 ? 21 : 31, gap = cols === 8 ? 19 : cols === 6 ? 25 : 37, step = cols === 8 ? 11 : cols === 6 ? 15 : 20, h = cols === 8 ? 9 : 12, x0 = cols === 8 ? 36 : 40;
     const slips = list.map((e, i) => {
       const r = Math.floor(i / cols), c = i % cols;
-      const x = 40 + c * gap + ((i * 37) % 7) - 3;
-      const y = 228 - r * (cols === 6 ? 17 : 20) + ((i * 53) % 5);
-      const rot = ((i * 47) % 34) - 17;
+      const x = x0 + c * gap + ((i * 37) % 5) - 2;
+      const y = 230 - r * step + ((i * 53) % 4);
+      const rot = ((i * 47) % 24) - 12;
       const st = status(e.id);
-      return `<rect class="slip slip-${st}${isL(e) ? " slip-l" : ""}" x="${x}" y="${y}" width="${w}" height="12" rx="1.5" transform="rotate(${rot} ${x + w / 2} ${y + 6})"><title>${en(e)}: ${LABEL[st]}</title></rect>`;
+      return `<rect class="slip slip-${st}${isL(e) ? " slip-l" : ""}" x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><title>${en(e)}: ${LABEL[st]}</title></rect>`;
     }).join("");
     return `
       <svg class="jar" viewBox="0 0 220 262" aria-hidden="true" focusable="false">
         <path class="jar-glass" d="M60 40h100v18q0 8 10 16q22 18 22 50v104q0 22-22 22H50q-22 0-22-22V124q0-32 22-50q10-8 10-16z"/>
         <rect class="jar-lid" x="54" y="22" width="112" height="20" rx="4"/>
-        ${slips}
+        <clipPath id="jarIn"><path d="M60 40h100v18q0 8 10 16q22 18 22 50v104q0 22-22 22H50q-22 0-22-22V124q0-32 22-50q10-8 10-16z" transform="translate(110 131) scale(.95) translate(-110 -131)"/></clipPath>
+        <g clip-path="url(#jarIn)">${slips}</g>
         <path class="jar-shine" d="M43 100v34"/>
       </svg>`;
   };
@@ -1188,8 +1189,11 @@
     if (today) { const rows = today.querySelector("ul.rows"); if (rows && rows.children.length > 3) { const n = rows.children.length; [...rows.children].slice(3).forEach((li) => li.hidden = true); const b = document.createElement("button"); b.className = "btn ghost small hm-more"; b.textContent = `Show all ${n} for today ↓`; b.onclick = () => { [...rows.children].forEach((li) => li.hidden = false); b.remove(); }; rows.after(b); } }
     // roster: one fold per topic
     if (roster) { [...roster.querySelectorAll("h2.topic-h")].forEach((h, k) => { const d = document.createElement("details"); d.className = "hm-topic"; const sm = document.createElement("summary"); const n = []; let x = h.nextElementSibling; while (x && !(x.tagName === "H2" && x.classList.contains("topic-h"))) { n.push(x); x = x.nextElementSibling; } const cnt = n.reduce((a, e) => a + (e.querySelectorAll ? e.querySelectorAll("li").length : 0), 0); h.before(d); sm.appendChild(h); sm.insertAdjacentHTML("beforeend", `<span class="hm-cnt">${cnt}</span>`); d.appendChild(sm); n.forEach((e) => d.appendChild(e)); }); }
-    const order = [ann, notice, hero, tiles, tabs, today, daily, tough, fold, roster].filter(Boolean);
-    order.forEach((el) => w.appendChild(el)); w.classList.add("hm");
+    const order = [ann, notice, hero, tiles, tabs, today, daily, tough, fold, roster];
+    order.forEach((el, k) => el && (el.style.order = k));
+    const main = document.createElement("div"), side = document.createElement("aside"); main.className = "hm-main"; side.className = "hm-side";
+    [hero, tiles, tabs, today, roster].forEach((el) => el && main.appendChild(el)); [ann, notice, daily, tough, fold].forEach((el) => el && side.appendChild(el));
+    w.appendChild(main); w.appendChild(side); w.classList.add("hm");
   };
   const viewHome = () => {
     const { reviews, fresh } = todayList();

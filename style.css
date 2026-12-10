@@ -1721,3 +1721,30 @@ body::after{z-index:-1;opacity:.35}
 .hm .ej-ann{margin-top:14px}
 .topbar.tb2 nav.tb-tabs{flex-wrap:nowrap;justify-content:flex-start;gap:4px}
 .tb-r{display:flex;align-items:center;gap:6px}.tb-r .tb-more summary{font:600 .82rem var(--sans);color:var(--ink);padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);list-style:none;cursor:pointer}.tb-r .tb-more summary::-webkit-details-marker{display:none}.tb-r .tb-more>div{right:16px;top:52px}
+/* ===== responsive home: phone = one column, laptop = main + sidebar */
+.hm-main,.hm-side{display:contents}
+@media (min-width:1000px){
+  main.wrap.hm{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;max-width:1180px;margin:0 auto;align-items:start;padding-top:24px}
+  .hm-main,.hm-side{display:flex;flex-direction:column;gap:20px;min-width:0}
+  .hm-side{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:none;padding:12px 4px 12px 0}
+  .hm-side::-webkit-scrollbar{display:none}
+  .hm-side .ej-ann{margin:12px 4px 0}
+  .hm-tiles{grid-template-columns:repeat(4,1fr)}
+  .hm .hero{min-height:0}
+  .hm .toughlove{font-size:1.05rem}
+  /* top bar: one row, same width as the page */
+  .topbar.tb2{display:flex;align-items:center;gap:20px;padding:12px max(24px,calc((100vw - 1180px)/2))}
+  .topbar.tb2 .tb-row{order:2;margin:0;margin-left:auto}
+  .topbar.tb2 .tb-row .brand{display:none}
+  .topbar.tb2::before{content:"Essay Jar";font:700 1.35rem var(--serif);color:var(--ink);order:0}
+  .topbar.tb2 nav.tb-tabs{order:1;padding:0;overflow:visible}
+  .tb-r .tb-more>div{top:56px;right:max(24px,calc((100vw - 1180px)/2))}
+  .wrap:not(.hm){max-width:900px;margin-left:auto;margin-right:auto}
+  /* reels: proper phone-shaped 9:16 player in the middle */
+  .reels .reel{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .reels .reel .reel-in{height:min(86vh,900px);width:calc(min(86vh,900px)*9/16)!important;max-width:none!important;flex:none}
+  .rl-shelf .sh-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+  .rl-shelf{padding-left:max(24px,calc((100vw - 1100px)/2));padding-right:max(24px,calc((100vw - 1100px)/2))}
+}
+@media (min-width:1000px){.topbar.tb2{max-width:none!important;width:100%!important;margin:0!important;border-radius:0!important;box-sizing:border-box}.topbar.tb2::before,.tb2 .who,.tb-tabs>a{white-space:nowrap}}
+.hm-main>*,.hm-side>*{margin-top:0!important;margin-bottom:0!important}
