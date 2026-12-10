@@ -361,6 +361,8 @@
   ["pointerdown", "keydown", "wheel", "touchstart", "input"].forEach((t) => document.addEventListener(t, () => { lastInput = Date.now(); }, { passive: true, capture: true }));
   setInterval(() => {
     if (document.visibilityState !== "visible" || Date.now() - lastInput > 90000) return;
+    // only real study pages count: essays, pathways and their games/tests. Never home, reels or listen.
+    if (!/^(essay|learn|gaps|build|boss|exam|rapid|review|type|call)$/.test(actArea().k)) return;
     const d = dayLog();
     d.secs = (d.secs || 0) + 15;
     if (!user) return;
