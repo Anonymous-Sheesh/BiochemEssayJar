@@ -1780,3 +1780,13 @@ body::after{z-index:-1;opacity:.35}
   .topbar.tb2 .tb-row .brand{display:inline!important;order:0;white-space:nowrap;font-size:1.35rem}
   .topbar.tb2 .tb-r{order:2;margin-left:auto}
 }
+/* On call: normal theme for everyone unless the date vibe is on */
+body:not(.call-date) .call-setup,body:not(.call-date) .call-room{--pink:var(--accent);--pink2:var(--blue-soft);--lav:var(--muted);background:none;padding:0}
+body:not(.call-date) .call-room .btn:not(.ghost),body:not(.call-date) .call-setup .btn:not(.ghost){color:var(--accent-ink)}
+body:not(.call-date) .call-room h2,body:not(.call-date) .call-setup h2{color:var(--ink)}
+body:not(.call-date) .call-room h2::after,body:not(.call-date) .call-setup h2::after{content:none}
+body:not(.call-date) .call-room .lf-story,body:not(.call-date) .call-setup .lf-story{background:var(--surface);border-color:var(--line)}
+body:not(.call-date) .love-guide{border-color:var(--line);background:var(--surface)}
+.vibe-box{border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px;background:var(--surface)}
+.vibe-gift{margin:0 0 10px;font:italic 600 .95rem var(--serif);color:#d14d7f}
+.vibe-box .hint{margin:8px 0 0}

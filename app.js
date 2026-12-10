@@ -1728,6 +1728,10 @@
     return out;
   };
   let callStyle = "clean";
+  // Date vibe is a gift: only the admin and Arian can switch it on. Everyone else gets the normal study-call theme.
+  const vibeOK = () => !!(user && (user.admin || /^arian$/i.test(String(user.name || "").trim())));
+  let callVibe = "normal";
+  const isDate = () => callVibe === "date";
   const callTitle = (id) => storyTitles(callStyle)[id] || "The story";
   const callRec = (id) => (S.call || {})[id] || null;
   // A story is "solid" (exam-ready) after 3 good tells (80%+) on 3 different days.
@@ -1779,7 +1783,8 @@
       app.innerHTML = `${topbar()}<main class="wrap"><h1 class="page-title">On call</h1><p class="callout">Log in first, so your progress from the call is saved to you.</p><div class="actions"><a class="btn" href="#/login">Log in</a></div></main>${footer()}`;
       return;
     }
-    callStyle = storyStyle() === "spicy" ? "spicy" : "clean";
+    callVibe = vibeOK() && localStorage.getItem("ej-callvibe") === "date" ? "date" : "normal";
+    callStyle = isDate() && storyStyle() === "spicy" ? "spicy" : "clean";
     const all = callEssays();
     const due = all.filter((e) => callDue(e.id));
     const fresh = all.filter((e) => !callRec(e.id));
@@ -1788,23 +1793,27 @@
     const pickDefault = () => { picked.clear(); due.forEach((e) => picked.add(e.id)); fresh.slice(0, nNew).forEach((e) => picked.add(e.id)); };
     pickDefault();
     const draw = () => {
+      document.body.classList.toggle("call-date", isDate());
       const mins = [...picked].reduce((s, id) => s + (callRec(id) ? 3 : 6), 0);
       app.innerHTML = `
         ${topbar()}
         <main class="wrap call-setup">
           <p class="meta">Study on a call</p>
-          <div class="tabs call-style" role="group" aria-label="Story style">
+          ${vibeOK() ? `<section class="vibe-box">${user.admin ? "" : `<p class="vibe-gift">🎁 gift from admin Ibaddie: you can switch themes if yk what i mean &lt;3</p>`}
+            <div class="tabs" role="group" aria-label="Call theme"><button type="button" data-c="v-normal" aria-selected="${!isDate()}">📚 Normal</button><button type="button" data-c="v-date" aria-selected="${isDate()}">💕 Date</button></div>
+            <p class="hint">This changes the theme on both sides of the call.</p></section>` : ""}
+          ${isDate() ? `<div class="tabs call-style" role="group" aria-label="Story style">
             <button type="button" data-c="clean" aria-selected="${callStyle === "clean"}">Clean stories</button>
             <button type="button" data-c="spicy" aria-selected="${callStyle === "spicy"}">Spicy stories 18+</button>
-          </div>
-          <h1 class="page-title">Date night: learn it together ♡</h1>
+          </div>` : ""}
+          <h1 class="page-title">${isDate() ? "Date night: learn it together ♡" : "Study on call: learn it together"}</h1>
           ${topicTabs()}
           <section class="tonight">
-            <h2>Tonight's date</h2>
+            <h2>${isDate() ? "Tonight's date" : "Today's session"}</h2>
             <p>${due.length ? `<b>${due.length}</b> to review first, then ` : ""}the next <b>${Math.min(nNew, fresh.length)}</b> in your learning path:</p>
             <ol class="pp-list">${[...picked].map((id) => E[id]).filter(Boolean).sort(planOrder).map((e) => `<li class="pp-row"><span class="pp-n">${esc(qn(e))}</span><span>${esc(callTitle(e.id))}</span>${callDue(e.id) ? `<span class="tag">review</span>` : ""}</li>`).join("")}</ol>
-            <div class="actions"><button class="btn" data-c="open" ${picked.size ? "" : "disabled"}>Start tonight's date (about ${mins} min)</button></div>
-            <p class="hint">Send her the room link when it opens. She doesn't need an account.</p>
+            <div class="actions"><button class="btn" data-c="open" ${picked.size ? "" : "disabled"}>${isDate() ? "Start tonight's date" : "Start the session"} (about ${mins} min)</button></div>
+            <p class="hint">${isDate() ? "Send her the room link when it opens. She doesn't need an account." : "Send your friend the room link when it opens. They don't need an account."}</p>
             <p class="hint"><button class="btn ghost small" data-c="resetcall">Reset On call progress</button> Clears scores and review dates from calls only (for testing). Your learning path and Learn progress stay.</p>
           </section>
           <details class="fold" id="callPickFold" ${window.__callFoldOpen ? "open" : ""}><summary>Change what we study tonight</summary>
@@ -1844,6 +1853,7 @@
       const b = ev.target.closest("[data-c],[data-pick]"); if (!b || !app.querySelector(".call-setup")) return;
       if (b.dataset.pick) { const id = Number(b.dataset.pick); picked.has(id) ? picked.delete(id) : picked.add(id); return draw(); }
       const a = b.dataset.c;
+      if (a === "v-normal" || a === "v-date") { callVibe = a === "v-date" ? "date" : "normal"; localStorage.setItem("ej-callvibe", callVibe); if (!isDate()) callStyle = "clean"; return draw(); }
       if (a === "clean" || a === "spicy") { callStyle = a; return draw(); }
       if (a === "testfirst") { testFirst = b.checked; return; }
       if (a === "resetcall") {
@@ -1860,7 +1870,7 @@
         const ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
         const code = [...Array(6)].map(() => ABC[Math.floor(Math.random() * ABC.length)]).join("");
         const order = [...picked].sort((x, y) => (callDue(y) - callDue(x)) || (x - y));
-        const H = { v: 1, style: callStyle, testFirst, name: user.name, essays: order, kinds: Object.fromEntries(order.map((id) => [id, callRec(id) ? "review" : "new"])), msgs: [] };
+        const H = { v: 1, vibe: callVibe, style: callStyle, testFirst, name: user.name, essays: order, kinds: Object.fromEntries(order.map((id) => [id, callRec(id) ? "review" : "new"])), msgs: [] };
         b.disabled = true; b.textContent = "Opening…";
         apiCall("roomPut", { token: acct.token, code, side: "h", data: H }).then((r) => {
           if (!r || !r.ok) { b.disabled = false; b.textContent = (r && r.error) || "Couldn’t open the room. Try again."; return; }
@@ -2019,7 +2029,7 @@
       }).filter((x) => x.open.length && x.missed.length);
       return `<div class="hint-panel"><p class="hp-h">${parts.length ? "What did he miss? Send him a question about it." : "He’s said everything. Nothing left to hint 🔥"}</p>${parts.map(({ part, missed, open }) => `<div class="hp-part"><p class="hp-l">${esc(labels[part] || "")}<span>missed: ${esc(missed.slice(0, 6).join(", "))}${missed.length > 6 ? "…" : ""}</span></p>${open.map(([q]) => `<button type="button" class="hp-q${sent.has(q) ? " sent" : ""}" data-hq="${esc(q)}">${sent.has(q) ? "✓ " : ""}${esc(q)}</button>`).join("")}</div>`).join("")}</div>`;
     };
-    const reactions = host ? ["❤️", "😘", "🥵", "Hint please", "I got this", "Again?"] : ["😏", "🔥", "💋", "🙄", "Good boy", "Try harder", "Say it properly"];
+    const reactions = () => isDate() ? (host ? ["❤️", "😘", "🥵", "Hint please", "I got this", "Again?"] : ["😏", "🔥", "💋", "🙄", "Good boy", "Try harder", "Say it properly"]) : (host ? ["👍", "😅", "🔥", "Hint please", "I got this", "Again?"] : ["👏", "🔥", "😂", "🙄", "Nice", "Try harder", "Say it properly"]);
 
     const render = () => {
       const keep = document.activeElement && document.activeElement.id === "callMsg" ? document.activeElement.value : null;
@@ -2093,7 +2103,7 @@
         <main class="wrap call-room">
           ${inner}
           ${showChat ? `<div class="call-chat">
-            <div class="call-react">${reactions.map((r) => `<button type="button" data-say="${esc(r)}">${esc(r)}</button>`).join("")}</div>
+            <div class="call-react">${reactions().map((r) => `<button type="button" data-say="${esc(r)}">${esc(r)}</button>`).join("")}</div>
             <form class="call-msg" autocomplete="off"><input id="callMsg" maxlength="120" placeholder="${host ? "Say something to her…" : "Say something to him…"}"><button class="btn small" type="submit">Send</button></form>
           </div>` : ""}
         </main>`;
@@ -2104,7 +2114,7 @@
       if (!document.querySelector(".call-room")) return;
       if (!r || !r.ok) { if (firstLoad) { err = (r && r.error) || "Couldn’t open the room."; render(); } return; }
       firstLoad = false;
-      if (r.h) { H = host ? (H || r.h) : r.h; callStyle = H.style || "spicy"; }
+      if (r.h) { H = host ? (H || r.h) : r.h; callVibe = H.vibe === "date" ? "date" : "normal"; callStyle = isDate() ? (H.style || "clean") : "clean"; document.body.classList.toggle("call-date", isDate()); }
       if (!host && r.p && !P) P = r.p;
       if (host && r.p) P = r.p;
       const other = host ? r.p : r.h;
@@ -4936,6 +4946,7 @@
     if (view === "settings") return viewSettings();
     viewHome(); try { arrangeHome(); } catch (e) { console.warn(e); }
   };
+  window.addEventListener("hashchange", () => { if (!/^#\/call/.test(location.hash)) document.body.classList.remove("call-date"); });
   window.addEventListener("hashchange", route);
   route();
   bootSync();
