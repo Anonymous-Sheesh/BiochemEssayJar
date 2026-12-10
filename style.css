@@ -1512,3 +1512,5 @@ body.noform .pw-m code{display:none}
 .rl-beat.on .rl-keys span{animation:rlpopw .5s var(--d) both}
 .rl-tapnote{position:absolute;bottom:2.6rem;left:0;right:0;text-align:center;font-size:.8rem;color:#8b7a68}
 .rl-quiz .rl-emo{animation:rlbounce 1s both}
+.rl-long .rl-line{font-size:1.15rem;line-height:1.5}.rl-long .rl-emo{font-size:3rem;margin:.2rem 0 .6rem}
+.rl-stage{min-height:62vh}.reel{padding-top:3.8rem}

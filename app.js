@@ -2222,7 +2222,19 @@
   const cleanSpeak = (txt) => String(txt).replace(/\*\*/g, "").replace(/→/g, ", then, ").replace(/α/g, "alpha ").replace(/β/g, "beta ").replace(/γ/g, "gamma ").replace(/[()]/g, ", ").replace(/\s+/g, " ").trim();
   const kGen = (txt) => { const t = cleanSpeak(txt); if (!kCache.has(t)) kCache.set(t, new Promise((ok, no) => { const id = ++kSeq; kWait.set(id, [ok, no]); kW().postMessage({ id, text: t, voice: localStorage.getItem("ej-kvoice") || "af_heart", speed: +(localStorage.getItem("ej-rate") || 0.92) }); })); return kCache.get(t); };
   const sayPhone = (txt, rate) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(cleanSpeak(txt)); const v = bestVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB"; u.rate = rate || +(localStorage.getItem("ej-rate") || 0.92); u.pitch = +(localStorage.getItem("ej-pitch") || 0.95); speechSynthesis.speak(u); return u; } catch (e) { return null; } };
+  // Pre-recorded natural voice (Kokoro "Heart", made once and stored with the site): instant, no download, no lag.
+  let audioMap = null; fetch("audio/map.json").then((r) => r.ok ? r.json() : {}).then((m) => (audioMap = m)).catch(() => (audioMap = {}));
+  const fnv = (t) => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, "0"); };
+  const preRec = (txt) => { if (!audioMap || localStorage.getItem("ej-engine") === "phone") return null; const h = fnv(cleanSpeak(txt)); return audioMap[h] ? "audio/" + h + ".mp3" : null; };
   const say = (txt, rate) => {
+    const pr = preRec(txt);
+    if (pr) {
+      try { speechSynthesis.cancel(); } catch (e) {} if (kAudio) { kAudio.pause(); kAudio = null; }
+      const u = { onend: null, cancelled: false }; say.cur && (say.cur.cancelled = true); say.cur = u;
+      kAudio = new Audio(pr); kAudio.playbackRate = Math.max(0.8, Math.min(1.4, (+(localStorage.getItem("ej-rate") || 0.92)) / 0.92));
+      kAudio.onended = () => u.onend && u.onend(); kAudio.play().catch(() => { const p2 = sayPhone(txt, rate); if (p2) p2.onend = () => u.onend && u.onend(); });
+      return u;
+    }
     if (!useKokoro()) return sayPhone(txt, rate);
     try { speechSynthesis.cancel(); } catch (e) {}
     if (kAudio) { kAudio.pause(); kAudio = null; }
@@ -2256,7 +2268,7 @@
       return { e, k: "quiz", speak: q.q, html: `${head}<div class="rl-emo">🤔</div><h2 class="rl-big">${esc(q.q)}</h2><div class="rl-opts">${opts.map((x) => `<button class="rl-o" data-ok="${x.ok ? 1 : 0}">${esc(x.o)}</button>`).join("")}</div><p class="rl-why" hidden>${esc(q.why)}</p>` }; }
     if (!sp.length) return null;
     const pi = Math.floor(r() * sp.length), bt = beatsOf(sp[pi]);
-    const start = bt.length > 5 ? Math.floor(r() * (bt.length - 4)) : 0, beats = bt.slice(start, start + 5);
+    let beats = bt.slice(); while (beats.length > 7) { const m = []; for (let i = 0; i < beats.length; i += 2) m.push(beats.slice(i, i + 2).join(" ")); beats = m; }
     const keys = [...new Set((beats.join(" ").match(/\*\*([^*]+)\*\*/g) || []).map((x) => x.slice(2, -2)))].slice(0, 4);
     const beatHTML = (b, i) => `<div class="rl-beat" data-b="${i}"><div class="rl-emo">${emoFor(b)}</div><p class="rl-line">${esc(b).split(/(\*\*[^*]+\*\*)/).map((w) => /^\*\*/.test(w) ? `<b class="rl-pop">${w.slice(2, -2)}</b>` : w.split(" ").map((x, k) => `<span class="rl-w" style="--d:${k * 45}ms">${x}</span>`).join(" ")).join("")}</p></div>`;
     const outro = `<div class="rl-beat" data-b="${beats.length}"><div class="rl-emo">🧠</div><p class="rl-kicker">Lock these in:</p><div class="rl-keys">${keys.map((k, i) => `<span style="--d:${i * 180}ms">${k}</span>`).join("")}</div><p class="rl-sub">From <b>${esc(qn(e))}</b>: ${esc(parts[pi] || "")}</p></div>`;
@@ -2276,10 +2288,12 @@
     const playBeat = (sec, x, b) => {
       clearTimeout(beatT); if (!sec || x.k !== "scene") return;
       sec.querySelectorAll(".rl-beat").forEach((el, i) => el.classList.toggle("on", i === b));
-      sec.querySelectorAll(".rl-segs i").forEach((el, i) => { el.className = i < b ? "done" : i === b ? "run" : ""; el.style.setProperty("--t", BEAT + "ms"); });
-      sec.dataset.b = b;
-      if (sound) sayPhone(x.speakBeats[b]);
-      if (b + 1 < x.beats) beatT = setTimeout(() => { if (!paused) playBeat(sec, x, b + 1); }, BEAT + (sound ? 1200 : 0));
+      const words = String(x.speakBeats[b] || "").split(/\s+/).length, dur = Math.max(3000, words * 330 + 1200);
+      sec.querySelectorAll(".rl-segs i").forEach((el, i) => { el.className = i < b ? "done" : i === b ? "run" : ""; el.style.setProperty("--t", (sound ? dur * 1.3 : dur) + "ms"); });
+      sec.dataset.b = b; sec.classList.toggle("rl-long", words > 30);
+      const nextB = () => { if (!paused && b + 1 < x.beats && +sec.dataset.b === b) playBeat(sec, x, b + 1); };
+      if (sound) { const u = sayPhone(x.speakBeats[b]); if (u) { u.onend = () => setTimeout(nextB, 500); return; } }
+      if (b + 1 < x.beats) beatT = setTimeout(nextB, dur);
     };
     const io = new IntersectionObserver((ents) => ents.forEach((en) => {
       if (!en.isIntersecting) return; const i = +en.target.dataset.i; active = i; paused = false;
@@ -2299,19 +2313,22 @@
   };
   /* ===== Listen: hands-free walk mode. Reads the exam question, pauses so you say the parts, then tells the
      story part by part, and asks "what comes next?" with a pause before every answer (retrieval while walking). */
+  const listenScript = (e, pz = 5) => {
+    const sp = spicyFor(e) || [], parts = startsOf(e).map(([, l]) => l), links = String(e.chain || "").split(" → ").filter(Boolean), out = [];
+    out.push({ t: `Exam question ${qn(e)}. ${cleanQ(e.q).replace(/\.$/, "")}. Say the parts of your essay out loud.`, wait: pz + 3 });
+    out.push({ t: `The parts are: ${parts.join(", ")}.` });
+    sp.forEach((x, i) => out.push({ t: `${parts[i] || ""}. ${x}`, show: x }));
+    links.slice(0, 12).forEach((l, i) => { if (i + 1 < links.length && i % 2 === 0) { out.push({ t: `${l}. What comes next?`, wait: pz }); out.push({ t: links[i + 1] }); } });
+    out.push({ t: `That was ${qn(e)}. Now say the whole plan once from memory.`, wait: pz + 10 });
+    return out;
+  };
+  window.__ejListen = (id) => listenScript(E[id]).map((x) => cleanSpeak(x.t));
+  window.__ejIds = () => ES().filter((e) => !isPW(e)).sort(planOrder).map((e) => e.id);
   const viewListen = (e0) => {
     const ids = (e0 ? [e0] : (() => { const p = reelPool(); return [...p.learned, ...p.upcoming]; })()).map((e) => e.id);
     let ei = 0, step = 0, playing = false, timer = null, script = [];
     const pause = () => +(localStorage.getItem("ej-pause") || 5);
-    const build = (e) => {
-      const sp = spicyFor(e) || [], parts = startsOf(e).map(([, l]) => l), links = String(e.chain || "").split(" → ").filter(Boolean), out = [];
-      out.push({ t: `Exam question ${qn(e)}. ${cleanQ(e.q).replace(/\.$/, "")}. Say the parts of your essay out loud.`, wait: pause() + 3 });
-      out.push({ t: `The parts are: ${parts.join(", ")}.` });
-      sp.forEach((x, i) => out.push({ t: `${parts[i] || ""}. ${x}`, show: x }));
-      links.slice(0, 12).forEach((l, i) => { if (i + 1 < links.length && i % 2 === 0) { out.push({ t: `${l}. What comes next?`, wait: pause() }); out.push({ t: links[i + 1] }); } });
-      out.push({ t: `That was ${qn(e)}. Now say the whole plan once from memory.`, wait: pause() + 10 });
-      return out;
-    };
+    const build = (e) => listenScript(e, pause());
     const draw = () => {
       const e = E[ids[ei]], it = script[step] || {};
       app.innerHTML = `${topbar()}<main class="wrap narrow listen"><h1 class="page-title">Walk & listen 🎧</h1>
@@ -2321,7 +2338,7 @@
         <div class="ls-ctl"><button class="btn ghost small" data-ls="skip">Next essay</button>
           <label>Speed <select data-ls="rate">${[0.8, 0.85, 0.92, 1, 1.1, 1.25].map((v) => `<option ${+(localStorage.getItem("ej-rate") || 0.92) === v ? "selected" : ""}>${v}</option>`).join("")}</select></label>
           <label>Think time <select data-ls="pause">${[3, 5, 8, 12].map((v) => `<option ${pause() === v ? "selected" : ""}>${v}</option>`).join("")}</select>s</label></div>
-        <div class="ls-ctl ls-engine"><label>Voice type <select data-ls="engine"><option value="phone" ${useKokoro() ? "" : "selected"}>Phone voice (instant)</option><option value="kokoro" ${useKokoro() ? "selected" : ""}>Natural AI voice ✨ (free, downloads once)</option></select></label>
+        <div class="ls-ctl ls-engine"><label>Voice type <select data-ls="engine"><option value="studio" ${!localStorage.getItem("ej-engine") || localStorage.getItem("ej-engine") === "studio" ? "selected" : ""}>Studio voice ✨ (pre-recorded, instant)</option><option value="phone" ${localStorage.getItem("ej-engine") === "phone" ? "selected" : ""}>Phone voice</option><option value="kokoro" ${useKokoro() ? "selected" : ""}>Live AI voice (slow, downloads 90 MB)</option></select></label>
           ${useKokoro() ? `<label>AI voice <select data-ls="kvoice">${KVOICES.map(([v, n]) => `<option value="${v}" ${(localStorage.getItem("ej-kvoice") || "af_heart") === v ? "selected" : ""}>${n}</option>`).join("")}</select></label><span class="hint" id="kState">${kokoro ? "AI voice ready ✓" : "First play downloads the voice (~90 MB, use Wi-Fi). It's saved after that."}</span>` : ""}</div>
         <div class="ls-ctl"><label>Voice <select data-ls="voice">${voiceList().sort((a, b) => voiceScore(b) - voiceScore(a)).map((v) => `<option value="${esc(v.name)}" ${bestVoice() && bestVoice().name === v.name ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</select></label>
           <label>Tone <select data-ls="pitch">${[[0.85, "deep & calm"], [0.95, "soft"], [1, "normal"], [1.1, "bright"]].map(([v, n]) => `<option value="${v}" ${+(localStorage.getItem("ej-pitch") || 0.95) === v ? "selected" : ""}>${n}</option>`).join("")}</select></label>
@@ -2337,7 +2354,7 @@
       clearTimeout(timer); if (!playing) return;
       if (step >= script.length) { ei = (ei + 1) % ids.length; script = build(E[ids[ei]]); step = 0; }
       draw(); const it = script[step], u = say(it.t);
-      if (useKokoro()) [1, 2].forEach((k) => script[step + k] && kGen(script[step + k].t).catch(() => {}));
+      [1, 2].forEach((k) => { const nx = script[step + k]; if (!nx) return; const pr = preRec(nx.t); if (pr) { const a = new Audio(); a.preload = "auto"; a.src = pr; } else if (useKokoro()) kGen(nx.t).catch(() => {}); });
       const nextUp = () => { timer = setTimeout(() => { step++; play(); }, (it.wait || 0.6) * 1000); };
       if (u) u.onend = nextUp; else nextUp();
     };
