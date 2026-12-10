@@ -981,23 +981,17 @@
   };
 
   /* ---------- shared pieces ---------- */
-  const topbar = () => `
-    <header class="topbar">
-      <a class="brand" href="#/">Essay Jar</a>
-      <nav>
-        <a href="#/">Essays</a>
-        <a href="#/pathways">Pathways</a>
-        <a href="#/reels">Reels</a>
-        <a href="#/listen">Listen</a>
-        ${ONLINE && user ? `<a href="#/call">On call</a>` : ""}
-        ${ONLINE && user ? `<a href="#/board">Leaderboard</a>` : ""}
-        ${user && user.admin ? `<a href="#/admin">Admin</a>` : ""}
-        ${C.essays.some((x) => x.rapid) ? `<a href="#/rapid">Rapid-fire</a>` : ""}
-        <a href="#/how">How to study</a>
-        <a href="#/settings">Settings</a>
-        <a class="who${user ? "" : " guest"}" data-sync="${syncState}" href="${ONLINE ? (user ? "#/account" : "#/login") : "#/users"}" title="${ONLINE ? (user ? "Your account" : "Log in") : "Switch or create a user"}">${user ? esc(user.name) : ONLINE ? "Log in" : "Guest"}</a>
+  const topbar = () => { const h = location.hash || "#/", on = (r) => (r === "#/" ? /^#\/?$|^#\/(chapter|recall)/.test(h) : h.startsWith(r)) ? " on" : "";
+    const more = [ONLINE && user ? ["#/call", "📞 Study on call"] : null, ONLINE && user ? ["#/board", "🏆 Leaderboard"] : null, ["#/how", "📖 How to study"], ["#/settings", "⚙️ Settings"], user && user.admin ? ["#/admin", "🔑 Admin"] : null].filter(Boolean);
+    return `
+    <header class="topbar tb2">
+      <div class="tb-row"><a class="brand" href="#/">Essay Jar</a><span class="tb-r"><details class="tb-more"><summary>☰ More</summary><div>${more.map(([u, t]) => `<a href="${u}">${t}</a>`).join("")}</div></details>
+        <a class="who${user ? "" : " guest"}" data-sync="${syncState}" href="${ONLINE ? (user ? "#/account" : "#/login") : "#/users"}">${user ? esc(user.name) : ONLINE ? "Log in" : "Guest"}</a></span></div>
+      <nav class="tb-tabs">
+        <a class="${on("#/")}" href="#/">📝 Essays</a><a class="${on("#/reels")}" href="#/reels">🎬 Reels</a><a class="${on("#/listen")}" href="#/listen">🎧 Listen</a><a class="${on("#/pathways")}" href="#/pathways">🧭 Pathways</a>
+        ${C.essays.some((x) => x.rapid) ? `<a class="${on("#/rapid")}" href="#/rapid">⚡ Rapid-fire</a>` : ""}
       </nav>
-    </header>`;
+    </header>`; };
 
   const footer = () => `
     <footer class="foot">
@@ -1194,7 +1188,7 @@
     if (today) { const rows = today.querySelector("ul.rows"); if (rows && rows.children.length > 3) { const n = rows.children.length; [...rows.children].slice(3).forEach((li) => li.hidden = true); const b = document.createElement("button"); b.className = "btn ghost small hm-more"; b.textContent = `Show all ${n} for today ↓`; b.onclick = () => { [...rows.children].forEach((li) => li.hidden = false); b.remove(); }; rows.after(b); } }
     // roster: one fold per topic
     if (roster) { [...roster.querySelectorAll("h2.topic-h")].forEach((h, k) => { const d = document.createElement("details"); d.className = "hm-topic"; const sm = document.createElement("summary"); const n = []; let x = h.nextElementSibling; while (x && !(x.tagName === "H2" && x.classList.contains("topic-h"))) { n.push(x); x = x.nextElementSibling; } const cnt = n.reduce((a, e) => a + (e.querySelectorAll ? e.querySelectorAll("li").length : 0), 0); h.before(d); sm.appendChild(h); sm.insertAdjacentHTML("beforeend", `<span class="hm-cnt">${cnt}</span>`); d.appendChild(sm); n.forEach((e) => d.appendChild(e)); }); }
-    const order = [notice, tough, hero, tiles, tabs, today, daily, ann, fold, roster].filter(Boolean);
+    const order = [ann, notice, hero, tiles, tabs, today, daily, tough, fold, roster].filter(Boolean);
     order.forEach((el) => w.appendChild(el)); w.classList.add("hm");
   };
   const viewHome = () => {
@@ -2323,6 +2317,11 @@
   const STOP = new Set("The A An And But Then In On Of To So It Its It's That This He She I We You They My Your Me Okay Now Who What Why How Can Every Wait Meanwhile By Half Just No Not Mom Max Bro Zoe Day From With Then After".split(" "));
   const termsOf = (s) => { const out = []; String(s).replace(/[A-Z]{1,4}[0-9]+|\b(?:[A-Z] ){1,4}[A-Z]\b|\b(?:ATP|ADP|AMP|GTP|NADPH|NADH|NAD|FADH|FAD|CoA|UCP|CPT|DNA|RNA|mRNA|tRNA|LDL|HDL|VLDL|ROS|ER|CYP|TCA|PDH|HMG|TAG|ALT|AST|GLUT|PKU|SOD|cAMP|Gla|Glu)\b|\b[a-zA-Z-]{4,}(?:ase|ases|in|ine|ate|ol|one|ide|ose|CoA)\b/g, (m) => { const t = m.replace(/ (?=[A-Z]\b)/g, ""); if (!STOP.has(m.split(" ")[0]) && !out.includes(t) && t.length > 1 && !/^(OKAY|NOBODY|WHY|WHAT|HOW|BRO|STOP|NO|YES|I'M|DON'T|CAN'T)$/i.test(t) && !/^(within|again|begin|margin|cousin|origin|protein|chin|skin|thin|twin|spin|grin|cabin|coffin|robin|ruin|machine|medicine|hormone|engine|routine|online|line|fine|mine|nine|wine|shine|spine|alone|phone|stone|bone|done|gone|none|someone|everyone|anyone|inside|outside|beside|side|ride|hide|wide|slide|close|those|whose|nose|rose|chose|suppose|purpose|late|plate|state|gate|date|mate|hate|great|wait|straight|chocolate|ultimate|private|desperate|create|control)$/i.test(t)) out.push(t); }); return out.slice(0, 2); };
   const studioCard = (st) => `<div class="st-stage" style="--sbg:${st.bg}"><div class="st-top"><p class="st-title">${esc(st.title)}</p><div class="st-notes"></div></div><div class="st-rays"></div><div class="st-floor"></div><div class="st-cam"><div class="st-actors"></div></div><div class="st-dust"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="st-pow"></div><div class="st-sub"></div><div class="st-cap"></div><div class="st-bar"><span></span></div></div>`;
+  /* every SFX a reel starts is tracked, so mute / swipe / leave can silence all of them */
+  const FX = window.__ejFX = new Set();
+  const playFx = (sec, c) => { try { const a = new Audio(`sfx/${c.n}.mp3`); a.volume = c.v || 0.3; a._sec = sec; FX.add(a); const off = () => FX.delete(a); a.onended = off; a.onerror = off; a.play().catch(off); } catch (e) {} };
+  const stopFx = (sec) => { if (sec && sec._stopCues) sec._stopCues(); FX.forEach((a) => { if (!sec || a._sec === sec) { try { a.pause(); } catch (e) {} FX.delete(a); } }); };
+  window.addEventListener("hashchange", () => { if (!/^#\/reels/.test(location.hash)) { document.querySelectorAll(".reel").forEach((el) => el._stopCues && el._stopCues()); stopFx(); } });
   const ENTER = ["in-up", "in-left", "in-right", "in-drop", "in-spin", "in-zoom"];
   const studioPlay = (sec, st, isLive, soundOn) => {
     const stage = sec.querySelector(".st-stage"), act = sec.querySelector(".st-actors"), cap = sec.querySelector(".st-cap"), sub = sec.querySelector(".st-sub"), notes = sec.querySelector(".st-notes"), pow = sec.querySelector(".st-pow"), bar = sec.querySelector(".st-bar span");
@@ -2356,10 +2355,13 @@
       sec._w = setTimeout(step, 60);
     };
     const next = () => {
-      if (!isLive()) { try { sec._fx && sec._fx.pause(); } catch (e) {} return; }
+      if (!isLive()) { stopFx(sec); return; }
       if (i >= st.lines.length) { bar.style.width = "100%"; sec.dispatchEvent(new Event("st-done")); return; }
       const line = st.lines[i], n = i; const cues = (Array.isArray(line.sfx) ? line.sfx : line.sfx ? [{ n: line.sfx, at: 0, v: 0.3 }] : []).slice().sort((a, b) => a.at - b.at); bar.style.width = Math.round((i / st.lines.length) * 100) + "%"; i++;
-      if (soundOn()) { sayStop(); au = kAudio = new Audio(`studio/${st.id}-${n}.mp3`); let ap = false; const ap1 = () => { if (!ap) { ap = true; apply(line, n); } }; au.onloadedmetadata = ap1; setTimeout(ap1, 600); au.onended = () => setTimeout(next, line.end ? 2500 : 120); if (cues.length) { const me = au, fire = (c) => { if (me !== au || !isLive() || !soundOn()) return; try { const fx = new Audio(`sfx/${c.n}.mp3`); fx.volume = c.v || 0.3; fx.play().catch(() => {}); sec._fx = fx; } catch (e) {} }; const tick = () => { if (me !== au || !isLive() || !soundOn()) { cues.length = 0; return; } while (cues.length && (me.ended || me.currentTime >= cues[0].at)) fire(cues.shift()); if (cues.length) requestAnimationFrame(tick); }; requestAnimationFrame(tick); me.addEventListener('ended', () => { while (cues.length) fire(cues.shift()); }); } const pz = ((window.STPAUSE || {})[`${st.id}-${n}`] || []).slice(); if (pz.length) { const me = au; const chk = () => { if (me !== au || !isLive() || me.ended) return; if (pz.length && me.currentTime >= pz[0][0]) { const [, ms] = pz.shift(); me.pause(); setTimeout(() => { if (me === au && isLive()) me.play().catch(() => {}); }, ms); } if (pz.length) requestAnimationFrame(chk); }; requestAnimationFrame(chk); } au.play().catch(() => setTimeout(next, line.say.split(" ").length * 380 + 800)); }
+      if (soundOn()) { sayStop(); au = kAudio = new Audio(`studio/${st.id}-${n}.mp3`); let ap = false; const ap1 = () => { if (!ap) { ap = true; apply(line, n); } }; au.onloadedmetadata = ap1; setTimeout(ap1, 600); au.onended = () => setTimeout(next, line.end ? 2500 : 120); if (cues.length) { const me = au; let raf = 0, done = false; const stopCues = () => { done = true; cues.length = 0; cancelAnimationFrame(raf); };
+          sec._stopCues = stopCues; me.addEventListener("ended", stopCues); me.addEventListener("error", stopCues);
+          const tick = () => { if (done) return; if (me !== au || !isLive() || !soundOn() || me.ended) return stopCues(); const d = me.duration || 1e9; while (cues.length && cues[0].at > d) cues.shift(); while (cues.length && !me.paused && me.currentTime >= cues[0].at) playFx(sec, cues.shift()); if (cues.length) raf = requestAnimationFrame(tick); };
+          me.addEventListener("playing", () => { if (!done) { cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); } }); } const pz = ((window.STPAUSE || {})[`${st.id}-${n}`] || []).slice(); if (pz.length) { const me = au; const chk = () => { if (me !== au || !isLive() || me.ended) return; if (pz.length && me.currentTime >= pz[0][0]) { const [, ms] = pz.shift(); me.pause(); setTimeout(() => { if (me === au && isLive()) me.play().catch(() => {}); }, ms); } if (pz.length) requestAnimationFrame(chk); }; requestAnimationFrame(chk); } au.play().catch(() => { sec._stopCues && sec._stopCues(); setTimeout(next, line.say.split(" ").length * 380 + 800); }); }
       else { au = null; apply(line, n); setTimeout(next, Math.max(2600, line.say.split(" ").length * 380 + 900) + (line.end ? 3000 : 0)); }
     };
     next();
@@ -2377,7 +2379,7 @@
     const box = document.getElementById("reels"), shelf = app.querySelector(".rl-shelf");
     const add = (n) => { const s = list.length; if (s >= order.length) { if (!box.querySelector('.rl-more')) box.insertAdjacentHTML('beforeend', `<section class="reel rl-more"><div class="rm-in"><div class="rm-pot">🍳</div><p class="rm-k">that's all the reels… for now</p><h2>More reels are being cooked by <b>Ibad Siddiqui</b></h2><p class="rm-s">for the Trakia students who'd rather scroll than read 💅</p><div class="rm-steam"><i></i><i></i><i></i></div><a class="rm-b" href="#/reels" onclick="setTimeout(()=>location.reload(),50)">Watch again from the start ↺</a></div></section>`); return; } for (let k = 0; k < n && s + k < order.length; k++) list.push(order[s + k]); box.insertAdjacentHTML("beforeend", list.slice(s).map((st, j) => card(st, s + j)).join("")); box.querySelectorAll(".reel:not([data-o])").forEach((el) => { el.dataset.o = 1; io.observe(el); }); };
     const io = new IntersectionObserver((ents) => ents.forEach((en) => {
-      if (!en.isIntersecting) return; const i = +en.target.dataset.i; if (i === active) return; active = i; sayStop(); box.querySelectorAll(".reel").forEach((el) => { el._gen = (el._gen || 0) + 1; });
+      if (!en.isIntersecting) return; const i = +en.target.dataset.i; if (i === active) return; active = i; sayStop(); box.querySelectorAll(".reel").forEach((el) => { el._gen = (el._gen || 0) + 1; el._stopCues && el._stopCues(); }); stopFx();
       const st = list[i], me = en.target._gen; watched[st.id] = (+watched[st.id] || 0) + 1; try { localStorage.setItem("ej-reelseen", JSON.stringify(watched)); } catch (e) {}
       studioPlay(en.target, st, () => en.target._gen === me && active === i && document.body.contains(en.target), () => sound);
       if (i >= list.length - 2) add(6);
@@ -2387,9 +2389,9 @@
     add(6);
     const shelfHTML = () => { const groups = {}; all.forEach((st) => { const e = E[st.essay], t = e ? (e.topic === "pe" ? "Proteins & enzymes" : e.topic === "be" ? "Bioenergetics" : e.topic === "c" ? "Carbohydrates" : "More") : "More"; (groups[t] = groups[t] || []).push(st); });
       return `<div class="sh-head"><h2>Pick a reel</h2><p>${Object.keys(watched).length}/${all.length} watched</p><button class="sh-x">✕</button></div>` + Object.entries(groups).map(([g, arr]) => `<h3>${g}</h3><div class="sh-grid">${arr.map((st) => { const em = Object.values((st.lines[0] || {}).a || {})[0]; return `<button class="sh-card${watched[st.id] ? " seen" : ""}" data-id="${st.id}" style="--c:${st.bg}"><span class="sh-art">${em ? twHTML(em[0]) : ""}</span><small>${esc(num(st))}</small><b>${esc(st.title)}</b>${watched[st.id] ? `<i class="sh-n">👁 ${+watched[st.id]}×</i>` : ""}</button>`; }).join("")}</div>`).join(""); };
-    app.querySelector(".rl-pick").onclick = () => { shelf.innerHTML = shelfHTML(); shelf.hidden = false; sayStop(); box.querySelectorAll(".reel").forEach((el) => { el._gen = (el._gen || 0) + 1; }); active = -1; };
+    app.querySelector(".rl-pick").onclick = () => { shelf.innerHTML = shelfHTML(); shelf.hidden = false; sayStop(); stopFx(); box.querySelectorAll(".reel").forEach((el) => { el._gen = (el._gen || 0) + 1; el._stopCues && el._stopCues(); }); active = -1; };
     shelf.onclick = (ev) => { const c = ev.target.closest(".sh-card"); if (c) return go(c.dataset.id); if (ev.target.closest(".sh-x")) { shelf.hidden = true; go(list[0] ? list[Math.max(0, +(box.querySelector(".reel")?.dataset.i || 0))].id : all[0].id); } };
-    app.querySelector(".rl-snd").onclick = (ev) => { sound = !sound; localStorage.setItem("ej-reelsound", sound ? "1" : "0"); ev.target.textContent = sound ? "🔊" : "🔇"; if (!sound) { sayStop(); box.querySelectorAll(".reel").forEach((el) => { try { el._fx && el._fx.pause(); } catch (e) {} }); } };
+    app.querySelector(".rl-snd").onclick = (ev) => { sound = !sound; localStorage.setItem("ej-reelsound", sound ? "1" : "0"); ev.target.textContent = sound ? "🔊" : "🔇"; if (!sound) { sayStop(); box.querySelectorAll(".reel").forEach((el) => el._stopCues && el._stopCues()); stopFx(); } };
     box.addEventListener("st-done", (ev) => { const sec = ev.target, i = +sec.dataset.i; const nx = box.querySelector(`.reel[data-i="${i + 1}"]`); if (nx && active === i) setTimeout(() => { if (active === i) nx.scrollIntoView({ behavior: "smooth" }); }, 400); }, true);
     if (start >= 0 && all[start]) go(all[start].id);
   };
