@@ -1239,6 +1239,7 @@
           <button class="jar-btn" data-act="draw" aria-label="Draw an essay from the jar">${jarSVG()}</button>
         </section>
 
+        <section class="ej-ann"><div class="an-head"><span class="an-dot"></span><b>Updates</b><span class="an-new">NEW</span></div><div class="an-list"><a class="an-item" href="#/reels"><span class="an-who">Ibaddie added:</span><span class="an-what">Reels 🎬</span><span class="an-sub">funny story reels that teach the essays</span></a><a class="an-item" href="#/listen"><span class="an-who">Ibaddie added:</span><span class="an-what">Walk &amp; listen 🎧</span><span class="an-sub">study with your ears, phone in your pocket</span></a></div></section>
         <section class="panel quickfun"><div class="actions"><a class="btn" href="#/reels">Bored? Study reels ↑</a><a class="btn ghost" href="#/listen">Walk & listen 🎧</a></div></section>
         ${relearnPanel()}${dailyPanel()}
 
@@ -2353,7 +2354,7 @@
     const card = (st, i) => `<section class="reel rl-studio" data-i="${i}"><div class="reel-in">${studioCard(st)}</div><p class="rl-foot">${esc(num(st))} · swipe up ↑</p></section>`;
     app.innerHTML = `<div class="reels-wrap"><a class="rl-x" href="#/">✕</a><button class="rl-pick" aria-label="Choose a reel">▦ Reels</button><button class="rl-snd">${sound ? "🔊" : "🔇"}</button><div class="reels" id="reels"></div><div class="rl-shelf" hidden></div></div>`;
     const box = document.getElementById("reels"), shelf = app.querySelector(".rl-shelf");
-    const add = (n) => { const s = list.length; for (let k = 0; k < n; k++) list.push(order[(s + k) % order.length]); box.insertAdjacentHTML("beforeend", list.slice(s).map((st, j) => card(st, s + j)).join("")); box.querySelectorAll(".reel:not([data-o])").forEach((el) => { el.dataset.o = 1; io.observe(el); }); };
+    const add = (n) => { const s = list.length; if (s >= order.length) { if (!box.querySelector('.rl-more')) box.insertAdjacentHTML('beforeend', `<section class="reel rl-more"><div class="rm-in"><div class="rm-pot">🍳</div><p class="rm-k">that's all the reels… for now</p><h2>More reels are being cooked by <b>Ibad Siddiqui</b></h2><p class="rm-s">for the Trakia students who'd rather scroll than read 💅</p><div class="rm-steam"><i></i><i></i><i></i></div><a class="rm-b" href="#/reels" onclick="setTimeout(()=>location.reload(),50)">Watch again from the start ↺</a></div></section>`); return; } for (let k = 0; k < n && s + k < order.length; k++) list.push(order[s + k]); box.insertAdjacentHTML("beforeend", list.slice(s).map((st, j) => card(st, s + j)).join("")); box.querySelectorAll(".reel:not([data-o])").forEach((el) => { el.dataset.o = 1; io.observe(el); }); };
     const io = new IntersectionObserver((ents) => ents.forEach((en) => {
       if (!en.isIntersecting) return; const i = +en.target.dataset.i; if (i === active) return; active = i; sayStop(); box.querySelectorAll(".reel").forEach((el) => { el._gen = (el._gen || 0) + 1; });
       const st = list[i], me = en.target._gen; watched[st.id] = (+watched[st.id] || 0) + 1; try { localStorage.setItem("ej-reelseen", JSON.stringify(watched)); } catch (e) {}
