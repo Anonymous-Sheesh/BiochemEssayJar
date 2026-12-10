@@ -2210,51 +2210,72 @@
   const say = (txt, rate) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(txt).replace(/\*\*/g, "").replace(/→/g, ", then, ").replace(/[α]/g, "alpha ").replace(/[β]/g, "beta ")); u.rate = rate || +(localStorage.getItem("ej-rate") || 1); u.lang = "en-GB"; speechSynthesis.speak(u); return u; } catch (e) { return null; } };
   const bold = (t) => esc(String(t)).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
   const reelPool = () => {
-    const learned = ES().filter((e) => !isPW(e) && isLearned(e.id));
-    const plan = (planInfo().newToday || []).filter((e) => !isPW(e));
-    let base = [...learned, ...plan]; if (base.length < 4) base = ES().filter((e) => !isPW(e)).sort(planOrder).slice(0, 12);
-    return [...new Set(base)];
+    // mostly the essays coming up next in your path (preview boost), some you already learned (keep it fresh)
+    const all = ES().filter((e) => !isPW(e)).sort(planOrder);
+    const upcoming = all.filter((e) => !isLearned(e.id)).slice(0, 10), learned = all.filter((e) => isLearned(e.id));
+    return { upcoming: upcoming.length ? upcoming : all.slice(0, 10), learned };
   };
+  const EMO = [[/glucose|sugar|glycog|starch|carbohydr|fructose|galactose|lactose/i, "🍬"], [/\bfats?\b|lipid|triacyl|\bTAG\b|fatty acid|cholesterol|chylomicron|LDL|HDL/i, "🧈"],
+    [/protein|amino|peptide/i, "🧱"], [/enzyme|-ase\b|kinase|catalys/i, "✂️"], [/\bATP\b|energy|NADH|FADH|power|fuel/i, "🔋"], [/oxygen|O₂|respirat|lung/i, "🫁"],
+    [/blood|haem|\bheme?\b|red cell|clot|platelet/i, "🩸"], [/liver|hepat|bile/i, "🏭"], [/kidney|urine|renal|urea/i, "🚽"], [/brain|nerve|neuro/i, "🧠"],
+    [/heart|cardi/i, "❤️"], [/muscle|contract|actin|myosin/i, "💪"], [/DNA|RNA|gene|nucle|codon|replic/i, "🧬"], [/hormone|insulin|glucagon|cortisol|thyroid|adrenal/i, "📣"],
+    [/vitamin/i, "💊"], [/\bacid|\bpH\b|bicarbonate/, "🧪"], [/bone|calcium|Ca²/i, "🦴"], [/membrane|channel|receptor|transport/i, "🚪"], [/radical|oxidant|\bROS\b/, "💥"],
+    [/disease|deficien|defect|syndrome|disorder/i, "🚨"], [/\biron\b|\bFe[²³]?/, "🧲"], [/water|fluid/i, "💧"], [/gut|digest|stomach|intestin|pancrea/i, "🍽️"]];
+  const emoFor = (t) => { for (const [re, em] of EMO) if (re.test(t)) return em; return "✨"; };
+  const beatsOf = (txt) => String(txt).split(/(?<=[.!?])\s+(?=[A-Z*(])/).flatMap((x) => x.length > 170 ? x.split(/;\s+|:\s+(?=[a-z])/) : [x]).map((x) => x.trim()).filter((x) => x.length > 8);
   const makeReel = (e, r) => {
-    const sp = spicyFor(e) || [], links = String(e.chain || "").split(" → ").filter(Boolean), mq = (window.MCQ || {})[e.id] || [], parts = startsOf(e).map(([, l]) => l);
-    const pick = (a) => a[Math.floor(r() * a.length)];
-    const kinds = ["story", "quiz", "next", "parts", "bomb", "quiz", "story"];
-    const k = pick(kinds), head = `<p class="rl-tag">${esc(qn(e))} · ${esc(callTitle ? (() => { try { return callTitle(e.id); } catch (x) { return ""; } })() : "")}</p>`;
-    if (k === "quiz" && mq.length) { const q = pick(mq); const opts = shuffle(q.o.map((o, i) => ({ o, ok: i === q.a })), r);
-      return { e, k, speak: q.q, html: `${head}<h2 class="rl-big">${esc(q.q)}</h2><div class="rl-opts">${opts.map((x) => `<button class="rl-o" data-ok="${x.ok ? 1 : 0}">${esc(x.o)}</button>`).join("")}</div><p class="rl-why" hidden>${esc(q.why)}</p>` }; }
-    if (k === "next" && links.length > 2) { const i = Math.floor(r() * (links.length - 1));
-      return { e, k, speak: links[i] + ". What happens next?", html: `${head}<p class="rl-kicker">What happens next? 🤔</p><h2 class="rl-big">${esc(links[i])}</h2><button class="rl-reveal">Tap to see</button><p class="rl-ans" hidden>→ ${esc(links[i + 1])}</p>` }; }
-    if (k === "parts" && parts.length > 1) return { e, k, speak: cleanQ(e.q) + ". Say the parts of this essay.", html: `${head}<p class="rl-kicker">Exam question. Say the parts before you tap 👀</p><h2 class="rl-mid">${esc(cleanQ(e.q))}</h2><button class="rl-reveal">Tap to see</button><ol class="rl-ans" hidden>${parts.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` };
-    if (k === "bomb" && links.length) { const t = pick(links); return { e, k, speak: t, html: `${head}<p class="rl-kicker">Fact bomb 💣</p><h2 class="rl-big">${esc(t)}</h2><p class="rl-sub">Say it back once without looking.</p>` }; }
+    const sp = spicyFor(e) || [], mq = (window.MCQ || {})[e.id] || [], parts = startsOf(e).map(([, l]) => l);
+    let title = ""; try { title = callTitle(e.id); } catch (x) {}
+    const head = `<p class="rl-tag">${esc(qn(e))} · ${esc(title)}</p>`;
+    if (r() < 0.25 && mq.length) { const q = mq[Math.floor(r() * mq.length)], opts = shuffle(q.o.map((o, i) => ({ o, ok: i === q.a })), r);
+      return { e, k: "quiz", speak: q.q, html: `${head}<div class="rl-emo">🤔</div><h2 class="rl-big">${esc(q.q)}</h2><div class="rl-opts">${opts.map((x) => `<button class="rl-o" data-ok="${x.ok ? 1 : 0}">${esc(x.o)}</button>`).join("")}</div><p class="rl-why" hidden>${esc(q.why)}</p>` }; }
     if (!sp.length) return null;
-    const pi = Math.floor(r() * sp.length), sents = String(sp[pi]).split(/(?<=[.!?])\s+/).slice(0, 3).join(" ");
-    return { e, k: "story", speak: sents, html: `${head}<p class="rl-kicker">${esc(parts[pi] || "Story")}</p><div class="rl-story">${bold(sents)}</div>` };
+    const pi = Math.floor(r() * sp.length), bt = beatsOf(sp[pi]);
+    const start = bt.length > 5 ? Math.floor(r() * (bt.length - 4)) : 0, beats = bt.slice(start, start + 5);
+    const keys = [...new Set((beats.join(" ").match(/\*\*([^*]+)\*\*/g) || []).map((x) => x.slice(2, -2)))].slice(0, 4);
+    const beatHTML = (b, i) => `<div class="rl-beat" data-b="${i}"><div class="rl-emo">${emoFor(b)}</div><p class="rl-line">${esc(b).split(/(\*\*[^*]+\*\*)/).map((w) => /^\*\*/.test(w) ? `<b class="rl-pop">${w.slice(2, -2)}</b>` : w.split(" ").map((x, k) => `<span class="rl-w" style="--d:${k * 45}ms">${x}</span>`).join(" ")).join("")}</p></div>`;
+    const outro = `<div class="rl-beat" data-b="${beats.length}"><div class="rl-emo">🧠</div><p class="rl-kicker">Lock these in:</p><div class="rl-keys">${keys.map((k, i) => `<span style="--d:${i * 180}ms">${k}</span>`).join("")}</div><p class="rl-sub">From <b>${esc(qn(e))}</b>: ${esc(parts[pi] || "")}</p></div>`;
+    return { e, k: "scene", beats: beats.length + 1, speakBeats: [...beats, "Lock these in: " + keys.join(", ")],
+      html: `<div class="rl-segs">${Array.from({ length: beats.length + 1 }, () => `<i><s></s></i>`).join("")}</div>${head}<p class="rl-part">${esc(parts[pi] || "")}</p><div class="rl-stage">${beats.map(beatHTML).join("")}${outro}</div><p class="rl-tapnote">tap to pause · tap right side to skip</p>` };
   };
   const viewReels = () => {
-    const pool = reelPool(); let seed = Date.now() + "", r = rng(seed), n = 0, sound = localStorage.getItem("ej-reelsound") === "1";
-    const more = (count) => { const out = []; let guard = 0; while (out.length < count && guard++ < 200) { const x = makeReel(pool[Math.floor(r() * pool.length)], r); if (x) out.push(x); } return out; };
-    const hue = (i) => ["#f6e2d3", "#e7ecdc", "#f3dbe0", "#dde6ee", "#efe3c9"][i % 5];
-    const card = (x, i) => `<section class="reel" data-i="${i}" style="--bg:${hue(i)}"><div class="reel-in">${x.html}</div><p class="rl-foot">swipe up ↑ · ${esc(qn(x.e))}</p></section>`;
-    let list = more(15);
-    app.innerHTML = `<div class="reels-wrap"><a class="rl-x" href="#/">✕</a><button class="rl-snd">${sound ? "🔊" : "🔇"}</button><div class="rl-count">0 learned</div><div class="reels" id="reels">${list.map(card).join("")}</div></div>`;
-    const box = document.getElementById("reels"), cnt = app.querySelector(".rl-count");
-    let seen = new Set();
+    const pools = reelPool(); let r = rng(Date.now() + ""), sound = localStorage.getItem("ej-reelsound") === "1";
+    const pickE = () => { const up = pools.upcoming, le = pools.learned; return (!le.length || r() < 0.7) ? up[Math.floor(r() * up.length)] : le[Math.floor(r() * le.length)]; };
+    const more = (count) => { const out = []; let g = 0; while (out.length < count && g++ < 200) { const x = makeReel(pickE(), r); if (x) out.push(x); } return out; };
+    const hue = (i) => ["#f6e2d3", "#e7ecdc", "#f3dbe0", "#dde6ee", "#efe3c9", "#e9e0f0"][i % 6];
+    const card = (x, i) => `<section class="reel rl-${x.k}" data-i="${i}" style="--bg:${hue(i)}"><div class="reel-in">${x.html}</div><p class="rl-foot">swipe up ↑</p></section>`;
+    let list = more(12), active = -1, beatT = null, paused = false;
+    app.innerHTML = `<div class="reels-wrap"><a class="rl-x" href="#/">✕</a><button class="rl-snd">${sound ? "🔊" : "🔇"}</button><div class="rl-count">0 watched</div><div class="reels" id="reels">${list.map(card).join("")}</div></div>`;
+    const box = document.getElementById("reels"), cnt = app.querySelector(".rl-count"), seen = new Set();
+    const BEAT = 3600;
+    const playBeat = (sec, x, b) => {
+      clearTimeout(beatT); if (!sec || x.k !== "scene") return;
+      sec.querySelectorAll(".rl-beat").forEach((el, i) => el.classList.toggle("on", i === b));
+      sec.querySelectorAll(".rl-segs i").forEach((el, i) => { el.className = i < b ? "done" : i === b ? "run" : ""; el.style.setProperty("--t", BEAT + "ms"); });
+      sec.dataset.b = b;
+      if (sound) say(x.speakBeats[b]);
+      if (b + 1 < x.beats) beatT = setTimeout(() => { if (!paused) playBeat(sec, x, b + 1); }, BEAT + (sound ? 1200 : 0));
+    };
     const io = new IntersectionObserver((ents) => ents.forEach((en) => {
-      if (!en.isIntersecting) return; const i = +en.target.dataset.i; if (!seen.has(i)) { seen.add(i); cnt.textContent = seen.size + " learned"; if (seen.size % 10 === 0) { try { addXP(5); } catch (x) {} } }
-      if (sound && list[i]) say(list[i].speak);
-      if (i >= list.length - 4) { const add = more(10), start = list.length; list = list.concat(add); box.insertAdjacentHTML("beforeend", add.map((x, j) => card(x, start + j)).join("")); box.querySelectorAll(".reel").forEach((el) => io.observe(el)); }
+      if (!en.isIntersecting) return; const i = +en.target.dataset.i; active = i; paused = false;
+      if (!seen.has(i)) { seen.add(i); cnt.textContent = seen.size + " watched"; if (seen.size % 10 === 0) { try { addXP(5); } catch (x) {} } }
+      if (list[i].k === "scene") playBeat(en.target, list[i], 0); else { clearTimeout(beatT); if (sound) say(list[i].speak); }
+      if (i >= list.length - 4) { const add = more(8), st = list.length; list = list.concat(add); box.insertAdjacentHTML("beforeend", add.map((x, j) => card(x, st + j)).join("")); box.querySelectorAll(".reel").forEach((el) => io.observe(el)); }
     }), { root: box, threshold: 0.6 });
     box.querySelectorAll(".reel").forEach((el) => io.observe(el));
     app.querySelector(".rl-snd").onclick = (ev) => { sound = !sound; localStorage.setItem("ej-reelsound", sound ? "1" : "0"); ev.target.textContent = sound ? "🔊" : "🔇"; if (!sound) speechSynthesis.cancel(); };
     box.onclick = (ev) => {
       const o = ev.target.closest(".rl-o"); if (o) { const sec = o.closest(".reel"); sec.querySelectorAll(".rl-o").forEach((b) => { b.disabled = true; if (b.dataset.ok === "1") b.classList.add("ok"); }); if (o.dataset.ok !== "1") o.classList.add("no"); else sec.classList.add("rl-win"); const w = sec.querySelector(".rl-why"); if (w) w.hidden = false; return; }
-      const rv = ev.target.closest(".rl-reveal"); const sec = rv && rv.closest(".reel"); if (rv) rv.remove(); if (rv && sec) { sec.querySelectorAll(".rl-ans").forEach((x) => (x.hidden = false)); if (sound) say(sec.querySelector(".rl-ans").textContent); }
+      const sec = ev.target.closest(".rl-scene"); if (!sec) return; const x = list[+sec.dataset.i], b = +sec.dataset.b || 0;
+      if (ev.clientX > window.innerWidth * 0.66) { paused = false; if (b + 1 < x.beats) playBeat(sec, x, b + 1); return; }
+      if (ev.clientX < window.innerWidth * 0.33) { paused = false; playBeat(sec, x, Math.max(0, b - 1)); return; }
+      paused = !paused; sec.classList.toggle("paused", paused); if (!paused && b + 1 < x.beats) playBeat(sec, x, b); else { clearTimeout(beatT); speechSynthesis.cancel(); }
     };
   };
   /* ===== Listen: hands-free walk mode. Reads the exam question, pauses so you say the parts, then tells the
      story part by part, and asks "what comes next?" with a pause before every answer (retrieval while walking). */
   const viewListen = (e0) => {
-    const ids = (e0 ? [e0] : reelPool()).map((e) => e.id);
+    const ids = (e0 ? [e0] : (() => { const p = reelPool(); return [...p.learned, ...p.upcoming]; })()).map((e) => e.id);
     let ei = 0, step = 0, playing = false, timer = null, script = [];
     const pause = () => +(localStorage.getItem("ej-pause") || 5);
     const build = (e) => {

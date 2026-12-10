@@ -1490,3 +1490,25 @@ body.noform .pw-m code{display:none}
 .ls-ctl{display:flex;gap:.6rem;align-items:center;justify-content:center;flex-wrap:wrap;margin:.7rem 0}
 .ls-play{font-size:1.25rem;padding:1rem 2rem;border-radius:999px}
 .ls-ctl select{font-size:1rem;padding:.3rem}
+/* scene reels: story beats like a video */
+.rl-segs{display:flex;gap:4px;margin:0 0 .9rem}.rl-segs i{flex:1;height:4px;border-radius:9px;background:rgba(47,38,29,.15);overflow:hidden}
+.rl-segs i s{display:block;height:100%;width:0;background:#2f261d}.rl-segs i.done s{width:100%}.rl-segs i.run s{animation:rlseg var(--t) linear forwards}
+.paused .rl-segs i.run s{animation-play-state:paused}
+@keyframes rlseg{to{width:100%}}
+.rl-part{font-family:"Caveat",cursive;font-size:1.7rem;color:#a4532e;margin:0 0 .4rem}
+.rl-stage{position:relative;min-height:55vh}
+.rl-beat{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateY(20px);transition:opacity .35s,transform .35s}
+.rl-beat.on{opacity:1;transform:none;pointer-events:auto}
+.rl-emo{font-size:4.2rem;line-height:1;margin:.4rem 0 1rem;filter:drop-shadow(0 8px 10px rgba(60,40,20,.25))}
+.rl-beat.on .rl-emo{animation:rlbounce 1.2s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes rlbounce{0%{transform:scale(.2) rotate(-20deg);opacity:0}60%{transform:scale(1.15) rotate(6deg);opacity:1}100%{transform:none}}
+.rl-line{font-family:"Lora",serif;font-size:1.45rem;line-height:1.55;color:#2f261d;margin:0}
+.rl-w{display:inline-block;opacity:0}.rl-beat.on .rl-w{animation:rlword .35s var(--d) both}
+@keyframes rlword{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rl-pop{display:inline-block;color:#8a2f17;background:linear-gradient(transparent 50%,#f6c98f 50%);padding:0 .15rem;border-radius:4px;opacity:0}
+.rl-beat.on .rl-pop{animation:rlpopw .55s .5s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes rlpopw{0%{opacity:0;transform:scale(2.2)}100%{opacity:1;transform:none}}
+.rl-keys{display:flex;flex-wrap:wrap;gap:.5rem}.rl-keys span{font-size:1.25rem;font-weight:800;background:#2f261d;color:#fffdf7;padding:.5rem .9rem;border-radius:999px;opacity:0}
+.rl-beat.on .rl-keys span{animation:rlpopw .5s var(--d) both}
+.rl-tapnote{position:absolute;bottom:2.6rem;left:0;right:0;text-align:center;font-size:.8rem;color:#8b7a68}
+.rl-quiz .rl-emo{animation:rlbounce 1s both}
