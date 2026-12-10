@@ -4542,11 +4542,11 @@
           <div class="ab-stats"><div><b>${nE}</b><span>essays turned into stories</span></div><div><b>${nP}</b><span>pathways</span></div><div><b>${nR}</b><span>reels, more every day</span></div><div><b>1</b><span>guy</span></div></div>
           <section class="ab-card">
             <h2>Who is he?</h2>
-            <p>A 19-year-old, second-year med student (and, for the record, a very handsome man) who looked at the biochem syllabus and decided the problem wasn't him, it was the format. So he rebuilt it: boss fights, gap rushes, study-on-call, walk-and-listen and reels that make you laugh <i>and</i> remember.</p>
+            <p>A 20-year-old, second-year med student (and, for the record, a very handsome man) who looked at the biochem syllabus and decided the problem wasn't him, it was the format. So he rebuilt it: boss fights, gap rushes, study-on-call, walk-and-listen and reels that make you laugh <i>and</i> remember.</p>
             <p>Second year of medicine, his own exams to pass, a face that should honestly be illegal, and he <i>still</i> found time to build all of this so your exam goes easier. Respectfully: what have you done today?</p>
           </section>
           <section class="ab-grid">
-            <figure class="ab-clip"><video src="media/ibad-backflip.mp4" autoplay muted loop playsinline></video><figcaption><b>First ever backflip.</b> No warm-up, no fear, full send. Same energy he put into this website.</figcaption></figure>
+            <figure class="ab-clip"><video src="media/ibad-backflip.mp4" autoplay muted loop playsinline></video><figcaption><b>First ever backflip.</b> No warm-up, no fear, full send. Same energy he put into this website. All right here in Stara Zagora, Artileriyski Park.</figcaption></figure>
             <figure class="ab-clip ab-meme"><img src="media/dimaag.jpg" alt="Brain in a wheelchair meme: Dimaag nahi chal rha hai"><figcaption><b>How he feels studying biochem.</b> That's exactly why he built this, so yours doesn't end up in the wheelchair too.</figcaption></figure>
           </section>
           <section class="ab-card ab-quote"><p>“If you're going to scroll anyway, scroll something that gets you through the exam.”</p><span>— Ibaddie</span></section>

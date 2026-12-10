@@ -1852,3 +1852,4 @@ body:not(.call-date) .call-setup,body:not(.call-date) .call-room{background:var(
 .ab .ab-name{color:#fff!important;text-shadow:0 4px 30px rgba(0,0,0,.5)}.ab .ab-card h2{color:#fff!important}.ab-clip video{aspect-ratio:9/16}
 .ab-snd{width:46px;height:46px;padding:0!important;font-size:1.2rem!important;display:grid;place-items:center}
 .tb-tabs>a.tb-about{color:#b5653f;font-weight:700}
+.ab-clip video,.ab-clip img{aspect-ratio:9/16!important}.ab-grid{align-items:stretch}.ab-clip{display:flex;flex-direction:column}.ab-clip figcaption{flex:1}
