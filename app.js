@@ -2294,85 +2294,83 @@
   };
   window.addEventListener("hashchange", () => { if (!/^#\/(reels|listen)/.test(location.hash)) { try { sayStop(); } catch (e) {} } });
   /* ===== Studio reels: animated mini-explainers with a recorded voice (window.STUDIO). */
-  const studioCard = (st) => `<div class="st-stage" style="--sbg:${st.bg}"><p class="st-title">${esc(st.title)}</p><div class="st-actors"></div><div class="st-cap"></div><div class="st-bar"><span></span></div></div>`;
+  /* ===== Studio reels v4: one clean shot per line (old pictures leave first), talking characters,
+     karaoke subtitles, a notebook strip of key terms, and a picker. */
+  const twUrl = (em) => { const cps = [...String(em)].map((c) => c.codePointAt(0)).filter((c) => c !== 0xfe0f).map((c) => c.toString(16)); return cps.length ? `art/${cps.join("-")}.svg` : ""; };
+  const twHTML = (em) => /^[\x00-\x7F½]+$/.test(em) ? `<span class="st-txt">${esc(em)}</span>` : `<img class="st-img" src="${twUrl(em)}" alt="" onerror="this.outerHTML='<span class=st-emo>${String(em).replace(/'/g, "")}</span>'">`;
+  const STOP = new Set("The A An And But Then In On Of To So It Its It's That This He She I We You They My Your Me Okay Now Who What Why How Can Every Wait Meanwhile By Half Just No Not Mom Max Bro Zoe Day From With Then After".split(" "));
+  const termsOf = (s) => { const out = []; String(s).replace(/[A-Z]{1,4}[0-9]+|\b(?:[A-Z] ){1,4}[A-Z]\b|\b(?:ATP|ADP|AMP|GTP|NADPH|NADH|NAD|FADH|FAD|CoA|UCP|CPT|DNA|RNA|mRNA|tRNA|LDL|HDL|VLDL|ROS|ER|CYP|TCA|PDH|HMG|TAG|ALT|AST|GLUT|PKU|SOD|cAMP|Gla|Glu)\b|\b[a-zA-Z-]{4,}(?:ase|ases|in|ine|ate|ol|one|ide|ose|CoA)\b/g, (m) => { const t = m.replace(/ (?=[A-Z]\b)/g, ""); if (!STOP.has(m.split(" ")[0]) && !out.includes(t) && t.length > 1 && !/^(OKAY|NOBODY|WHY|WHAT|HOW|BRO|STOP|NO|YES|I'M|DON'T|CAN'T)$/i.test(t) && !/^(within|again|begin|margin|cousin|origin|protein|chin|skin|thin|twin|spin|grin|cabin|coffin|robin|ruin|machine|medicine|hormone|engine|routine|online|line|fine|mine|nine|wine|shine|spine|alone|phone|stone|bone|done|gone|none|someone|everyone|anyone|inside|outside|beside|side|ride|hide|wide|slide|close|those|whose|nose|rose|chose|suppose|purpose|late|plate|state|gate|date|mate|hate|great|wait|straight|chocolate|ultimate|private|desperate|create|control)$/i.test(t)) out.push(t); }); return out.slice(0, 2); };
+  const studioCard = (st) => `<div class="st-stage" style="--sbg:${st.bg}"><div class="st-top"><p class="st-title">${esc(st.title)}</p><div class="st-notes"></div></div><div class="st-rays"></div><div class="st-floor"></div><div class="st-cam"><div class="st-actors"></div></div><div class="st-dust"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="st-pow"></div><div class="st-sub"></div><div class="st-cap"></div><div class="st-bar"><span></span></div></div>`;
+  const ENTER = ["in-up", "in-left", "in-right", "in-drop", "in-spin", "in-zoom"];
   const studioPlay = (sec, st, isLive, soundOn) => {
-    const stage = sec.querySelector(".st-stage"), act = sec.querySelector(".st-actors"), cap = sec.querySelector(".st-cap"), bar = sec.querySelector(".st-bar span");
-    const els = {}; act.innerHTML = ""; let i = 0, au = null;
-    const apply = (line) => {
-      Object.entries(line.a || {}).forEach(([k, v]) => {
-        let el = els[k]; if (!el) { el = els[k] = document.createElement("div"); el.className = "st-a"; el.style.left = v[1] + "%"; el.style.top = v[2] + "%"; el.style.opacity = 0; act.appendChild(el); el.offsetWidth; }
-        el.textContent = v[0]; const sc = v[3] == null ? 1 : v[3], rot = v[4] || 0, op = v[5] == null ? (sc ? 1 : 0) : v[5];
-        el.style.left = v[1] + "%"; el.style.top = v[2] + "%"; el.style.opacity = sc ? op : 0;
-        el.style.transform = `translate(-50%,-50%) scale(${sc}) rotate(${rot}deg)`;
-        el.className = "st-a" + (v[6] ? " fx-" + v[6] : ""); if (v[6]) { el.style.animation = "none"; el.offsetWidth; el.style.animation = ""; }
+    const stage = sec.querySelector(".st-stage"), act = sec.querySelector(".st-actors"), cap = sec.querySelector(".st-cap"), sub = sec.querySelector(".st-sub"), notes = sec.querySelector(".st-notes"), pow = sec.querySelector(".st-pow"), bar = sec.querySelector(".st-bar span");
+    act.innerHTML = ""; notes.innerHTML = ""; cap.innerHTML = ""; sub.innerHTML = ""; stage.classList.remove("st-end"); let i = 0, au = null, cur = [];
+    const seenT = new Set();
+    const apply = (line, n) => {
+      // 1) old shot leaves, then is removed: nothing can stack
+      cur.forEach((el) => { el.classList.add("out"); setTimeout(() => el.remove(), 320); }); cur = [];
+      const acts = Object.values(line.a || {}), N = acts.length;
+      const xs = N === 1 ? [50] : N === 2 ? [30, 70] : [20, 50, 80];
+      acts.forEach((v, j) => {
+        const w = document.createElement("div"); w.className = "st-a2 " + ENTER[(n + j) % ENTER.length] + (j === 0 ? " lead" : "");
+        w.style.left = xs[j] + "%"; w.style.setProperty("--s", N === 1 ? 1.25 : N === 2 ? 1 : 0.8); w.style.animationDelay = (120 + j * 140) + "ms";
+        w.innerHTML = `<div class="st-body fx-${v[6] || "pop"}">${twHTML(v[0])}</div><i class="st-shadow"></i>`; act.appendChild(w); cur.push(w);
       });
-      const words = String(line.cap || "").split(/(\*\*[^*]+\*\*)/).flatMap((w) => /^\*\*/.test(w) ? [`<b>${esc(w.slice(2, -2))}</b>`] : w.split(" ").filter(Boolean).map(esc));
-      cap.innerHTML = words.map((w, k) => `<span style="--d:${k * 90}ms">${w}</span>`).join(" ");
       if (line.bg) stage.style.setProperty("--sbg", line.bg);
-      stage.classList.toggle("st-dark", /^#2|^#1|^#0/.test(line.bg || ""));
-      if (st.style === "town" && !line.end) { const ws = line.say.split(/\s+/); cap.innerHTML = `<span class="st-one"></span>`; const one = cap.firstChild; let wi = 0; clearTimeout(sec._w);
-        const step = () => { if (!document.body.contains(one) || wi >= ws.length) return; one.textContent = ws[wi++].replace(/[,.?!]$/, ""); one.style.animation = "none"; one.offsetWidth; one.style.animation = ""; const d = au && au.duration ? (au.duration * 1000) / ws.length : 330; sec._w = setTimeout(step, d); };
-        sec._w = setTimeout(step, 80); }
+      stage.classList.toggle("st-dark", /^#[0-3]/.test(line.bg || ""));
+      const cam = stage.querySelector(".st-cam"), moves = ["cam-in", "cam-left", "cam-right", "cam-up"]; cam.className = "st-cam " + (line.fx ? "cam-punch" : moves[n % 4]);
       stage.classList.remove("st-flash", "st-shake"); stage.offsetWidth; if (line.fx) stage.classList.add("st-" + line.fx);
-      stage.classList.toggle("st-end", !!line.end); if (line.end) cap.insertAdjacentHTML("afterbegin", `<em class="st-rem">Okay, now remember this 👇</em>`);
+      // 2) notebook: key terms collect at the top so the reel teaches, not just entertains
+      if (!line.end) termsOf(line.say).forEach((t) => { if (seenT.has(t)) return; seenT.add(t); notes.insertAdjacentHTML("beforeend", `<b>${esc(t)}</b>`); while (notes.children.length > 5) notes.firstChild.remove(); });
+      // shouted lines get a comic POW burst
+      const shout = (line.say.match(/\b[A-Z]{3,}\b/g) || []).filter((w) => !/^(ATP|NADPH|UCP|CPT|FAD|NAD|DNA|RNA|LDL|HDL|VLDL|ROS|ER|CYP|GTP|TCA|PDH)$/.test(w));
+      pow.className = "st-pow"; pow.textContent = ""; if (shout.length >= 2 || line.fx === "flash") { pow.textContent = (shout.slice(0, 3).join(" ") || "BAM!") + "!"; pow.offsetWidth; pow.className = "st-pow on"; }
+      clearTimeout(sec._w);
+      if (line.end) { stage.classList.add("st-end"); sub.innerHTML = ""; const words = String(line.cap || "").split(/(\*\*[^*]+\*\*)/).flatMap((w) => /^\*\*/.test(w) ? [`<b>${esc(w.slice(2, -2))}</b>`] : w.split(" ").filter(Boolean).map(esc));
+        cap.innerHTML = `<em class="st-rem">Okay, now remember this 👇</em><div class="st-card">${words.map((w, k) => `<span style="--d:${k * 90}ms">${w}</span>`).join(" ")}</div><div class="st-recap">${[...seenT].slice(-6).map((t) => `<i>${esc(t)}</i>`).join("")}</div>`; return; }
+      // 3) karaoke subtitle: whole sentence visible, current word lit, lead character talks
+      cap.innerHTML = ""; const ws = line.say.split(/\s+/); sub.innerHTML = ws.map((w) => `<span>${esc(w)}</span>`).join(" "); const sp = sub.children, lead = cur[0]; let wi = 0;
+      const step = () => { if (!document.body.contains(sub) || wi >= ws.length) { lead && lead.classList.remove("talk"); return; } [...sp].forEach((s, k) => s.className = k < wi ? "said" : k === wi ? "now" : ""); if (lead) { lead.classList.remove("talk"); lead.offsetWidth; lead.classList.add("talk"); } wi++; const d = au && au.duration ? (au.duration * 1000) / ws.length : 330; sec._w = setTimeout(step, d); };
+      sec._w = setTimeout(step, 60);
     };
     const next = () => {
       if (!isLive()) return;
-      if (i >= st.lines.length) { bar.style.width = "100%"; return; }
+      if (i >= st.lines.length) { bar.style.width = "100%"; sec.dispatchEvent(new Event("st-done")); return; }
       const line = st.lines[i], n = i; if (line.sfx && soundOn()) { try { const fx = new Audio(`sfx/${line.sfx}.mp3`); fx.volume = 0.45; fx.play().catch(() => {}); } catch (e) {} } bar.style.width = Math.round((i / st.lines.length) * 100) + "%"; i++;
-      if (soundOn()) { sayStop(); au = kAudio = new Audio(`studio/${st.id}-${n}.mp3`); let ap = false; const ap1 = () => { if (!ap) { ap = true; apply(line); } }; au.onloadedmetadata = ap1; setTimeout(ap1, 600); au.onended = () => setTimeout(next, st.style === "town" ? 60 : 350); au.play().catch(() => setTimeout(next, line.say.split(" ").length * 380 + 800)); }
-      else { au = null; apply(line); setTimeout(next, Math.max(2600, line.say.split(" ").length * 380 + 900)); }
+      if (soundOn()) { sayStop(); au = kAudio = new Audio(`studio/${st.id}-${n}.mp3`); let ap = false; const ap1 = () => { if (!ap) { ap = true; apply(line, n); } }; au.onloadedmetadata = ap1; setTimeout(ap1, 600); au.onended = () => setTimeout(next, line.end ? 2500 : 120); au.play().catch(() => setTimeout(next, line.say.split(" ").length * 380 + 800)); }
+      else { au = null; apply(line, n); setTimeout(next, Math.max(2600, line.say.split(" ").length * 380 + 900) + (line.end ? 3000 : 0)); }
     };
     next();
   };
   const viewReels = () => {
-    const pools = reelPool(); let r = rng(Date.now() + ""), sound = localStorage.getItem("ej-reelsound") !== "0";
-    const pickE = () => { const up = pools.upcoming, le = pools.learned; return (!le.length || r() < 0.7) ? up[Math.floor(r() * up.length)] : le[Math.floor(r() * le.length)]; };
-    const more = (count) => { const out = []; let g = 0; while (out.length < count && g++ < 200) { const x = makeReel(pickE(), r); if (x) out.push(x); } return out; };
-    const hue = (i) => ["#f6e2d3", "#e7ecdc", "#f3dbe0", "#dde6ee", "#efe3c9", "#e9e0f0"][i % 6];
-    const card = (x, i) => `<section class="reel rl-${x.k}" data-i="${i}" style="--bg:${hue(i)}"><div class="reel-in">${x.html}</div><p class="rl-foot">swipe up ↑</p></section>`;
-    const studios = (window.STUDIO || []).slice().sort(() => r() - 0.5);
-    const withStudio = (arr, off) => { const out = []; arr.forEach((x, k) => { if ((k + off) % 3 === 0 && studios.length) { const st = studios[(k + off) / 3 % studios.length | 0]; out.push({ e: E[st.essay], k: "studio", st, html: studioCard(st) }); } out.push(x); }); return out; };
-    let list = withStudio(more(12), 0), active = -1, beatT = null, paused = false;
-    app.innerHTML = `<div class="reels-wrap"><a class="rl-x" href="#/">✕</a><button class="rl-snd">${sound ? "🔊" : "🔇"}</button><div class="rl-count">0 watched</div><div class="reels" id="reels">${list.map(card).join("")}</div></div>`;
-    const box = document.getElementById("reels"), cnt = app.querySelector(".rl-count"), seen = new Set();
-    const BEAT = 3600;
-    const playBeat = (sec, x, b) => {
-      clearTimeout(beatT); if (!sec || x.k !== "scene") return; if (b > 0 && sec._tick) { beatT = setTimeout(sec._tick, 250); }
-      sec.querySelectorAll(".rl-beat").forEach((el, i) => el.classList.toggle("on", i === b));
-      const words = String(x.speakBeats[b] || "").split(/\s+/).length, dur = Math.max(3800, words * 430 + 1800), gen = sec._gen;
-      sec.querySelectorAll(".rl-segs i").forEach((el, i) => { el.className = i < b ? "done" : i === b ? "run" : ""; el.style.setProperty("--t", (sound ? dur * 1.3 : dur) + "ms"); });
-      sec.dataset.b = b; sec.classList.toggle("rl-long", words > 30);
-      const nextB = () => { if (!paused && sec._gen === gen && +sec.dataset.i === active && b + 1 < x.beats && +sec.dataset.b === b) playBeat(sec, x, b + 1); };
-      if (sound && x.full && preRec(x.full) && b < x.beats - 1) {
-        // studio voice: play the whole scene once, move the beats along with it
-        if (b === 0) { const u = say(x.full); sec._t0 = Date.now(); if (u) u.onend = () => { if (+sec.dataset.b < x.beats - 1) playBeat(sec, x, x.beats - 1); }; }
-        if (b === 0) { const ws = x.speakBeats.slice(0, -1).map((t) => t.split(/\s+/).length), tot = ws.reduce((a, c) => a + c, 0) || 1; let acc = 0; const marks = ws.map((w) => (acc += w) / tot);
-          const tick = sec._tick = () => { if (sec._gen !== gen || +sec.dataset.i !== active || !kAudio) return; if (!paused && kAudio.duration) { const f = kAudio.currentTime / kAudio.duration, nb = marks.findIndex((m) => f < m); if (nb > +sec.dataset.b) playBeat(sec, x, nb); } if (+sec.dataset.b < x.beats - 1) beatT = setTimeout(tick, 250); };
-          beatT = setTimeout(tick, 400); }
-        return;
-      }
-      if (sound) { const u = sayPhone(x.speakBeats[b]); if (u) { u.onend = () => setTimeout(nextB, 700); return; } }
-      if (b + 1 < x.beats) beatT = setTimeout(nextB, dur);
-    };
+    let sound = localStorage.getItem("ej-reelsound") !== "0", watched = {}; try { watched = JSON.parse(localStorage.getItem("ej-reelseen") || "{}"); } catch (e) {}
+    const all = (window.STUDIO || []).slice().sort((a, b) => a.essay - b.essay);
+    const num = (st) => { const e = E[st.essay]; return e ? qn(e) : ""; };
+    const start = +(new URLSearchParams(location.hash.split("?")[1] || "").get("r") || -1);
+    // feed order: unwatched first, then the rest; a chosen reel starts the feed
+    let order = all.filter((s) => !watched[s.id]).concat(all.filter((s) => watched[s.id]));
+    let list = [], active = -1;
+    const card = (st, i) => `<section class="reel rl-studio" data-i="${i}"><div class="reel-in">${studioCard(st)}</div><p class="rl-foot">${esc(num(st))} · swipe up ↑</p></section>`;
+    app.innerHTML = `<div class="reels-wrap"><a class="rl-x" href="#/">✕</a><button class="rl-pick" aria-label="Choose a reel">▦ Reels</button><button class="rl-snd">${sound ? "🔊" : "🔇"}</button><div class="reels" id="reels"></div><div class="rl-shelf" hidden></div></div>`;
+    const box = document.getElementById("reels"), shelf = app.querySelector(".rl-shelf");
+    const add = (n) => { const s = list.length; for (let k = 0; k < n; k++) list.push(order[(s + k) % order.length]); box.insertAdjacentHTML("beforeend", list.slice(s).map((st, j) => card(st, s + j)).join("")); box.querySelectorAll(".reel:not([data-o])").forEach((el) => { el.dataset.o = 1; io.observe(el); }); };
     const io = new IntersectionObserver((ents) => ents.forEach((en) => {
-      if (!en.isIntersecting) return; const i = +en.target.dataset.i; if (i === active) return; active = i; paused = false; clearTimeout(beatT); sayStop(); box.querySelectorAll(".reel").forEach((el) => { el._gen = (el._gen || 0) + 1; });
-      if (!seen.has(i)) { seen.add(i); cnt.textContent = seen.size + " watched"; if (seen.size % 10 === 0) { try { addXP(5); } catch (x) {} } }
-      if (list[i].k === "studio") { const me = en.target._gen; studioPlay(en.target, list[i].st, () => en.target._gen === me && active === i && document.body.contains(en.target), () => sound); } else if (list[i].k === "scene") playBeat(en.target, list[i], 0); else { clearTimeout(beatT); if (sound) sayPhone(list[i].speak); }
-      if (i >= list.length - 4) { const add = withStudio(more(8), list.length), st = list.length; list = list.concat(add); box.insertAdjacentHTML("beforeend", add.map((x, j) => card(x, st + j)).join("")); box.querySelectorAll(".reel").forEach((el) => io.observe(el)); }
+      if (!en.isIntersecting) return; const i = +en.target.dataset.i; if (i === active) return; active = i; sayStop(); box.querySelectorAll(".reel").forEach((el) => { el._gen = (el._gen || 0) + 1; });
+      const st = list[i], me = en.target._gen; watched[st.id] = 1; try { localStorage.setItem("ej-reelseen", JSON.stringify(watched)); } catch (e) {}
+      studioPlay(en.target, st, () => en.target._gen === me && active === i && document.body.contains(en.target), () => sound);
+      if (i >= list.length - 2) add(6);
     }), { root: box, threshold: 0.6 });
-    box.querySelectorAll(".reel").forEach((el) => io.observe(el));
+    const go = (id) => { order = all.slice(); const k = order.findIndex((s) => s.id === id); order = order.slice(k).concat(order.slice(0, k)); list = []; active = -1; box.innerHTML = ""; add(6); box.scrollTop = 0; shelf.hidden = true; };
+    if (!order.length) { box.innerHTML = `<p class="muted" style="padding:2rem">No reels yet.</p>`; return; }
+    add(6);
+    const shelfHTML = () => { const groups = {}; all.forEach((st) => { const e = E[st.essay], t = e ? (e.topic === "pe" ? "Proteins & enzymes" : e.topic === "be" ? "Bioenergetics" : e.topic === "c" ? "Carbohydrates" : "More") : "More"; (groups[t] = groups[t] || []).push(st); });
+      return `<div class="sh-head"><h2>Pick a reel</h2><p>${Object.keys(watched).length}/${all.length} watched</p><button class="sh-x">✕</button></div>` + Object.entries(groups).map(([g, arr]) => `<h3>${g}</h3><div class="sh-grid">${arr.map((st) => { const em = Object.values((st.lines[0] || {}).a || {})[0]; return `<button class="sh-card${watched[st.id] ? " seen" : ""}" data-id="${st.id}" style="--c:${st.bg}"><span class="sh-art">${em ? twHTML(em[0]) : ""}</span><small>${esc(num(st))}</small><b>${esc(st.title)}</b>${watched[st.id] ? `<i>✓</i>` : ""}</button>`; }).join("")}</div>`).join(""); };
+    app.querySelector(".rl-pick").onclick = () => { shelf.innerHTML = shelfHTML(); shelf.hidden = false; sayStop(); box.querySelectorAll(".reel").forEach((el) => { el._gen = (el._gen || 0) + 1; }); active = -1; };
+    shelf.onclick = (ev) => { const c = ev.target.closest(".sh-card"); if (c) return go(c.dataset.id); if (ev.target.closest(".sh-x")) { shelf.hidden = true; go(list[0] ? list[Math.max(0, +(box.querySelector(".reel")?.dataset.i || 0))].id : all[0].id); } };
     app.querySelector(".rl-snd").onclick = (ev) => { sound = !sound; localStorage.setItem("ej-reelsound", sound ? "1" : "0"); ev.target.textContent = sound ? "🔊" : "🔇"; if (!sound) sayStop(); };
-    box.onclick = (ev) => {
-      const o = ev.target.closest(".rl-o"); if (o) { const sec = o.closest(".reel"); sec.querySelectorAll(".rl-o").forEach((b) => { b.disabled = true; if (b.dataset.ok === "1") b.classList.add("ok"); }); if (o.dataset.ok !== "1") o.classList.add("no"); else sec.classList.add("rl-win"); const w = sec.querySelector(".rl-why"); if (w) w.hidden = false; return; }
-      const sec = ev.target.closest(".rl-scene"); if (!sec) return; const x = list[+sec.dataset.i], b = +sec.dataset.b || 0;
-      if (ev.clientX > window.innerWidth * 0.66) { paused = false; if (b + 1 < x.beats) playBeat(sec, x, b + 1); return; }
-      if (ev.clientX < window.innerWidth * 0.33) { paused = false; playBeat(sec, x, Math.max(0, b - 1)); return; }
-      paused = !paused; sec.classList.toggle("paused", paused); if (!paused && b + 1 < x.beats) playBeat(sec, x, b); else { clearTimeout(beatT); sayStop(); }
-    };
+    box.addEventListener("st-done", (ev) => { const sec = ev.target, i = +sec.dataset.i; const nx = box.querySelector(`.reel[data-i="${i + 1}"]`); if (nx && active === i) setTimeout(() => { if (active === i) nx.scrollIntoView({ behavior: "smooth" }); }, 400); }, true);
+    if (start >= 0 && all[start]) go(all[start].id);
   };
-  /* ===== Listen: hands-free walk mode. Reads the exam question, pauses so you say the parts, then tells the
-     story part by part, and asks "what comes next?" with a pause before every answer (retrieval while walking). */
   const listenScript = (e, pz = 5) => {
     const sp = spicyFor(e) || [], parts = startsOf(e).map(([, l]) => l), links = String(e.chain || "").split(" → ").filter(Boolean), out = [];
     out.push({ t: `Exam question ${qn(e)}. ${cleanQ(e.q).replace(/\.$/, "")}. Say the parts of your essay out loud.`, wait: pz + 3 });
