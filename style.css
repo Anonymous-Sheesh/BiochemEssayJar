@@ -1790,3 +1790,14 @@ body:not(.call-date) .love-guide{border-color:var(--line);background:var(--surfa
 .vibe-box{border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px;background:var(--surface)}
 .vibe-gift{margin:0 0 10px;font:italic 600 .95rem var(--serif);color:#d14d7f}
 .vibe-box .hint{margin:8px 0 0}
+/* reel picker sits above everything; side buttons hide while it's open */
+.rl-shelf{z-index:300!important}
+.reels-wrap:has(.rl-shelf:not([hidden])) .rl-side,.reels-wrap:has(.rl-shelf:not([hidden])) .rl-keys{display:none!important}
+.sh-credit{display:flex;flex-direction:column;gap:4px;margin:0 0 18px;padding:14px 16px;border-radius:14px;background:var(--surface,#fffaf0);border:1.5px solid #3b2f22;box-shadow:3px 3px 0 #3b2f22;transform:rotate(-.5deg)}
+.sh-credit b{font:700 1.05rem Lora,Georgia,serif;color:#3b2f22}
+.sh-credit span{font:.88rem/1.45 system-ui;color:#5a4a3a}
+.sh-credit i{font:italic 600 .85rem Lora,Georgia,serif;color:#c2674a}
+/* paused */
+.rl-paused .st-stage *,.rl-paused .st-stage{animation-play-state:paused!important}
+.rl-paused .st-stage::after{content:"❚❚";position:absolute;inset:0;display:grid;place-items:center;font-size:3.2rem;color:#fff;background:rgba(20,15,10,.28);z-index:20;letter-spacing:-.2em}
+.rl-shelf{padding-top:24px!important}.sh-head .sh-x{display:grid!important;place-items:center;margin-left:auto;cursor:pointer}
