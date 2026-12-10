@@ -2219,7 +2219,7 @@
   const useKokoro = () => localStorage.getItem("ej-engine") === "kokoro";
   const kW = () => { if (!kWorker) { kWorker = new Worker("kokoro-worker.js", { type: "module" }); kWorker.onmessage = (ev) => { const d = ev.data; if (d.type === "ready") { kokoro = true; (kWait.get("load") || []).forEach(([ok]) => ok()); kWait.delete("load"); return; } if (d.type === "fail") { (kWait.get("load") || []).forEach(([, no]) => no(d.error)); kWait.delete("load"); return; } const w = kWait.get(d.id); if (!w) return; kWait.delete(d.id); d.error ? w[1](d.error) : w[0](URL.createObjectURL(d.blob)); }; kWorker.onerror = () => { kWait.forEach(([, no]) => no("worker")); kWait.clear(); }; } return kWorker; };
   const kLoad = () => kokoro ? Promise.resolve() : new Promise((ok, no) => { const l = kWait.get("load") || []; l.push([ok, no]); kWait.set("load", l); if (l.length === 1) kW().postMessage({ type: "load" }); });
-  const cleanSpeak = (txt) => String(txt).replace(/\*\*/g, "").replace(/→/g, ", then, ").replace(/α/g, "alpha ").replace(/β/g, "beta ").replace(/γ/g, "gamma ").replace(/[()]/g, ", ").replace(/\s+/g, " ").trim();
+  const cleanSpeak = (txt) => String(txt).replace(/\*\*/g, "").replace(/C=O/g, "carbonyl").replace(/NADPH/g, "N A D P H").replace(/NADP⁺/g, "N A D P plus").replace(/NADH/g, "N A D H").replace(/NAD⁺/g, "N A D plus").replace(/FADH₂/g, "F A D H 2").replace(/(\d)→(\d)/g, "$1-$2").replace(/₂/g, "2").replace(/₃/g, "3").replace(/²⁺/g, " 2 plus").replace(/³⁺/g, " 3 plus").replace(/⁺/g, " plus").replace(/⁻/g, " minus").replace(/~/g, "about ").replace(/%/g, " percent").replace(/→/g, ", then, ").replace(/α/g, "alpha ").replace(/β/g, "beta ").replace(/γ/g, "gamma ").replace(/[()]/g, ", ").replace(/\s+/g, " ").trim();
   const kGen = (txt) => { const t = cleanSpeak(txt); if (!kCache.has(t)) kCache.set(t, new Promise((ok, no) => { const id = ++kSeq; kWait.set(id, [ok, no]); kW().postMessage({ id, text: t, voice: localStorage.getItem("ej-kvoice") || "af_heart", speed: +(localStorage.getItem("ej-rate") || 0.92) }); })); return kCache.get(t); };
   const sayPhone = (txt, rate) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(cleanSpeak(txt)); const v = bestVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB"; u.rate = rate || +(localStorage.getItem("ej-rate") || 0.92); u.pitch = +(localStorage.getItem("ej-pitch") || 0.95); speechSynthesis.speak(u); return u; } catch (e) { return null; } };
   // Pre-recorded natural voice (Kokoro "Heart", made once and stored with the site): instant, no download, no lag.
@@ -2292,6 +2292,7 @@
     return { e, k: "scene", beats: beats.length + 1, full: `${parts[pi] || ""}. ${sp[pi]}`, speakBeats: [...beats, "Lock these in: " + keys.join(", ")],
       html: `<div class="rl-segs">${Array.from({ length: beats.length + 1 }, () => `<i><s></s></i>`).join("")}</div>${head}<p class="rl-part">${esc(parts[pi] || "")}</p><div class="rl-stage">${beats.map(beatHTML).join("")}${outro}</div><p class="rl-tapnote">tap to pause · tap right side to skip</p>` };
   };
+  window.addEventListener("hashchange", () => { if (!/^#\/(reels|listen)/.test(location.hash)) { try { sayStop(); } catch (e) {} } });
   const viewReels = () => {
     const pools = reelPool(); let r = rng(Date.now() + ""), sound = localStorage.getItem("ej-reelsound") === "1";
     const pickE = () => { const up = pools.upcoming, le = pools.learned; return (!le.length || r() < 0.7) ? up[Math.floor(r() * up.length)] : le[Math.floor(r() * le.length)]; };
@@ -2303,24 +2304,25 @@
     const box = document.getElementById("reels"), cnt = app.querySelector(".rl-count"), seen = new Set();
     const BEAT = 3600;
     const playBeat = (sec, x, b) => {
-      clearTimeout(beatT); if (!sec || x.k !== "scene") return;
+      clearTimeout(beatT); if (!sec || x.k !== "scene") return; if (b > 0 && sec._tick) { beatT = setTimeout(sec._tick, 250); }
       sec.querySelectorAll(".rl-beat").forEach((el, i) => el.classList.toggle("on", i === b));
-      const words = String(x.speakBeats[b] || "").split(/\s+/).length, dur = Math.max(3000, words * 330 + 1200);
+      const words = String(x.speakBeats[b] || "").split(/\s+/).length, dur = Math.max(3800, words * 430 + 1800), gen = sec._gen;
       sec.querySelectorAll(".rl-segs i").forEach((el, i) => { el.className = i < b ? "done" : i === b ? "run" : ""; el.style.setProperty("--t", (sound ? dur * 1.3 : dur) + "ms"); });
       sec.dataset.b = b; sec.classList.toggle("rl-long", words > 30);
-      const nextB = () => { if (!paused && b + 1 < x.beats && +sec.dataset.b === b) playBeat(sec, x, b + 1); };
+      const nextB = () => { if (!paused && sec._gen === gen && +sec.dataset.i === active && b + 1 < x.beats && +sec.dataset.b === b) playBeat(sec, x, b + 1); };
       if (sound && x.full && preRec(x.full) && b < x.beats - 1) {
         // studio voice: play the whole scene once, move the beats along with it
         if (b === 0) { const u = say(x.full); sec._t0 = Date.now(); if (u) u.onend = () => { if (+sec.dataset.b < x.beats - 1) playBeat(sec, x, x.beats - 1); }; }
-        const tot = x.speakBeats.slice(0, -1).reduce((a, t) => a + t.split(/\s+/).length, 0) || 1, share = words / tot;
-        if (b + 1 < x.beats - 1) beatT = setTimeout(nextB, Math.max(1500, share * (kAudio && kAudio.duration ? kAudio.duration * 1000 : words * 400)));
+        if (b === 0) { const ws = x.speakBeats.slice(0, -1).map((t) => t.split(/\s+/).length), tot = ws.reduce((a, c) => a + c, 0) || 1; let acc = 0; const marks = ws.map((w) => (acc += w) / tot);
+          const tick = sec._tick = () => { if (sec._gen !== gen || +sec.dataset.i !== active || !kAudio) return; if (!paused && kAudio.duration) { const f = kAudio.currentTime / kAudio.duration, nb = marks.findIndex((m) => f < m); if (nb > +sec.dataset.b) playBeat(sec, x, nb); } if (+sec.dataset.b < x.beats - 1) beatT = setTimeout(tick, 250); };
+          beatT = setTimeout(tick, 400); }
         return;
       }
-      if (sound) { const u = sayPhone(x.speakBeats[b]); if (u) { u.onend = () => setTimeout(nextB, 500); return; } }
+      if (sound) { const u = sayPhone(x.speakBeats[b]); if (u) { u.onend = () => setTimeout(nextB, 700); return; } }
       if (b + 1 < x.beats) beatT = setTimeout(nextB, dur);
     };
     const io = new IntersectionObserver((ents) => ents.forEach((en) => {
-      if (!en.isIntersecting) return; const i = +en.target.dataset.i; active = i; paused = false;
+      if (!en.isIntersecting) return; const i = +en.target.dataset.i; if (i === active) return; active = i; paused = false; clearTimeout(beatT); sayStop(); box.querySelectorAll(".reel").forEach((el) => { el._gen = (el._gen || 0) + 1; });
       if (!seen.has(i)) { seen.add(i); cnt.textContent = seen.size + " watched"; if (seen.size % 10 === 0) { try { addXP(5); } catch (x) {} } }
       if (list[i].k === "scene") playBeat(en.target, list[i], 0); else { clearTimeout(beatT); if (sound) sayPhone(list[i].speak); }
       if (i >= list.length - 4) { const add = more(8), st = list.length; list = list.concat(add); box.insertAdjacentHTML("beforeend", add.map((x, j) => card(x, st + j)).join("")); box.querySelectorAll(".reel").forEach((el) => io.observe(el)); }
@@ -2341,12 +2343,12 @@
     const sp = spicyFor(e) || [], parts = startsOf(e).map(([, l]) => l), links = String(e.chain || "").split(" → ").filter(Boolean), out = [];
     out.push({ t: `Exam question ${qn(e)}. ${cleanQ(e.q).replace(/\.$/, "")}. Say the parts of your essay out loud.`, wait: pz + 3 });
     out.push({ t: `The parts are: ${parts.join(", ")}.` });
-    sp.forEach((x, i) => out.push({ t: `${parts[i] || ""}. ${x}`, show: x }));
+    const cas = (window.LISTEN_FIX || {})[e.id]; sp.forEach((x, i) => out.push({ t: `${parts[i] || ""}. ${(cas && cas[i]) || x}`, show: x }));
     links.slice(0, 12).forEach((l, i) => { if (i + 1 < links.length && i % 2 === 0) { out.push({ t: `${l}. What comes next?`, wait: pz }); out.push({ t: links[i + 1] }); } });
     out.push({ t: `That was ${qn(e)}. Now say the whole plan once from memory.`, wait: pz + 10 });
     return out;
   };
-  window.__ejListen = (id) => listenScript(E[id]).map((x) => cleanSpeak(x.t));
+  window.__ejListen = (id) => listenScript(E[id]).map((x) => cleanSpeak(x.t)); window.__ejRaw = (id) => listenScript(E[id]).map((x) => x.t);
   window.__ejIds = () => ES().filter((e) => !isPW(e)).sort(planOrder).map((e) => e.id);
   const viewListen = (e0) => {
     const ids = (e0 ? [e0] : (() => { const p = reelPool(); return [...p.learned, ...p.upcoming]; })()).map((e) => e.id);
