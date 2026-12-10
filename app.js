@@ -997,7 +997,7 @@
 
   /* ---------- shared pieces ---------- */
   const topbar = () => { const h = location.hash || "#/", on = (r) => (r === "#/" ? /^#\/?$|^#\/(chapter|recall)/.test(h) : h.startsWith(r)) ? " on" : "";
-    const more = [ONLINE && user ? ["#/call", "📞 Study on call"] : null, ONLINE && user ? ["#/board", "🏆 Leaderboard"] : null, ["#/about", "👑 About the owner"], ["#/how", "📖 How to study"], ["#/settings", "⚙️ Settings"], user && user.admin ? ["#/admin", "🔑 Admin"] : null].filter(Boolean);
+    const more = [ONLINE && user ? ["#/call", "📞 Study on call"] : null, ONLINE && user ? ["#/board", "🏆 Leaderboard"] : null, ["#/how", "📖 How to study"], ["#/settings", "⚙️ Settings"], user && user.admin ? ["#/admin", "🔑 Admin"] : null].filter(Boolean);
     return `
     <header class="topbar tb2">
       <div class="tb-row"><a class="brand" href="#/">Essay Jar</a><span class="tb-r"><details class="tb-more"><summary>☰ More</summary><div>${more.map(([u, t]) => `<a href="${u}">${t}</a>`).join("")}</div></details>
@@ -1005,6 +1005,7 @@
       <nav class="tb-tabs">
         <a class="${on("#/")}" href="#/">📝 Essays</a><a class="${on("#/reels")}" href="#/reels">🎬 Reels</a><a class="${on("#/listen")}" href="#/listen">🎧 Listen</a><a class="${on("#/pathways")}" href="#/pathways">🧭 Pathways</a>
         ${C.essays.some((x) => x.rapid) ? `<a class="${on("#/rapid")}" href="#/rapid">⚡ Rapid-fire</a>` : ""}
+        <a class="tb-about${on("#/about")}" href="#/about">👑 About</a>
       </nav>
     </header>`; };
 
