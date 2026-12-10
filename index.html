@@ -50,3 +50,13 @@
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </body>
 </html>
+<script>
+/* "Install app" button: Chrome fires beforeinstallprompt when the site is installable */
+(function(){let ev=null;const b=document.createElement("button");b.id="ej-install";b.textContent="📲 Install app";b.hidden=true;
+b.style.cssText="position:fixed;right:14px;bottom:14px;z-index:99;border:2px solid #3b2f22;background:#fffaf0;color:#3b2f22;font:700 .9rem system-ui;padding:10px 14px;border-radius:999px;box-shadow:3px 3px 0 #3b2f22";
+document.addEventListener("DOMContentLoaded",()=>document.body.appendChild(b));
+addEventListener("beforeinstallprompt",(e)=>{e.preventDefault();ev=e;b.hidden=!!matchMedia("(display-mode: standalone)").matches;});
+b.onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;b.hidden=true;};
+addEventListener("appinstalled",()=>{b.hidden=true;});
+addEventListener("hashchange",()=>{b.style.display=/reels/.test(location.hash)?"none":"";});})();
+</script>

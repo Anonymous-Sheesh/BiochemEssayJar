@@ -1,5 +1,5 @@
 /* Offline cache: network first (so updates arrive), cache as fallback. */
-const C = "ej-v1";
+const C = "ej-v2";
 self.addEventListener("install", (e) => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {
