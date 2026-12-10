@@ -2207,7 +2207,31 @@
   };
   /* ===== Reels: a scroll feed of 15-second cards that teach the content (for when you'd open TikTok).
      Every reel is a tiny retrieval moment: a hook, a guess, then the reveal. Swipe up for the next one. */
-  const say = (txt, rate) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(txt).replace(/\*\*/g, "").replace(/→/g, ", then, ").replace(/[α]/g, "alpha ").replace(/[β]/g, "beta ")); u.rate = rate || +(localStorage.getItem("ej-rate") || 1); u.lang = "en-GB"; speechSynthesis.speak(u); return u; } catch (e) { return null; } };
+  // Voice: pick the most natural voice the phone has (Google / Natural / Neural / Enhanced ones), or the one you chose.
+  const voiceList = () => { try { return speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang)); } catch (e) { return []; } };
+  const voiceScore = (v) => (/natural|neural|premium|enhanced|wavenet|online/i.test(v.name) ? 50 : 0) + (/google/i.test(v.name) ? 30 : 0) + (/en-GB/i.test(v.lang) ? 5 : 0) + (/female|libby|sonia|serena|kate|samantha|ava|aria|jenny/i.test(v.name) ? 8 : 0) - (v.localService === false ? 0 : 2);
+  const bestVoice = () => { const vs = voiceList(), want = localStorage.getItem("ej-voice"); return vs.find((v) => v.name === want) || vs.sort((a, b) => voiceScore(b) - voiceScore(a))[0] || null; };
+  try { speechSynthesis.onvoiceschanged = () => {}; speechSynthesis.getVoices(); } catch (e) {}
+  /* Natural AI voice (Kokoro-82M, free, open model from Hugging Face) running on your own phone in the browser.
+     First use downloads the model once (~90 MB), then it's cached. Falls back to the phone voice if it can't load. */
+  const KVOICES = [["af_heart", "Heart (warm, US)"], ["af_bella", "Bella (soft, US)"], ["af_nicole", "Nicole (whispery, US)"], ["bf_emma", "Emma (British)"], ["bf_isabella", "Isabella (British)"], ["am_michael", "Michael (calm, US)"], ["bm_george", "George (British)"]];
+  let kokoro = null, kokoroLoading = null, kAudio = null; const kCache = new Map();
+  const useKokoro = () => localStorage.getItem("ej-engine") === "kokoro";
+  const kLoad = () => kokoroLoading || (kokoroLoading = import("https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm").then(({ KokoroTTS }) => KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "q8", device: "wasm" })).then((t) => (kokoro = t)).catch((e) => { kokoroLoading = null; throw e; }));
+  const cleanSpeak = (txt) => String(txt).replace(/\*\*/g, "").replace(/→/g, ", then, ").replace(/α/g, "alpha ").replace(/β/g, "beta ").replace(/γ/g, "gamma ").replace(/[()]/g, ", ").replace(/\s+/g, " ").trim();
+  const kGen = (txt) => { const t = cleanSpeak(txt); if (!kCache.has(t)) kCache.set(t, kLoad().then((tts) => tts.generate(t, { voice: localStorage.getItem("ej-kvoice") || "af_heart", speed: +(localStorage.getItem("ej-rate") || 0.92) })).then((a) => URL.createObjectURL(a.toBlob()))); return kCache.get(t); };
+  const sayPhone = (txt, rate) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(cleanSpeak(txt)); const v = bestVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB"; u.rate = rate || +(localStorage.getItem("ej-rate") || 0.92); u.pitch = +(localStorage.getItem("ej-pitch") || 0.95); speechSynthesis.speak(u); return u; } catch (e) { return null; } };
+  const say = (txt, rate) => {
+    if (!useKokoro()) return sayPhone(txt, rate);
+    try { speechSynthesis.cancel(); } catch (e) {}
+    if (kAudio) { kAudio.pause(); kAudio = null; }
+    const u = { onend: null, cancelled: false };
+    kGen(txt).then((url) => { if (u.cancelled) return; kAudio = new Audio(url); kAudio.onended = () => u.onend && u.onend(); kAudio.play().catch(() => u.onend && u.onend()); })
+      .catch(() => { const p = sayPhone(txt, rate); if (p) p.onend = () => u.onend && u.onend(); else if (u.onend) u.onend(); });
+    say.cur && (say.cur.cancelled = true); say.cur = u;
+    return u;
+  };
+  const sayStop = () => { try { speechSynthesis.cancel(); } catch (e) {} if (kAudio) { kAudio.pause(); kAudio = null; } if (say.cur) say.cur.cancelled = true; };
   const bold = (t) => esc(String(t)).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
   const reelPool = () => {
     // mostly the essays coming up next in your path (preview boost), some you already learned (keep it fresh)
@@ -2263,13 +2287,13 @@
       if (i >= list.length - 4) { const add = more(8), st = list.length; list = list.concat(add); box.insertAdjacentHTML("beforeend", add.map((x, j) => card(x, st + j)).join("")); box.querySelectorAll(".reel").forEach((el) => io.observe(el)); }
     }), { root: box, threshold: 0.6 });
     box.querySelectorAll(".reel").forEach((el) => io.observe(el));
-    app.querySelector(".rl-snd").onclick = (ev) => { sound = !sound; localStorage.setItem("ej-reelsound", sound ? "1" : "0"); ev.target.textContent = sound ? "🔊" : "🔇"; if (!sound) speechSynthesis.cancel(); };
+    app.querySelector(".rl-snd").onclick = (ev) => { sound = !sound; localStorage.setItem("ej-reelsound", sound ? "1" : "0"); ev.target.textContent = sound ? "🔊" : "🔇"; if (!sound) sayStop(); };
     box.onclick = (ev) => {
       const o = ev.target.closest(".rl-o"); if (o) { const sec = o.closest(".reel"); sec.querySelectorAll(".rl-o").forEach((b) => { b.disabled = true; if (b.dataset.ok === "1") b.classList.add("ok"); }); if (o.dataset.ok !== "1") o.classList.add("no"); else sec.classList.add("rl-win"); const w = sec.querySelector(".rl-why"); if (w) w.hidden = false; return; }
       const sec = ev.target.closest(".rl-scene"); if (!sec) return; const x = list[+sec.dataset.i], b = +sec.dataset.b || 0;
       if (ev.clientX > window.innerWidth * 0.66) { paused = false; if (b + 1 < x.beats) playBeat(sec, x, b + 1); return; }
       if (ev.clientX < window.innerWidth * 0.33) { paused = false; playBeat(sec, x, Math.max(0, b - 1)); return; }
-      paused = !paused; sec.classList.toggle("paused", paused); if (!paused && b + 1 < x.beats) playBeat(sec, x, b); else { clearTimeout(beatT); speechSynthesis.cancel(); }
+      paused = !paused; sec.classList.toggle("paused", paused); if (!paused && b + 1 < x.beats) playBeat(sec, x, b); else { clearTimeout(beatT); sayStop(); }
     };
   };
   /* ===== Listen: hands-free walk mode. Reads the exam question, pauses so you say the parts, then tells the
@@ -2294,14 +2318,25 @@
         <div class="ls-now">${it.show ? bold(it.show) : esc(it.t || "")}</div>
         <div class="ls-ctl"><button class="btn ghost" data-ls="prev">⏮</button><button class="btn ls-play" data-ls="play">${playing ? "⏸ Pause" : "▶ Play"}</button><button class="btn ghost" data-ls="next">⏭</button></div>
         <div class="ls-ctl"><button class="btn ghost small" data-ls="skip">Next essay</button>
-          <label>Speed <select data-ls="rate">${[0.8, 0.9, 1, 1.1, 1.25, 1.4].map((v) => `<option ${+(localStorage.getItem("ej-rate") || 1) === v ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+          <label>Speed <select data-ls="rate">${[0.8, 0.85, 0.92, 1, 1.1, 1.25].map((v) => `<option ${+(localStorage.getItem("ej-rate") || 0.92) === v ? "selected" : ""}>${v}</option>`).join("")}</select></label>
           <label>Think time <select data-ls="pause">${[3, 5, 8, 12].map((v) => `<option ${pause() === v ? "selected" : ""}>${v}</option>`).join("")}</select>s</label></div>
+        <div class="ls-ctl ls-engine"><label>Voice type <select data-ls="engine"><option value="phone" ${useKokoro() ? "" : "selected"}>Phone voice (instant)</option><option value="kokoro" ${useKokoro() ? "selected" : ""}>Natural AI voice ✨ (free, downloads once)</option></select></label>
+          ${useKokoro() ? `<label>AI voice <select data-ls="kvoice">${KVOICES.map(([v, n]) => `<option value="${v}" ${(localStorage.getItem("ej-kvoice") || "af_heart") === v ? "selected" : ""}>${n}</option>`).join("")}</select></label><span class="hint" id="kState">${kokoro ? "AI voice ready ✓" : "First play downloads the voice (~90 MB, use Wi-Fi). It's saved after that."}</span>` : ""}</div>
+        <div class="ls-ctl"><label>Voice <select data-ls="voice">${voiceList().sort((a, b) => voiceScore(b) - voiceScore(a)).map((v) => `<option value="${esc(v.name)}" ${bestVoice() && bestVoice().name === v.name ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</select></label>
+          <label>Tone <select data-ls="pitch">${[[0.85, "deep & calm"], [0.95, "soft"], [1, "normal"], [1.1, "bright"]].map(([v, n]) => `<option value="${v}" ${+(localStorage.getItem("ej-pitch") || 0.95) === v ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+          <button class="btn ghost small" data-ls="test">Test voice</button></div>
+        <details class="qc-peek"><summary>Still sounds robotic? Get a better voice on your phone (free, 2 minutes)</summary><ol class="hint">
+          <li><b>Android:</b> Settings → search "Text-to-speech" → Preferred engine: <b>Speech Recognition and Synthesis from Google</b> → tap ⚙ → Install voice data → English (UK or US) → download a voice and pick one that sounds nice.</li>
+          <li><b>Samsung:</b> you can also choose Samsung TTS there and download its high-quality English voice.</li>
+          <li><b>iPhone:</b> Settings → Accessibility → Spoken Content → Voices → English → download an <b>Enhanced</b> or <b>Premium</b> voice (e.g. Serena, Ava, Zoe).</li>
+          <li>Then reopen this page and choose it in <b>Voice</b> above. The site remembers it.</li></ol></details>
         <p class="hint">Keep the screen on while walking (some phones stop speech when the screen locks). Answer out loud during the pauses: that's what makes it stick.</p></main>${footer()}`;
     };
     const play = () => {
       clearTimeout(timer); if (!playing) return;
       if (step >= script.length) { ei = (ei + 1) % ids.length; script = build(E[ids[ei]]); step = 0; }
       draw(); const it = script[step], u = say(it.t);
+      if (useKokoro()) [1, 2].forEach((k) => script[step + k] && kGen(script[step + k].t).catch(() => {}));
       const nextUp = () => { timer = setTimeout(() => { step++; play(); }, (it.wait || 0.6) * 1000); };
       if (u) u.onend = nextUp; else nextUp();
     };
@@ -2310,12 +2345,17 @@
     app.onclick = (ev) => {
       const b = ev.target.closest("[data-ls]"); if (!b || !app.querySelector(".listen")) return;
       const a = b.dataset.ls;
-      if (a === "play") { playing = !playing; if (playing) play(); else { speechSynthesis.cancel(); clearTimeout(timer); draw(); } }
-      if (a === "next") { step = Math.min(script.length - 1, step + 1); speechSynthesis.cancel(); play(); draw(); }
-      if (a === "prev") { step = Math.max(0, step - 1); speechSynthesis.cancel(); play(); draw(); }
-      if (a === "skip") { ei = (ei + 1) % ids.length; script = build(E[ids[ei]]); step = 0; speechSynthesis.cancel(); play(); draw(); }
+      if (a === "play") { playing = !playing; if (playing) play(); else { sayStop(); clearTimeout(timer); draw(); } }
+      if (a === "next") { step = Math.min(script.length - 1, step + 1); sayStop(); play(); draw(); }
+      if (a === "prev") { step = Math.max(0, step - 1); sayStop(); play(); draw(); }
+      if (a === "test") { say("Hi. Let's go through glycolysis together. Glucose gets trapped as glucose six phosphate."); return; }
+      if (a === "skip") { ei = (ei + 1) % ids.length; script = build(E[ids[ei]]); step = 0; sayStop(); play(); draw(); }
     };
-    app.onchange = (ev) => { const b = ev.target.closest("[data-ls]"); if (!b) return; localStorage.setItem(b.dataset.ls === "rate" ? "ej-rate" : "ej-pause", b.value); };
+    app.onchange = (ev) => { const b = ev.target.closest("[data-ls]"); if (!b) return; localStorage.setItem({ rate: "ej-rate", pause: "ej-pause", voice: "ej-voice", pitch: "ej-pitch", engine: "ej-engine", kvoice: "ej-kvoice" }[b.dataset.ls], b.value);
+      if (b.dataset.ls === "kvoice" || b.dataset.ls === "rate") kCache.clear();
+      if (b.dataset.ls === "engine") { draw(); if (useKokoro()) { const st = document.getElementById("kState"); if (st) st.textContent = "Downloading the AI voice… (one time)"; kLoad().then(() => { const x = document.getElementById("kState"); if (x) x.textContent = "AI voice ready ✓"; say("Hi. I'm your study voice. Let's get this exam."); }).catch(() => { const x = document.getElementById("kState"); if (x) x.textContent = "Couldn't load the AI voice here, using the phone voice."; }); } return; }
+      if (["voice", "pitch", "kvoice"].includes(b.dataset.ls)) say("Hi. This is how I'll read your essays to you."); };
+    try { speechSynthesis.onvoiceschanged = () => { if (app.querySelector(".listen") && !playing) draw(); }; } catch (x) {}
   };
   /* ---------- daily review ----------
      Every day: short free-recall questions on every essay you have learned (no multiple choice).
