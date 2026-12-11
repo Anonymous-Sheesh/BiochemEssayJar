@@ -335,12 +335,17 @@
   const showKing = () => { closeModal(); const el = document.createElement("div"); el.className = "king-ov";
     el.innerHTML = `<div class="king-in"><div class="king-crown">👑</div><p class="king-k">attention, peasant</p><h2>LOOK AT THE KING</h2><p class="king-s">Ibaddie has summoned you. Taking you to him…</p><div class="king-bar"><i></i></div></div>`;
     document.body.appendChild(el); setTimeout(() => { location.hash = "#/about"; }, 3200); setTimeout(() => el.classList.add("out"), 3300); setTimeout(() => el.remove(), 3900); };
+  const toast = (t) => { const el = document.createElement("div"); el.className = "ej-toast"; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.classList.add("out"), 2600); setTimeout(() => el.remove(), 3200); };
+  const showInvite = (iv) => { const date = iv.vibe === "date"; const el = document.createElement("div"); el.className = "inv-ov" + (date ? " date" : "");
+    el.innerHTML = `<div class="inv-card">${date ? `<div class="inv-hearts">💕 💗 💖</div><p class="inv-k">a study date request</p><h2>${esc(iv.from)} wants you tonight… to study 😏</h2><p>Hearts on, phone close, voice soft. Ready, baby?</p>` : `<div class="inv-ic">📨</div><p class="inv-k">study request</p><h2>${esc(iv.from)} wants to study with you</h2><p>Join the call room and learn it together.</p>`}<div class="inv-act"><button class="btn" data-go>${date ? "Yes, I'm coming 💕" : "Join now"}</button><button class="btn ghost" data-no>${date ? "Not tonight" : "Not now"}</button></div></div>`;
+    document.body.appendChild(el); el.querySelector("[data-go]").onclick = () => { el.remove(); location.hash = "#/call/" + iv.code; }; el.querySelector("[data-no]").onclick = () => el.remove(); };
   const ping = () => {
     if (!ONLINE || !acct || kicked || document.visibilityState !== "visible") return;
     const view = location.hash.replace(/^#\/?/, "").split("/").slice(0, 3).join("/") || "home";
     apiCall("ping", { token: acct.token, view }).then((r) => {
       if (r && r.ok && r.kick && /^👑KING/.test(String(r.kick.msg || r.kick))) { const k = JSON.stringify(r.kick); if (session.get("ej-king") !== k) { session.set("ej-king", k); showKing(); } }
       else if (r && r.ok && r.kick) { kicked = r.kick; syncNow(true); showKick(); }
+      if (r && r.ok && r.invite) showInvite(r.invite);
       else if (r && !r.ok && /log in/i.test(r.error || "")) sessionEnded();
     }).catch(() => {});
   };
@@ -1836,6 +1841,7 @@
           </div>` : ""}
           <h1 class="page-title">${isDate() ? "Date night: learn it together ♡" : "Study on call: learn it together"}</h1>
           ${topicTabs()}
+          ${ONLINE && user ? `<section class="inv-box"><h2>📨 Study with someone online</h2><div class="inv-list"><p class="hint">Looking for who's online…</p></div><p class="hint">They get a pop-up and join with one tap. No links.</p></section>` : ""}
           <section class="tonight">
             <h2>${isDate() ? "Tonight's date" : "Today's session"}</h2>
             <p>${due.length ? `<b>${due.length}</b> to review first, then ` : ""}the next <b>${Math.min(nNew, fresh.length)}</b> in your learning path:</p>
@@ -1876,7 +1882,13 @@
           </div></details>
         </main>
         ${footer()}`;
+      loadWho();
     };
+    let whoList = null;
+    const paintWho = () => { const L = app.querySelector(".inv-list"); if (!L || !whoList) return;
+      L.innerHTML = whoList.length ? whoList.map((n) => `<div class="inv-row"><b>🟢 ${esc(n)}</b><span><button class="btn small" data-c="inv" data-name="${esc(n)}" data-vibe="normal">📚 Study request</button>${vibeOK() ? `<button class="btn small inv-date" data-c="inv" data-name="${esc(n)}" data-vibe="date">💕 Date request</button>` : ""}</span></div>`).join("") : `<p class="hint">Nobody else is online right now. When they open the site, they'll show up here.</p>`; };
+    const loadWho = () => { if (!ONLINE || !acct) return; if (whoList) paintWho(); apiCall("who", { token: acct.token }).then((r) => { if (r && r.ok) { whoList = r.online || []; paintWho(); } else { const L = app.querySelector(".inv-list"); if (L) L.innerHTML = `<p class="hint">Requests need the updated server (Code.gs). Links still work.</p>`; } }).catch(() => {}); };
+    let pendInv = null;
     app.onclick = (ev) => {
       const b = ev.target.closest("[data-c],[data-pick]"); if (!b || !app.querySelector(".call-setup")) return;
       if (b.dataset.pick) { const id = Number(b.dataset.pick); picked.has(id) ? picked.delete(id) : picked.add(id); return draw(); }
@@ -1894,7 +1906,8 @@
       if (a === "revweak") { picked.clear(); all.filter((e) => callRec(e.id) && callLevel(e.id) !== "solid").forEach((e) => picked.add(e.id)); return draw(); }
       if (a === "plan") { pickDefault(); return draw(); }
       if (a === "less" || a === "more") { nNew = Math.max(0, Math.min(8, fresh.length, nNew + (a === "more" ? 1 : -1))); pickDefault(); return draw(); }
-      if (a === "open") {
+      if (a === "inv") { pendInv = b.dataset.name; callVibe = b.dataset.vibe === "date" && vibeOK() ? "date" : "normal"; if (!isDate()) callStyle = "clean"; }
+      if (a === "open" || a === "inv") {
         const ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
         const code = [...Array(6)].map(() => ABC[Math.floor(Math.random() * ABC.length)]).join("");
         const order = [...picked].sort((x, y) => (callDue(y) - callDue(x)) || (x - y));
@@ -1903,6 +1916,7 @@
         apiCall("roomPut", { token: acct.token, code, side: "h", data: H }).then((r) => {
           if (!r || !r.ok) { b.disabled = false; b.textContent = (r && r.error) || "Couldn’t open the room. Try again."; return; }
           session.set(CALL_HOST(code), "1");
+          if (pendInv) { const to = pendInv; pendInv = null; apiCall("invite", { token: acct.token, name: to, code, vibe: callVibe }).then((x) => toast(x && x.ok ? `Request sent to ${to} ${callVibe === "date" ? "💕" : "📨"}` : (x && x.error) || "Couldn’t send the request.")).catch(() => {}); }
           location.hash = "#/call/" + code;
         }).catch(() => { b.disabled = false; b.textContent = "Can’t reach the server. Try again."; });
       }
@@ -2358,7 +2372,7 @@
   const twHTML = (em) => /^[\x00-\x7F½]+$/.test(em) ? `<span class="st-txt">${esc(em)}</span>` : `<img class="st-img" src="${twUrl(em)}" alt="" onerror="this.outerHTML='<span class=st-emo>${String(em).replace(/'/g, "")}</span>'">`;
   const STOP = new Set("The A An And But Then In On Of To So It Its It's That This He She I We You They My Your Me Okay Now Who What Why How Can Every Wait Meanwhile By Half Just No Not Mom Max Bro Zoe Day From With Then After".split(" "));
   const termsOf = (s) => { const out = []; String(s).replace(/[A-Z]{1,4}[0-9]+|\b(?:[A-Z] ){1,4}[A-Z]\b|\b(?:ATP|ADP|AMP|GTP|NADPH|NADH|NAD|FADH|FAD|CoA|UCP|CPT|DNA|RNA|mRNA|tRNA|LDL|HDL|VLDL|ROS|ER|CYP|TCA|PDH|HMG|TAG|ALT|AST|GLUT|PKU|SOD|cAMP|Gla|Glu)\b|\b[a-zA-Z-]{4,}(?:ase|ases|in|ine|ate|ol|one|ide|ose|CoA)\b/g, (m) => { const t = m.replace(/ (?=[A-Z]\b)/g, ""); if (!STOP.has(m.split(" ")[0]) && !out.includes(t) && t.length > 1 && !/^(OKAY|NOBODY|WHY|WHAT|HOW|BRO|STOP|NO|YES|I'M|DON'T|CAN'T)$/i.test(t) && !/^(within|again|begin|margin|cousin|origin|protein|chin|skin|thin|twin|spin|grin|cabin|coffin|robin|ruin|machine|medicine|hormone|engine|routine|online|line|fine|mine|nine|wine|shine|spine|alone|phone|stone|bone|done|gone|none|someone|everyone|anyone|inside|outside|beside|side|ride|hide|wide|slide|close|those|whose|nose|rose|chose|suppose|purpose|late|plate|state|gate|date|mate|hate|great|wait|straight|chocolate|ultimate|private|desperate|create|control)$/i.test(t)) out.push(t); }); return out.slice(0, 2); };
-  const studioCard = (st) => `<div class="st-stage" style="--sbg:${st.bg}"><div class="st-top"><p class="st-title">${esc(st.title)}</p><div class="st-notes"></div></div><div class="st-rays"></div><div class="st-floor"></div><div class="st-cam"><div class="st-actors"></div></div><div class="st-dust"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="st-pow"></div><div class="st-board"></div><div class="st-stamp"></div><div class="st-sub"></div><div class="st-cap"></div><div class="st-pz"><i></i><i></i></div><div class="st-bar"><span></span></div></div>`;
+  const studioCard = (st) => `<div class="st-stage" style="--sbg:${st.bg}"><div class="st-top"><p class="st-title">${esc(st.title)}</p><div class="st-notes"></div><div class="st-board"></div></div><div class="st-rays"></div><div class="st-floor"></div><div class="st-cam"><div class="st-actors"></div></div><div class="st-dust"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="st-pow"></div><div class="st-stamp"></div><div class="st-sub"></div><div class="st-cap"></div><div class="st-pz"><i></i><i></i></div><div class="st-bar"><span></span></div></div>`;
   /* every SFX a reel starts is tracked, so mute / swipe / leave can silence all of them */
   const FX = window.__ejFX = new Set();
   const playFx = (sec, c) => { try { const a = new Audio(`sfx/${c.n}.mp3`); a.volume = c.v || 0.3; a._sec = sec; FX.add(a); const off = () => FX.delete(a); a.onended = off; a.onerror = off; a.play().catch(off); } catch (e) {} };
@@ -2385,17 +2399,17 @@
       const cam = stage.querySelector(".st-cam"), moves = ["cam-in", "cam-left", "cam-right", "cam-up"]; cam.className = "st-cam " + (line.fx ? "cam-punch" : moves[n % 4]);
       stage.classList.remove("st-flash", "st-shake"); stage.offsetWidth; if (line.fx) stage.classList.add("st-" + line.fx);
       // 2) notebook: key terms collect at the top so the reel teaches, not just entertains
-      if (!line.end) termsOf(line.say).forEach((t) => { if (seenT.has(t)) return; seenT.add(t); notes.insertAdjacentHTML("beforeend", `<b>${esc(t)}</b>`); while (notes.children.length > 5) notes.firstChild.remove(); });
+      if (!line.end) termsOf(line.say).forEach((t) => { if (seenT.has(t)) return; seenT.add(t); notes.insertAdjacentHTML("beforeend", `<b>${esc(t)}</b>`); while (notes.children.length > 3) notes.firstChild.remove(); });
       // shouted lines get a comic POW burst
       const shout = (line.say.match(/\b[A-Z]{3,}\b/g) || []).filter((w) => !/^(ATP|NADPH|UCP|CPT|FAD|NAD|DNA|RNA|LDL|HDL|VLDL|ROS|ER|CYP|GTP|TCA|PDH)$/.test(w));
       pow.className = "st-pow"; pow.textContent = ""; if (shout.length >= 2 || line.fx === "flash") { pow.textContent = (shout.slice(0, 3).join(" ") || "BAM!") + "!"; pow.offsetWidth; pow.className = "st-pow on"; }
       // teaching board: the pathway chain builds step by step (st.board = labels, line.b = step to reach)
       const bd = sec.querySelector(".st-board");
-      if (st.board && line.b != null) { const k = line.b; bd.classList.add("on"); bd.innerHTML = st.board.map((t, j) => j > k ? "" : `${j ? `<i class="bd-ar">↓</i>` : ""}<b class="bd-n${j === k ? " now" : ""}">${esc(t)}</b>`).join(""); const now = bd.querySelector(".now"); if (now) bd.scrollTop = now.offsetTop - 60; }
+      if (st.board && line.b != null) { const k = line.b; bd.classList.add("on"); bd.innerHTML = `<span class="bd-step">step ${k + 1}/${st.board.length}</span>` + [k - 1, k, k + 1].filter((j) => j >= 0 && j < st.board.length).map((j) => `<b class="bd-n${j === k ? " now" : j > k ? " next" : " prev"}">${esc(j > k ? "?" : st.board[j])}</b>`).join(`<i class="bd-ar">→</i>`); }
       else if (!line.end) bd.classList.remove("on");
       // rubber stamp for the numbers you must remember (+2 ATP, -1 ATP, ...)
       const stp = sec.querySelector(".st-stamp"); stp.className = "st-stamp"; stp.textContent = "";
-      if (line.stamp) { stp.textContent = line.stamp; stp.style.setProperty("--sc", line.stampC || "#c43b2b"); setTimeout(() => { stp.offsetWidth; stp.className = "st-stamp on"; }, Math.max(0, (line.stampAt || 0.5) * 1000)); }
+      if (line.stamp) { stp.textContent = line.stamp; stp.style.setProperty("--sc", line.stampC || "#c43b2b"); setTimeout(() => { stp.offsetWidth; stp.className = "st-stamp on"; setTimeout(() => stp.classList.add("gone"), 2200); }, Math.max(0, (line.stampAt || 0.5) * 1000)); }
       clearTimeout(sec._w);
       if (line.end) { stage.classList.add("st-end"); sub.innerHTML = ""; const words = String(line.cap || "").split(/(\*\*[^*]+\*\*)/).flatMap((w) => /^\*\*/.test(w) ? [`<b>${esc(w.slice(2, -2))}</b>`] : w.split(" ").filter(Boolean).map(esc));
         cap.innerHTML = `<em class="st-rem">Okay, now remember this 👇</em><div class="st-card">${words.map((w, k) => `<span style="--d:${k * 90}ms">${w}</span>`).join(" ")}</div><div class="st-recap">${[...seenT].slice(-6).map((t) => `<i>${esc(t)}</i>`).join("")}</div>`; return; }
