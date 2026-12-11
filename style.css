@@ -1882,3 +1882,18 @@ body.call-date .vibe-box{border-color:#f6b3cb;background:#fff7fa}
 .king-bar{width:220px;height:4px;border-radius:4px;background:#ffffff22;margin:0 auto;overflow:hidden}.king-bar i{display:block;height:100%;width:0;background:#ffd76a;animation:kFill 3.1s linear forwards}
 @keyframes kIn{from{opacity:0}}@keyframes kBob{50%{transform:translateY(-10px) rotate(-6deg)}}@keyframes kFill{to{width:100%}}
 .king-btn{margin-left:4px}
+/* ===== reels v6: hand-lettered fonts, teaching board, number stamps */
+@font-face{font-family:"EJMarker";src:url(fonts/PermanentMarker-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"EJHand";src:url(fonts/Kalam-Bold.ttf) format("truetype");font-display:swap}
+.st-pow{font-family:"EJMarker",system-ui!important;letter-spacing:.02em}
+.st-notes b{font-family:"EJHand",system-ui!important;font-size:.82rem!important}
+.st-board{position:absolute;right:10px;top:96px;bottom:150px;width:38%;z-index:4;display:none;flex-direction:column;align-items:center;gap:0;overflow:hidden;padding:8px 6px;background:rgba(255,250,240,.88);border:2px solid #3b2f22;border-radius:12px;box-shadow:3px 3px 0 #3b2f22;transform:rotate(1deg);background-image:repeating-linear-gradient(transparent 0 21px,#e3d6bf 21px 22px)}
+.st-board.on{display:flex}
+.st-board .bd-n{font:700 .78rem/1.1 "EJHand",system-ui;color:#3b2f22;padding:3px 7px;border-radius:7px;text-align:center;animation:nPop .4s cubic-bezier(.3,1.8,.5,1)}
+.st-board .bd-n.now{background:#ffe08a;box-shadow:0 0 0 2px #3b2f22;font-size:.9rem;transform:scale(1.05)}
+.st-board .bd-ar{font-style:normal;color:#9a8466;font:700 .75rem/1 system-ui;margin:1px 0}
+.st-stage:has(.st-board.on) .st-actors{transform:translateX(-16%)}
+.st-stamp{position:absolute;left:8%;bottom:30%;z-index:8;pointer-events:none;font:400 2rem/1 "EJMarker",system-ui;color:var(--sc);border:4px solid var(--sc);border-radius:10px;padding:6px 14px;opacity:0;transform:rotate(-12deg) scale(2.4);background:rgba(255,250,240,.75)}
+.st-stamp.on{animation:stamp .35s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stamp{0%{opacity:0;transform:rotate(-12deg) scale(2.4)}100%{opacity:1;transform:rotate(-12deg) scale(1)}}
+.st-board{bottom:auto!important;max-height:calc(100% - 270px)}
