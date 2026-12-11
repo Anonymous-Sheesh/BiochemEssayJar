@@ -1939,3 +1939,15 @@ body.call-date .vibe-box{border-color:#f6b3cb;background:#fff7fa}
 .st-notes b:nth-last-child(n+4){display:none}
 .st-top .st-board{position:relative!important;top:auto!important;left:auto!important;right:auto!important;margin-top:8px!important}
 .reels .st-stage .st-top .st-board,.st-stage .st-top .st-board{top:auto!important;overflow:visible!important;margin-top:12px!important}
+/* invite = banner that drops in at the top, gone after 60 s */
+.inv-ov{inset:auto 0 auto 0!important;top:0!important;display:block!important;background:none!important;backdrop-filter:none!important;padding:calc(10px + env(safe-area-inset-top)) 10px 0!important;pointer-events:none;animation:invDrop .5s cubic-bezier(.3,1.5,.5,1)!important;transition:transform .4s,opacity .4s}
+.inv-ov.out{transform:translateY(-120%);opacity:0}
+.inv-ov .inv-card{pointer-events:auto;margin:0 auto;max-width:440px;padding:14px 16px!important;text-align:left;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;animation:none!important}
+.inv-ov .inv-card>*{grid-column:2}.inv-ov .inv-ic,.inv-ov .inv-hearts{grid-column:1;grid-row:1/4;font-size:34px!important;letter-spacing:0!important}
+.inv-ov .inv-card h2{font-size:1.05rem!important;margin:2px 0!important}.inv-ov .inv-card p{font-size:.85rem}
+.inv-ov .inv-act{grid-column:1/-1;justify-content:stretch;margin-top:10px}.inv-ov .inv-act .btn{flex:1}
+.inv-ov .inv-hearts{display:flex;flex-direction:column;line-height:1}
+.inv-time{grid-column:1/-1!important;height:3px;border-radius:3px;background:#0001;margin-top:10px;overflow:hidden}.inv-time i{display:block;height:100%;width:100%;background:currentColor;opacity:.35;animation:invT 60s linear forwards}
+.inv-ov.date .inv-time i{background:#e2457a;opacity:.7}
+@keyframes invT{to{width:0}}@keyframes invDrop{from{transform:translateY(-120%)}}
+.inv-ov .inv-hearts{display:block!important;width:30px;font-size:24px!important;line-height:1.15!important;white-space:normal;word-spacing:60px;animation:kBob 1.4s ease-in-out infinite}.inv-ov.date .inv-act .btn:not(.ghost){background:linear-gradient(135deg,#ff6f9f,#e2457a)!important;color:#fff!important;border:0!important}.inv-ov .inv-act .btn{white-space:nowrap;font-size:.9rem}

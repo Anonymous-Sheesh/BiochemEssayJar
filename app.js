@@ -338,7 +338,12 @@
   const toast = (t) => { const el = document.createElement("div"); el.className = "ej-toast"; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.classList.add("out"), 2600); setTimeout(() => el.remove(), 3200); };
   const showInvite = (iv) => { const date = iv.vibe === "date"; const el = document.createElement("div"); el.className = "inv-ov" + (date ? " date" : "");
     el.innerHTML = `<div class="inv-card">${date ? `<div class="inv-hearts">💕 💗 💖</div><p class="inv-k">a study date request</p><h2>${esc(iv.from)} wants you tonight… to study 😏</h2><p>Hearts on, phone close, voice soft. Ready, baby?</p>` : `<div class="inv-ic">📨</div><p class="inv-k">study request</p><h2>${esc(iv.from)} wants to study with you</h2><p>Join the call room and learn it together.</p>`}<div class="inv-act"><button class="btn" data-go>${date ? "Yes, I'm coming 💕" : "Join now"}</button><button class="btn ghost" data-no>${date ? "Not tonight" : "Not now"}</button></div></div>`;
-    document.body.appendChild(el); el.querySelector("[data-go]").onclick = () => { el.remove(); location.hash = "#/call/" + iv.code; }; el.querySelector("[data-no]").onclick = () => el.remove(); };
+    el.querySelector(".inv-card").insertAdjacentHTML("beforeend", `<div class="inv-time"><i></i></div>`);
+    document.body.appendChild(el); try { navigator.vibrate && navigator.vibrate(date ? [120, 80, 120, 80, 250] : [150, 80, 150]); } catch (e) {}
+    const close = () => { el.classList.add("out"); setTimeout(() => el.remove(), 400); };
+    const t = setTimeout(() => { close(); toast(`You missed ${iv.from}'s ${date ? "study date 💔" : "study request"}`); }, 60000);
+    el.querySelector("[data-go]").onclick = () => { clearTimeout(t); el.remove(); location.hash = "#/call/" + iv.code; }; el.querySelector("[data-no]").onclick = () => { clearTimeout(t); close(); }; };
+  window.__ejInvite = (iv) => showInvite(iv);
   const ping = () => {
     if (!ONLINE || !acct || kicked || document.visibilityState !== "visible") return;
     const view = location.hash.replace(/^#\/?/, "").split("/").slice(0, 3).join("/") || "home";
