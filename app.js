@@ -2400,7 +2400,7 @@
       if (line.end) { stage.classList.add("st-end"); sub.innerHTML = ""; const words = String(line.cap || "").split(/(\*\*[^*]+\*\*)/).flatMap((w) => /^\*\*/.test(w) ? [`<b>${esc(w.slice(2, -2))}</b>`] : w.split(" ").filter(Boolean).map(esc));
         cap.innerHTML = `<em class="st-rem">Okay, now remember this 👇</em><div class="st-card">${words.map((w, k) => `<span style="--d:${k * 90}ms">${w}</span>`).join(" ")}</div><div class="st-recap">${[...seenT].slice(-6).map((t) => `<i>${esc(t)}</i>`).join("")}</div>`; return; }
       // 3) karaoke subtitle: whole sentence visible, current word lit, lead character talks
-      cap.innerHTML = ""; const ws = line.say.split(/\s+/); sub.innerHTML = ws.map((w) => `<span>${esc(w)}</span>`).join(" "); const sp = sub.children, lead = cur[0]; let wi = 0;
+      cap.innerHTML = ""; const ws = line.say.replace(/\b(?:[A-Z0-9] ){1,5}[A-Z0-9]\b/g, (m) => m.replace(/ /g, "")).split(/\s+/); sub.innerHTML = ws.map((w) => `<span>${esc(w)}</span>`).join(" "); const sp = sub.children, lead = cur[0]; let wi = 0;
       const step = () => { if (sec._paused) { sec._w = setTimeout(step, 150); return; } if (!document.body.contains(sub) || wi >= ws.length) { lead && lead.classList.remove("talk"); return; } [...sp].forEach((s, k) => s.className = k < wi ? "said" : k === wi ? "now" : ""); if (lead) { lead.classList.remove("talk"); lead.offsetWidth; lead.classList.add("talk"); } wi++; const extra = ((window.STPAUSE || {})[`${st.id}-${n}`] || []).reduce((a, x) => a + x[1], 0), d = au && au.duration ? (au.duration * 1000 + extra) / ws.length : 330; sec._w = setTimeout(step, d); };
       sec._w = setTimeout(step, 60);
     };
