@@ -2083,6 +2083,7 @@
       let inner = "";
       if (err) inner = `<p class="callout">${esc(err)}</p><div class="actions"><a class="btn" href="#/">Home</a></div>`;
       else if (!H) inner = `<p class="hint">Opening the room…</p>`;
+      else if (!host && !P && user && user.name) { inner = `<p class="hint">Joining as ${esc(user.name)}…</p>`; if (!render._auto) { render._auto = 1; setTimeout(() => joinAsPartner(user.name), 0); } }
       else if (!host && !P) inner = `
         <h1 class="page-title">${esc(H.name)} wants you to quiz him</h1>
         <p class="lede">You’re the quizmaster. For each story: <b>read it to him out loud</b> ${callStyle === "spicy" ? "(make it dirty, it helps him remember)" : "(make it fun, it helps him remember)"}, then he <b>tells it back from memory</b> and you <b>tap every key word he says</b>. Below 80% and the story comes back later in the call. ${H.essays.length} ${H.essays.length === 1 ? "story" : "stories"} tonight.${callStyle === "spicy" ? " Spicy stories, 18+." : ""}</p>
