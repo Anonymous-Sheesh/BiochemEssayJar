@@ -3847,7 +3847,7 @@
       <a class="${here === "notes" ? "on" : ""}" href="#/study/${e.id}"><b>4</b> Full notes</a>
     </nav>`;
   const TOUGH = ["Everyone else is scrolling. <b>You're learning glycolysis.</b> That's the gap.","The exam doesn't care how you <b>felt</b> today.","One essay now beats <b>ten 'tomorrows'</b>.","You chose medicine. <b>Act like it.</b>","Tired? The patient won't care. <b>Learn the enzyme.</b>","Discipline is doing it <b>when you don't feel like it</b>.","Future Dr. Ibad is built <b>today</b>, not the night before.","Close the other tabs. <b>One topic. Now.</b>","Nobody is coming to study for you.","Small daily wins <b>beat panic cramming</b>."];
-  const toughLove = () => `<div class="toughlove"><span>${TOUGH[Math.floor(Date.now() / 3.6e6) % TOUGH.length]}</span></div>`;
+  const toughLove = () => `<div class="toughlove"><span>${TOUGH[Math.floor(Date.now() / 3.6e6) % TOUGH.length].replace("Future Dr. Ibad", user && user.name ? `Future Dr. ${esc(user.name.charAt(0).toUpperCase() + user.name.slice(1))}` : "Future Dr. You")}</span></div>`;
   /* ===== Warm-up MCQ (retrieval practice with feedback, right after reading, before free recall).
      Questions are cloze sentences from the story you just read; the blank is a bold key word and the
      wrong options are other key words from the same essay (plausible lures). Wrong answers come back once. */
