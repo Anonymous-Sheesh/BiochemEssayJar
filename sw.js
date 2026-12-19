@@ -1,10 +1,11 @@
 /* Offline app: the whole site is saved on the phone so it works with no internet.
    - App files (pages, scripts, styles, pictures, sounds) are saved on install and kept up to date.
-   - Voice clips, videos and photos are saved the first time they play, or all at once from Settings.
-   - Online: always fetch the newest version first, so updates arrive. Offline: use the saved copy. */
-const VERSION = "2026-12-19a";
+   - Walk & listen audio, videos and photos are saved the first time they play, or all at once from Settings.
+   - Reels are not saved offline. Online: always fetch the newest version first, so updates arrive. Offline: use the saved copy. */
+const VERSION = "2026-12-19b";
 const CORE = "ej-core-" + VERSION, MEDIA = "ej-media";
-const isMedia = (p) => /^\/[^/]*\/?(studio|audio|media|img)\//.test(p) || /\/(studio|audio|media|img)\//.test(p);
+const isMedia = (p) => /\/(audio|media|img)\//.test(p);
+const isReel = (p) => /\/studio\//.test(p); // reel voices are never saved offline (too much storage)
 const strip = (u) => { const x = new URL(u); x.search = ""; return x.href; };
 
 self.addEventListener("install", (e) => e.waitUntil((async () => {
@@ -23,6 +24,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request, u = new URL(req.url);
   if (req.method !== "GET" || u.origin !== location.origin) return;
   const key = strip(req.url);
+  if (isReel(u.pathname)) return;
   if (isMedia(u.pathname)) {
     // big files: saved copy first, download once
     e.respondWith(caches.open(MEDIA).then(async (c) => (await c.match(key)) || fetch(req).then((r) => { if (r.ok && r.status === 200) c.put(key, r.clone()); return r; })));
