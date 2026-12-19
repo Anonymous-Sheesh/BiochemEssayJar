@@ -1951,3 +1951,4 @@ body.call-date .vibe-box{border-color:#f6b3cb;background:#fff7fa}
 .inv-ov.date .inv-time i{background:#e2457a;opacity:.7}
 @keyframes invT{to{width:0}}@keyframes invDrop{from{transform:translateY(-120%)}}
 .inv-ov .inv-hearts{display:block!important;width:30px;font-size:24px!important;line-height:1.15!important;white-space:normal;word-spacing:60px;animation:kBob 1.4s ease-in-out infinite}.inv-ov.date .inv-act .btn:not(.ghost){background:linear-gradient(135deg,#ff6f9f,#e2457a)!important;color:#fff!important;border:0!important}.inv-ov .inv-act .btn{white-space:nowrap;font-size:.9rem}
+.off-box .off-bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:10px 0 4px}.off-box .off-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}

@@ -4800,12 +4800,24 @@
   };
 
   /* ---------- settings ---------- */
+  const offlineSetup = () => { const b = document.getElementById("offAll"); if (!b) return; const bar = document.querySelector(".off-bar"), msg = document.getElementById("offMsg");
+    if (!("serviceWorker" in navigator)) { b.disabled = true; msg.textContent = "This browser can't save the app offline."; return; }
+    if (localStorage.getItem("ej-offline-all")) msg.textContent = "✅ Everything was saved for offline on " + localStorage.getItem("ej-offline-all") + ". Tap again after big updates to grab new reels.";
+    navigator.serviceWorker.onmessage = (ev) => { const d = ev.data || {}; if (d.type === "save-progress") { bar.hidden = false; bar.firstChild.style.width = Math.round((d.done / d.total) * 100) + "%"; msg.textContent = `Saving… ${d.done} / ${d.total} files`; } if (d.type === "save-done") { b.disabled = false; msg.textContent = "✅ Done. Reels, Walk & listen and pictures now work offline."; try { localStorage.setItem("ej-offline-all", new Date().toLocaleDateString()); } catch (e) {} } };
+    b.onclick = async () => { if (!navigator.onLine) { msg.textContent = "Connect to the internet first (Wi-Fi is best)."; return; } b.disabled = true; msg.textContent = "Starting…"; try { navigator.storage && navigator.storage.persist && (await navigator.storage.persist()); } catch (e) {} const reg = await navigator.serviceWorker.ready; (reg.active || navigator.serviceWorker.controller).postMessage({ type: "save-all" }); };
+  };
   const viewSettings = () => {
     app.innerHTML = `
       ${topbar()}
       <main class="wrap narrow settings">
         <h1 class="page-title">Settings</h1>
         <p class="lede">${user ? `For ${esc(user.name)}.` : "You’re a guest: changes last until you close the page."} <a href="#/users">${user ? "Switch user" : "Create a user"}</a></p>
+        <section class="block off-box">
+          <h2>📴 Study offline</h2>
+          <p class="hint">The app already works offline with the latest essays, games and notes. Tap below once on Wi-Fi to also save every reel voice, Walk &amp; listen audio and picture (about 46 MB), so reels and listening work offline too.</p>
+          <button class="btn" type="button" id="offAll">⬇️ Download everything for offline</button>
+          <div class="off-bar" hidden><i></i></div><p class="hint" id="offMsg"></p>
+        </section>
         <form id="dates" class="block">
           <h2>Dates</h2>
           <label>Exam date <input type="date" name="exam" value="${esc(S.exam)}" required></label>
@@ -5049,7 +5061,7 @@
     if (view === "account") return viewAccount();
     if (view === "board") return viewBoard();
     if (view === "admin") return viewAdmin();
-    if (view === "settings") return viewSettings();
+    if (view === "settings") { viewSettings(); return offlineSetup(); }
     if (view === "about") return viewAbout();
     viewHome(); try { arrangeHome(); } catch (e) { console.warn(e); }
   };
