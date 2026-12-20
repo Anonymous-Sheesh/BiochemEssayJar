@@ -237,10 +237,10 @@
   };
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") syncNow(true); });
   /* ===== Activity tracker: time spent per area + a short recent log, saved with the user's progress so the admin page can show it */
-  const ACT_NAMES = { reels: "Reels", listen: "Walk & listen", call: "Study on call", learn: "Learn it", gaps: "Gap rush", build: "Build the chain", boss: "Boss fight", exam: "Mock exam", rapid: "Rapid-fire", review: "Daily review", essay: "Read essays", type: "EssayType", pathways: "Pathways", home: "Home", other: "Other" };
+  const ACT_NAMES = { reels: "Reels", listen: "Walk & listen", call: "Study on call", learn: "Learn it", quick: "Quick learn", gaps: "Gap rush", build: "Build the chain", boss: "Boss fight", exam: "Mock exam", rapid: "Rapid-fire", review: "Daily review", essay: "Read essays", type: "EssayType", pathways: "Pathways", home: "Home", other: "Other" };
   const actArea = () => { const h = (location.hash || "#/").replace(/^#\/?/, ""), [a, b, c] = h.split(/[/?]/);
     if (a === "game") return { k: b === "gaps" ? "gaps" : b === "build" ? "build" : "boss", id: c };
-    const m = { "": "home", reels: "reels", listen: "listen", call: "call", learn: "learn", study: "boss", recall: "boss", exam: "exam", rapid: "rapid", review: "review", chapter: "essay", play: "essay", type: "type", pathways: "pathways", pathway: "pathways" };
+    const m = { "": "home", reels: "reels", listen: "listen", call: "call", learn: "learn", quick: "quick", study: "boss", recall: "boss", exam: "exam", rapid: "rapid", review: "review", chapter: "essay", play: "essay", type: "type", pathways: "pathways", pathway: "pathways" };
     return { k: m[a] || "other", id: b }; };
   const actDay = () => { S.act = S.act || {}; const d = today(); S.act[d] = S.act[d] || {}; const keys = Object.keys(S.act).sort(); while (keys.length > 21) delete S.act[keys.shift()]; return S.act[d]; };
   const actBump = (k, n = 1) => { if (!user) return; const d = actDay(); d[k] = (d[k] || 0) + n; };
@@ -377,7 +377,7 @@
   setInterval(() => {
     if (document.visibilityState !== "visible" || Date.now() - lastInput > 90000) return;
     // only real study pages count: essays, pathways and their games/tests. Never home, reels or listen.
-    if (!/^(essay|learn|gaps|build|boss|exam|rapid|review|type|call)$/.test(actArea().k)) return;
+    if (!/^(essay|learn|quick|gaps|build|boss|exam|rapid|review|type|call)$/.test(actArea().k)) return;
     const d = dayLog();
     d.secs = (d.secs || 0) + 15;
     if (!user) return;
@@ -1164,6 +1164,61 @@
     return tops.map((t) => { const xs = list.filter((e) => topicOf(e) === t); if (!xs.length) return "";
       return `${tops.length > 1 ? `<h2 class="topic-h tt-${t}">${esc(TOPIC_NAME[t])}</h2>` : ""}${render(xs, t)}`; }).join("");
   };
+  /* ===== Quick learn: one topic in 10–30 min. Timed read of the story, timed read of the essay, then a quiz on every pass point. */
+  const viewQuick = (e) => {
+    const sh = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const bold = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+    const story = (storySet(storyStyle()) || {})[e.id] || (storySet("clean") || {})[e.id] || [];
+    const pass = (e.atoms || []).filter((a) => a.tier === "pass");
+    let timer = null, mins = 20, phaseEnd = 0;
+    const stop = () => clearInterval(timer);
+    const clock = (secs, onEnd) => { stop(); phaseEnd = Date.now() + secs * 1000; const tick = () => { const el = document.getElementById("qkClock"), bar = document.getElementById("qkBar"); if (!el) return stop(); const left = Math.max(0, Math.round((phaseEnd - Date.now()) / 1000)); el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; if (bar) bar.style.width = (100 - (left / secs) * 100) + "%"; el.classList.toggle("low", left <= 30); if (!left) { stop(); onEnd && onEnd(); } }; tick(); timer = setInterval(tick, 1000); };
+    window.addEventListener("hashchange", stop, { once: true });
+    const shell = (step, title, body) => { app.innerHTML = `${topbar()}<main class="wrap narrow qk"><div class="qk-top"><span class="qk-step">${step}</span><b class="qk-clock" id="qkClock"></b></div><div class="qk-bar"><i id="qkBar"></i></div><h1 class="page-title">${title}</h1>${body}</main>`; };
+
+    // build the quiz: one question per pass point (blank out a key word), plus the authored "why" questions
+    const words = (a) => String(a.k || "").split(/[;|]/).map((w) => w.trim()).filter((w) => w.length > 2);
+    const findIn = (s, w) => { const m = new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "[\\s-]+")}\\w*`, "i").exec(s); return m; };
+    const pool = [...new Set(pass.flatMap(words))];
+    const qs = [];
+    pass.forEach((a) => { const ws = sh(words(a)); for (const w of ws) { const m = findIn(a.s, w); if (!m) continue; const ans = /^[A-Z][a-z]/.test(m[0]) ? m[0][0].toLowerCase() + m[0].slice(1) : m[0]; const wrong = sh(pool.filter((x) => x.toLowerCase() !== w.toLowerCase() && !findIn(a.s, x))).slice(0, 3); if (wrong.length < 2) break;
+      qs.push({ q: a.s.slice(0, m.index) + "_____" + a.s.slice(m.index + ans.length), o: [ans, ...wrong], why: a.s, sec: e.sections[a.sec] ? e.sections[a.sec].h : "" }); break; } });
+    ((window.MCQ || {})[e.id] || []).slice(0, 6).forEach((m) => qs.push({ q: m.q, o: m.o.slice(), why: m.why, sec: "Understanding" }));
+
+    const start = () => { shell("Quick learn", esc(qn(e)), `<p class="lede">${esc(e.q)}</p><p>Learn this whole essay right now: read the story, read the essay, then answer a question on <b>every pass point</b> (${qs.length} questions). Missed ones come back until you get them.</p>
+      <h2>How long have you got?</h2><div class="qk-times">${[10, 20, 30].map((m) => `<button class="btn${m === 20 ? "" : " ghost"}" data-m="${m}">${m} min</button>`).join("")}</div>
+      <p class="hint">${m10()}</p><p><a href="#/chapter/${e.id}">← back to the essay</a></p>`);
+      app.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { mins = +b.dataset.m; story.length ? readStory() : readEssay(); }); };
+    const m10 = () => "Split: story about a fifth of the time, essay about two fifths, questions the rest. You can skip ahead any time.";
+
+    const readStory = () => { shell("1 / 3 · Read the story", esc(qn(e)) + ": the story", `<div class="qk-read lf-story">${story.map((p) => `<p>${bold(p)}</p>`).join("")}</div><div class="actions"><button class="btn" id="qkNext">I've read it → essay</button></div>`);
+      document.getElementById("qkNext").onclick = readEssay; clock(Math.round(mins * 60 * 0.2), readEssay); window.scrollTo(0, 0); };
+    const readEssay = () => { shell(`${story.length ? "2" : "1"} / ${story.length ? 3 : 2} · Read the essay`, esc(qn(e)) + ": the essay", `<p class="hint">Focus on the <b>pass</b> points: every one of them is in the quiz.</p>
+      <div class="qk-read">${e.sections.map((s) => `<section class="qk-sec"><h3>${esc(s.h)}</h3><ul>${s.atoms.map((a) => `<li class="${a.tier}">${esc(a.s)}</li>`).join("")}</ul></section>`).join("")}</div>
+      <div class="actions"><button class="btn" id="qkNext">I'm ready → questions</button></div>`);
+      document.getElementById("qkNext").onclick = quiz; clock(Math.round(mins * 60 * 0.4), quiz); window.scrollTo(0, 0); };
+
+    const quiz = () => { let queue = sh(qs), first = qs.length, right = 0, tries = 0; const missed = new Set();
+      const t0 = Math.round(mins * 60 * 0.4); let started = false;
+      const ask = () => { if (!queue.length) return results(); const it = queue[0], opts = sh(it.o);
+        shell(`${story.length ? "3 / 3" : "2 / 2"} · Questions`, `${first - Math.min(first, queue.length) + 1 > first ? "Second chance" : "Question"} <small>${qs.length - queue.length + 1 > qs.length ? "" : ""}${right} right · ${queue.length} left</small>`,
+          `${it.sec ? `<p class="qk-sec-l">${esc(it.sec)}</p>` : ""}<p class="qk-q">${esc(it.q)}</p><div class="qk-opts">${opts.map((o) => `<button class="qk-o" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div><div id="qkFb"></div>`);
+        if (!started) { started = true; clock(t0, null); } else clock(Math.max(1, Math.round((phaseEnd - Date.now()) / 1000)), null);
+        app.querySelectorAll(".qk-o").forEach((b) => b.onclick = () => { tries++; const ok = b.dataset.o === it.o[0]; app.querySelectorAll(".qk-o").forEach((x) => { x.disabled = true; if (x.dataset.o === it.o[0]) x.classList.add("ok"); }); if (!ok) b.classList.add("no");
+          queue.shift(); if (ok) right++; else { missed.add(it); queue.splice(Math.min(queue.length, 3), 0, it); }
+          document.getElementById("qkFb").innerHTML = `<div class="qk-fb ${ok ? "ok" : "no"}"><b>${ok ? "Yes!" : "Not quite."}</b> ${esc(it.why || "")}</div><div class="actions"><button class="btn" id="qkGo">${queue.length ? "Next →" : "Finish"}</button></div>`;
+          document.getElementById("qkGo").onclick = ask; document.getElementById("qkGo").focus(); }); };
+      const results = () => { stop(); const firstTry = qs.length - missed.size, pct = qs.length ? Math.round((firstTry / qs.length) * 100) : 0;
+        S.quick = S.quick || {}; const prev = S.quick[e.id] || {}; S.quick[e.id] = { best: Math.max(prev.best || 0, pct), last: pct, at: today(), n: (prev.n || 0) + 1 }; try { actBump("quickN"); } catch (er) {} save();
+        shell("Done", `${pct}% first try`, `<p class="lede">${pct >= 90 ? "Locked in. Go to sleep, your brain finishes the job overnight. 😴" : pct >= 70 ? "Solid. One more quick look at the ones below, then sleep." : "You've seen it all once now. Glance at the misses, sleep, and redo this tomorrow."}</p>
+          ${missed.size ? `<h2>Read these once more</h2><ul class="qk-miss">${[...missed].map((m) => `<li>${esc(m.why)}</li>`).join("")}</ul>` : `<p>No misses. Clean sweep.</p>`}
+          <div class="actions"><a class="btn" href="#/">Done for tonight</a><a class="btn ghost" href="#/quick/${e.id}">Again</a><a class="btn ghost" href="#/learn/${e.id}">Full Learn mode</a></div>`); };
+      ask(); };
+    start();
+  };
+  const viewQuickPick = () => { const done = S.quick || {};
+    app.innerHTML = `${topbar()}<main class="wrap narrow qk"><h1 class="page-title">Quick learn</h1><p class="lede">One topic, 10–30 minutes: read the story, read the essay, then a question on every pass point. Perfect for "I need this done before bed".</p>
+      ${byTopic(C.essays.filter((e) => !isPW(e) && (e.atoms || []).length), (xs) => `<div class="qk-list">${xs.map((e) => `<a class="qk-pick" href="#/quick/${e.id}"><b>${esc(qn(e))}</b><span>${esc(String(e.q).slice(0, 90))}${String(e.q).length > 90 ? "…" : ""}</span>${done[e.id] ? `<i>best ${done[e.id].best}%</i>` : ""}</a>`).join("")}</div>`)}</main>`; };
   const viewPathways = () => {
     const PWS = PWT();
     const down = PWS.filter((e) => isDown(e.id)).length;
@@ -1210,7 +1265,7 @@
     // quick tiles: reels, listen + the hero's secondary buttons
     const tiles = document.createElement("section"); tiles.className = "hm-tiles";
     const mk = (href, ic, t, sub) => `<a class="hm-tile" href="${href}"><span class="hm-ic">${ic}</span><b>${t}</b><small>${sub}</small></a>`;
-    let th = mk("#/reels", "🎬", "Reels", "learn by scrolling") + mk("#/listen", "🎧", "Walk & listen", "phone in pocket");
+    let th = mk("#/quick", "⚡", "Quick learn", "a topic before bed") + mk("#/reels", "🎬", "Reels", "learn by scrolling") + mk("#/listen", "🎧", "Walk & listen", "phone in pocket");
     hero && hero.querySelectorAll("a.btn.ghost, button.btn.ghost").forEach((a) => { if (a.tagName !== "A") return; const t = a.textContent.trim(); th += mk(a.getAttribute("href"), /mock|boss/i.test(t) ? "⚔️" : /call/i.test(t) ? "📞" : "✨", t.replace(/^Final boss:\s*/i, "").replace(/^./, (c) => c.toUpperCase()), /mock/i.test(t) ? "full exam run" : /call/i.test(t) ? "study together" : ""); a.remove(); });
     tiles.innerHTML = th; if (quick) quick.remove();
     // settings fold: exam date + learning path
@@ -1332,6 +1387,7 @@
         <p class="meta">${isPW(e) ? `${en(e)} of ${PWS.filter((x) => topicOf(x) === topicOf(e)).length} (${TOPIC_NAME[topicOf(e)]}): write it from memory with formulas, cofactors, metabolites and enzymes.` : `${en(e)} (${TOPIC_NAME[topicOf(e)]}), from ${esc(lectureName(e.lecture))}.${plan}`} Status: ${LABEL[st]}.</p>
         <h1 class="question">${esc(e.q)}</h1>
         ${!isPW(e) && (e.baby || e.cast) ? startBar(e, "notes") : ""}
+        ${!isPW(e) && (e.atoms || []).length ? `<a class="qk-cta" href="#/quick/${e.id}"><b>⚡ Quick learn</b><span>Learn this whole essay in 10–30 min: story, essay, then a question on every pass point.</span>${(S.quick || {})[e.id] ? `<i>best ${(S.quick || {})[e.id].best}%</i>` : ""}</a>` : ""}
         ${isPW(e) ? `<nav class="startbar pwbar" aria-label="How to learn this pathway">
             <a href="#pw-map" class="on"><b>1</b> Look at the map</a>
             <a href="#/learn/${e.id}"><b>2</b> Learn it lane by lane</a>
@@ -5035,6 +5091,7 @@
     if (ONLINE && !user && session.get(GUEST_KEY) !== "1" && !["login", "how", "strategy"].includes(view) && !(view === "call" && arg)) return viewLogin();
     if (view === "study" && e) return viewStudy(e);
     if (view === "learn" && e) return viewLearn(e);
+    if (view === "quick") return e ? viewQuick(e) : viewQuickPick();
     if (view === "type" && e) return viewType(e);
     if (view === "play" && e) return viewPlay(e);
     if (view === "game" && e && arg === "build") return viewBuild(e);
