@@ -1979,3 +1979,4 @@ body.call-date .vibe-box{border-color:#f6b3cb;background:#fff7fa}
 .qk-ta{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:400 1rem var(--sans);background:var(--surface);color:var(--ink)}
 .qk-ticks{display:grid;gap:6px}.qk-tick{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);line-height:1.45;cursor:pointer}.qk-tick input{margin-top:4px;width:18px;height:18px;flex:none}
 .qk-tick:has(input:checked){border-color:#2f8a4a;background:#e6f3e8}
+.qk-rap{margin-top:14px;border:1.5px dashed var(--line);border-radius:14px;padding:10px 14px;background:var(--surface)}.qk-rap h3{margin:0 0 6px}

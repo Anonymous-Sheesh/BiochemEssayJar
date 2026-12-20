@@ -1188,6 +1188,12 @@
     const qs = [];
     ((window.MCQ || {})[e.id] || []).forEach((m) => qs.push({ kind: "mcq", q: m.q, o: m.o.slice(), why: m.why, sec: "Understanding" }));
     (Array.isArray(e.oral) ? e.oral : []).forEach(([q, a]) => qs.push({ kind: "oral", q, a, sec: "Oral exam" }));
+    // professor rapport: pick the line that links this topic to the examiner's research
+    const allRap = C.essays.filter((x) => x.id !== e.id && Array.isArray(x.rapport)).flatMap((x) => x.rapport);
+    (Array.isArray(e.rapport) ? e.rapport : []).slice(0, 2).forEach(([who, topic, say]) => { const others = sh(allRap.filter((r) => r[0] === who && r[2] !== say)).slice(0, 2).map((r) => r[2]);
+      if (others.length < 2) others.push(...sh(allRap.filter((r) => r[2] !== say && !others.includes(r[2]))).slice(0, 2 - others.length).map((r) => r[2]));
+      const why = (typeof rapWhy === "function" && rapWhy(topic + " " + say)) || "";
+      qs.push({ kind: "mcq", rap: 1, q: `Impress ${who}: her research touches "${topic}". Which line would you drop into your answer on this topic?`, o: [say, ...others], why: `${say}${why ? " · " + why : ""}`, sec: "Professor rapport" }); });
     e.sections.forEach((sc) => { const pts = sc.atoms.filter((a) => a.tier === "pass").map((a) => a.s); if (pts.length) qs.push({ kind: "sec", q: sc.h, pts, sec: "Exam question" }); });
     const start = () => { shell("Quick learn", esc(qn(e)), `<p class="lede">${esc(e.q)}</p><p>Learn this whole essay right now, from zero: the basics in plain English, the story, the essay, then exam-style questions that test if you <b>understand</b> it: why and what-if questions, the examiner's oral questions, and explaining each part of the essay like in the exam (${qs.length} in total). Anything you miss comes back.</p>
       <h2>How long have you got?</h2><div class="qk-times">${[10, 20, 30].map((m) => `<button class="btn${m === 20 ? "" : " ghost"}" data-m="${m}">${m} min</button>`).join("")}</div>
@@ -1203,7 +1209,7 @@
       document.getElementById("qkNext").onclick = after("story"); clock(Math.round(mins * 60 * SPLIT.story), after("story")); window.scrollTo(0, 0); };
     const readEssay = () => { shell(`${stepOf("essay")} · Read the essay`, esc(qn(e)) + ": the essay", `<p class="hint">Focus on the <b>pass</b> points: every one of them is in the quiz.</p>
       <div class="qk-read">${e.sections.map((s) => `<section class="qk-sec"><h3>${esc(s.h)}</h3><ul>${s.atoms.map((a) => `<li class="${a.tier}">${esc(a.s)}</li>`).join("")}</ul></section>`).join("")}</div>
-      <div class="actions"><button class="btn" id="qkNext">I'm ready → questions</button></div>`);
+      ${e.rapport ? `<section class="qk-rap"><h3>🎓 One line to impress the examiner</h3>${rapportHTML(e)}</section>` : ""}<div class="actions"><button class="btn" id="qkNext">I'm ready → questions</button></div>`);
       document.getElementById("qkNext").onclick = quiz; clock(Math.round(mins * 60 * SPLIT.essay), quiz); window.scrollTo(0, 0); };
 
     const quiz = () => { const queue = sh(qs.filter((x) => x.kind !== "sec")).concat(qs.filter((x) => x.kind === "sec")); let right = 0; const missed = new Set(); let started = false;
@@ -1211,7 +1217,7 @@
       const next = (it, ok, again) => { queue.shift(); if (ok) right++; else { missed.add(it); if (again) queue.splice(Math.min(queue.length, 3), 0, it); } };
       const fbAndGo = (html) => { document.getElementById("qkFb").innerHTML = html + `<div class="actions"><button class="btn" id="qkGo">${queue.length ? "Next →" : "Finish"}</button></div>`; const g = document.getElementById("qkGo"); g.onclick = ask; g.focus(); };
       const ask = () => { if (!queue.length) return results(); const it = queue[0];
-        const head = it.kind === "mcq" ? "Why / how?" : it.kind === "oral" ? "The examiner asks" : "Write it like the exam";
+        const head = it.rap ? "Impress the professor 🎓" : it.kind === "mcq" ? "Why / how?" : it.kind === "oral" ? "The examiner asks" : "Write it like the exam";
         let body = "";
         if (it.kind === "mcq") body = `<p class="qk-q">${esc(it.q)}</p><div class="qk-opts">${sh(it.o).map((o) => `<button class="qk-o" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
         if (it.kind === "oral") body = `<p class="qk-q">${esc(it.q)}</p><p class="hint">Answer out loud (or in your head) like you're in front of the examiner. Then check.</p><div class="actions"><button class="btn" id="qkShow">Show a strong answer</button></div>`;
