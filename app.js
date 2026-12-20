@@ -1171,6 +1171,12 @@
     const story = (storySet(storyStyle()) || {})[e.id] || (storySet("clean") || {})[e.id] || [];
     const pass = (e.atoms || []).filter((a) => a.tier === "pass");
     let timer = null, mins = 20, phaseEnd = 0;
+    const baby = Array.isArray(e.baby) ? e.baby : [];
+    const PH = [baby.length || e.hook ? "zero" : null, story.length ? "story" : null, "essay", "quiz"].filter(Boolean);
+    const SPLIT = { zero: 0.15, story: 0.2, essay: 0.35, quiz: 0.3 };
+    const stepOf = (k) => `${PH.indexOf(k) + 1} / ${PH.length}`;
+    const go = (k) => (k === "zero" ? fromZero : k === "story" ? readStory : k === "essay" ? readEssay : quiz)();
+    const after = (k) => () => go(PH[PH.indexOf(k) + 1]);
     const stop = () => clearInterval(timer);
     const clock = (secs, onEnd) => { stop(); phaseEnd = Date.now() + secs * 1000; const tick = () => { const el = document.getElementById("qkClock"), bar = document.getElementById("qkBar"); if (!el) return stop(); const left = Math.max(0, Math.round((phaseEnd - Date.now()) / 1000)); el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; if (bar) bar.style.width = (100 - (left / secs) * 100) + "%"; el.classList.toggle("low", left <= 30); if (!left) { stop(); onEnd && onEnd(); } }; tick(); timer = setInterval(tick, 1000); };
     window.addEventListener("hashchange", stop, { once: true });
@@ -1185,23 +1191,27 @@
       qs.push({ q: a.s.slice(0, m.index) + "_____" + a.s.slice(m.index + ans.length), o: [ans, ...wrong], why: a.s, sec: e.sections[a.sec] ? e.sections[a.sec].h : "" }); break; } });
     ((window.MCQ || {})[e.id] || []).slice(0, 6).forEach((m) => qs.push({ q: m.q, o: m.o.slice(), why: m.why, sec: "Understanding" }));
 
-    const start = () => { shell("Quick learn", esc(qn(e)), `<p class="lede">${esc(e.q)}</p><p>Learn this whole essay right now: read the story, read the essay, then answer a question on <b>every pass point</b> (${qs.length} questions). Missed ones come back until you get them.</p>
+    const start = () => { shell("Quick learn", esc(qn(e)), `<p class="lede">${esc(e.q)}</p><p>Learn this whole essay right now, from zero: the basics in plain English, the story, the essay, then a question on <b>every pass point</b> (${qs.length} questions). Missed ones come back until you get them.</p>
       <h2>How long have you got?</h2><div class="qk-times">${[10, 20, 30].map((m) => `<button class="btn${m === 20 ? "" : " ghost"}" data-m="${m}">${m} min</button>`).join("")}</div>
       <p class="hint">${m10()}</p><p><a href="#/chapter/${e.id}">← back to the essay</a></p>`);
-      app.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { mins = +b.dataset.m; story.length ? readStory() : readEssay(); }); };
-    const m10 = () => "Split: story about a fifth of the time, essay about two fifths, questions the rest. You can skip ahead any time.";
+      app.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { mins = +b.dataset.m; go(PH[0]); }); };
+    const m10 = () => "It starts from zero (the basics in plain English), then the story, then the real essay, then questions. You can skip ahead any time.";
 
-    const readStory = () => { shell("1 / 3 · Read the story", esc(qn(e)) + ": the story", `<div class="qk-read lf-story">${story.map((p) => `<p>${bold(p)}</p>`).join("")}</div><div class="actions"><button class="btn" id="qkNext">I've read it → essay</button></div>`);
-      document.getElementById("qkNext").onclick = readEssay; clock(Math.round(mins * 60 * 0.2), readEssay); window.scrollTo(0, 0); };
-    const readEssay = () => { shell(`${story.length ? "2" : "1"} / ${story.length ? 3 : 2} · Read the essay`, esc(qn(e)) + ": the essay", `<p class="hint">Focus on the <b>pass</b> points: every one of them is in the quiz.</p>
+    const fromZero = () => { shell(`${stepOf("zero")} · From zero`, esc(qn(e)) + ": the basics", `<p class="hint">No prior knowledge needed. Read this first so the rest makes sense.</p>
+      <div class="qk-read qk-zero">${e.hook ? `<p class="qk-hook">💡 ${esc(e.hook)}</p>` : ""}${baby.map(([h, t]) => `<h3>${esc(h)}</h3><p>${esc(t)}</p>`).join("")}</div>
+      <div class="actions"><button class="btn" id="qkNext">Got it → ${PH[1] === "story" ? "story" : "essay"}</button></div>`);
+      document.getElementById("qkNext").onclick = after("zero"); clock(Math.round(mins * 60 * SPLIT.zero), after("zero")); window.scrollTo(0, 0); };
+    const readStory = () => { shell(`${stepOf("story")} · Read the story`, esc(qn(e)) + ": the story", `<div class="qk-read lf-story">${story.map((p) => `<p>${bold(p)}</p>`).join("")}</div><div class="actions"><button class="btn" id="qkNext">I've read it → essay</button></div>`);
+      document.getElementById("qkNext").onclick = after("story"); clock(Math.round(mins * 60 * SPLIT.story), after("story")); window.scrollTo(0, 0); };
+    const readEssay = () => { shell(`${stepOf("essay")} · Read the essay`, esc(qn(e)) + ": the essay", `<p class="hint">Focus on the <b>pass</b> points: every one of them is in the quiz.</p>
       <div class="qk-read">${e.sections.map((s) => `<section class="qk-sec"><h3>${esc(s.h)}</h3><ul>${s.atoms.map((a) => `<li class="${a.tier}">${esc(a.s)}</li>`).join("")}</ul></section>`).join("")}</div>
       <div class="actions"><button class="btn" id="qkNext">I'm ready → questions</button></div>`);
-      document.getElementById("qkNext").onclick = quiz; clock(Math.round(mins * 60 * 0.4), quiz); window.scrollTo(0, 0); };
+      document.getElementById("qkNext").onclick = quiz; clock(Math.round(mins * 60 * SPLIT.essay), quiz); window.scrollTo(0, 0); };
 
     const quiz = () => { let queue = sh(qs), first = qs.length, right = 0, tries = 0; const missed = new Set();
-      const t0 = Math.round(mins * 60 * 0.4); let started = false;
+      const t0 = Math.round(mins * 60 * SPLIT.quiz); let started = false;
       const ask = () => { if (!queue.length) return results(); const it = queue[0], opts = sh(it.o);
-        shell(`${story.length ? "3 / 3" : "2 / 2"} · Questions`, `${first - Math.min(first, queue.length) + 1 > first ? "Second chance" : "Question"} <small>${qs.length - queue.length + 1 > qs.length ? "" : ""}${right} right · ${queue.length} left</small>`,
+        shell(`${stepOf("quiz")} · Questions`, `${first - Math.min(first, queue.length) + 1 > first ? "Second chance" : "Question"} <small>${qs.length - queue.length + 1 > qs.length ? "" : ""}${right} right · ${queue.length} left</small>`,
           `${it.sec ? `<p class="qk-sec-l">${esc(it.sec)}</p>` : ""}<p class="qk-q">${esc(it.q)}</p><div class="qk-opts">${opts.map((o) => `<button class="qk-o" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div><div id="qkFb"></div>`);
         if (!started) { started = true; clock(t0, null); } else clock(Math.max(1, Math.round((phaseEnd - Date.now()) / 1000)), null);
         app.querySelectorAll(".qk-o").forEach((b) => b.onclick = () => { tries++; const ok = b.dataset.o === it.o[0]; app.querySelectorAll(".qk-o").forEach((x) => { x.disabled = true; if (x.dataset.o === it.o[0]) x.classList.add("ok"); }); if (!ok) b.classList.add("no");
