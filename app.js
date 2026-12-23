@@ -1302,7 +1302,7 @@
     const order = [ann, notice, hero, tiles, tabs, today, daily, tough, fold, roster];
     order.forEach((el, k) => el && (el.style.order = k));
     const main = document.createElement("div"), side = document.createElement("aside"); main.className = "hm-main"; side.className = "hm-side";
-    [hero, tiles, tabs, today, roster].forEach((el) => el && main.appendChild(el)); [ann, notice, daily, tough, fold].forEach((el) => el && side.appendChild(el));
+    [hero, tiles, tabs, today, roster].forEach((el) => el && main.appendChild(el)); [ann, notice, ...w.querySelectorAll(".panel.daily"), tough, fold].forEach((el) => el && side.appendChild(el));
     w.appendChild(main); w.appendChild(side); w.classList.add("hm");
   };
   const viewHome = () => {

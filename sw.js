@@ -2,7 +2,7 @@
    - App files (pages, scripts, styles, pictures, sounds) are saved on install and kept up to date.
    - Walk & listen audio, videos and photos are saved the first time they play, or all at once from Settings.
    - Reels are not saved offline. Online: always fetch the newest version first, so updates arrive. Offline: use the saved copy. */
-const VERSION = "2026-12-21d";
+const VERSION = "2026-12-23a";
 const CORE = "ej-core-" + VERSION, MEDIA = "ej-media";
 const isMedia = (p) => /\/(audio|media|img)\//.test(p);
 const isReel = (p) => /\/studio\//.test(p); // reel voices are never saved offline (too much storage)
