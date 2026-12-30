@@ -1769,7 +1769,6 @@
       go("fixresult"); autoNext();
     };
     const next = () => {
-      if (sec._paused) { setTimeout(next, 200); return; }
       stopStep();
       if (L.part + 1 >= parts.length) { go("whole"); runStep(plan.whole, () => wholeCheck()); return; }
       L.part++; toRead();
@@ -2505,6 +2504,7 @@
       sec._w = setTimeout(step, 60);
     };
     const next = () => {
+      if (sec._paused) { setTimeout(next, 200); return; }
       if (!isLive()) { stopFx(sec); return; }
       if (i >= st.lines.length) { bar.style.width = "100%"; sec.dispatchEvent(new Event("st-done")); return; }
       const line = st.lines[i], n = i; const cues = (Array.isArray(line.sfx) ? line.sfx : line.sfx ? [{ n: line.sfx, at: 0, v: 0.3 }] : []).slice().sort((a, b) => a.at - b.at); bar.style.width = Math.round((i / st.lines.length) * 100) + "%"; i++;
